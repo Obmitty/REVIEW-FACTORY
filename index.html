@@ -565,14 +565,78 @@ const LK=[40,170],LKR=230;const HFD0=(x,z)=>HF.desert0(x,z);
 const RIV=[[[-760,-1380],[-520,-1000],[-300,-640],[-120,-330],[0,-60],[40,60]],[[1300,-1250],[1050,-900],[760,-560],[430,-260],[160,40]],
 [[-80,330],[-420,560],[-820,640],[-1250,560],[-1700,700],[-2150,900],[-2750,1120]],[[180,380],[420,700],[380,1050],[300,1400],[420,1800],[560,2300],[720,2950]]];
 const RW=[[7,16],[7,16],[15,26],[15,26]];const RB=[];
+/* ===== RIVER NETWORK: water levels follow the land, tributaries, waterfalls ===== */
+let RVOFF=false,MW=null;const RIVS=[];const FALLS=[];
+function rbBuild(){RB.length=0;RIVS.forEach(R=>{const P=R.P,m=R.trib?300:420;for(let i=0;i<P.length-1;i+=12){const seg=P.slice(i,Math.min(P.length,i+13));let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;seg.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1]);});RB.push({x0:x0-m,x1:x1+m,z0:z0-m,z1:z1+m,seg});}});}
+const RVG=new Map(),RVF={t:1e9,wl:0,d:1e9};
+function rvgBuild(){RVG.clear();RIVS.forEach(R=>{const P=R.P;for(let i=0;i<P.length-1;i++){const a=P[i],c=P[i+1];const m=Math.max(a[2],c[2])+30;const x0=Math.floor((Math.min(a[0],c[0])-m)/40),x1=Math.floor((Math.max(a[0],c[0])+m)/40),z0=Math.floor((Math.min(a[1],c[1])-m)/40),z1=Math.floor((Math.max(a[1],c[1])+m)/40);
+for(let gx=x0;gx<=x1;gx++)for(let gz=z0;gz<=z1;gz++){const k=gx*100003+gz;let L=RVG.get(k);if(!L){L=[];RVG.set(k,L);}L.push([a,c]);}}});}
+/* fine river carve near the player: the 17.5 m heightmap cannot hold narrow streams */
+function rvFine(x,z){RVF.t=1e9;RVF.wl=0;RVF.d=1e9;const L=RVG.get(Math.floor(x/40)*100003+Math.floor(z/40));if(!L)return 1e9;for(const [a,c] of L){const ex=c[0]-a[0],ez=c[1]-a[1];const l2=ex*ex+ez*ez||1;let t=((x-a[0])*ex+(z-a[1])*ez)/l2;t=t<0?0:t>1?1:t;const px=a[0]+ex*t-x,pz=a[1]+ez*t-z;const d=Math.sqrt(px*px+pz*pz);const w=a[2]+(c[2]-a[2])*t;if(d>w+30)continue;
+const wl=c[4]?(t<0.9?a[3]:a[3]+(c[3]-a[3])*(t-0.9)/0.1):a[3]+(c[3]-a[3])*t;const bf=a[5]||1;const pr=d<w?-2.6*(1-(d/w)*(d/w))-0.4:((d-w)*0.22+0.0018*(d-w)*(d-w))*bf*1.6-0.4;const cand=wl+pr;if(cand<RVF.t){RVF.t=cand;RVF.d=d-w;RVF.wl=d<w+2.5?wl:0;}}return RVF.t;}
+function baseH(x,z){RVOFF=true;const s=sampleT(x,z);RVOFF=false;return s;}
+function nearRiver(x,z,skip){let bd=1e9,b=null;for(const R of RIVS){if(R===skip)continue;const P=R.P;for(let i=0;i<P.length;i+=2){const d=Math.hypot(P[i][0]-x,P[i][1]-z);if(d<bd){bd=d;b={x:P[i][0],z:P[i][1],w:P[i][2],wl:P[i][3],d,R,i};}}}return b;}
+function setLevels(P,endWL,grad,drop){const n=P.length;const dist=[0];let L=0;for(let i=1;i<n;i++){L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);dist.push(L);}
+let prev=1e9;for(let i=0;i<n;i++){const cap=endWL+(L-dist[i])*grad;let w=Math.min(baseH(P[i][0],P[i][1]).h-drop,cap,prev);w=Math.max(endWL,w);if(i===n-1)w=endWL;P[i][3]=w;P[i][4]=(i>0&&prev-w>2.4)?1:0;prev=w;}}
+function riversInit(){/* main mountain rivers 0 and 1 flow down into Mirror Lake (lake and lowland rivers stay at sea level) */
+RIVS.forEach(R=>{if(R.ri<=1)setLevels(R.P,0,0.05,2.5);});
+const r=mulberry(9191);let made=0,tries=0;const T0=performance.now();
+while(made<18&&tries<1400&&performance.now()-T0<6000){tries++;const x=(r()-0.5)*7200,z=(r()-0.5)*7200;const s0=baseH(x,z);const h=s0.h;const t=TYPES[s0.dom];
+ if(h<22||h>250||t==='volc'||t==='desert'||t==='ocean'||Math.hypot(x-VC[0],z-VC[1])<950||vilW(x,z)>0||platW(x,z)>0.1)continue;
+ let best=null;for(let k=0;k<16;k++){const a=k/16*6.283;const hh=baseH(x+Math.cos(a)*30,z+Math.sin(a)*30).h;if(!best||hh<best[1])best=[a,hh];}
+ let ang=best[0],cx=x,cz=z,ch=h,stuck=0,ok=false,J=null;const P=[[x,z,0,0,0]];const me={P,trib:true};
+ for(let s=0;s<460;s++){let bA=ang,bH=1e9;for(let k=-4;k<=4;k++){const a=ang+k*0.2;const nx=cx+Math.cos(a)*15,nz=cz+Math.sin(a)*15;let hh=baseH(nx,nz).h+Math.abs(k)*0.25+4.5*vn(nx/55,nz/55,950+made)+2*vn(nx/22,nz/22,970+made);if(vilW(nx,nz)>0.01)hh+=60;if(Math.hypot(nx-VC[0],nz-VC[1])<700)hh+=60;if(hh<bH){bH=hh;bA=a;}}
+  ang=bA;cx+=Math.cos(ang)*15;cz+=Math.sin(ang)*15;const hh=baseH(cx,cz).h;if(hh>ch+0.4)stuck++;else stuck=Math.max(0,stuck-1);ch=Math.min(ch,hh);
+  if(stuck>9||Math.abs(cx)>4100||Math.abs(cz)>4100)break;P.push([cx,cz,0,0,0]);
+  if(hh<0.2){ok=true;break;}
+  if(Math.hypot(cx-LK[0],cz-LK[1])<LKR*0.85){ok=true;J={wl:0};break;}
+  if(P.length>6){const N=nearRiver(cx,cz,me);if(N&&N.d<N.w+20){ok=true;J=N;P.push([N.x,N.z,0,0,0]);break;}}}
+ if(!ok||P.length<16)continue;
+ for(let it=0;it<2;it++)for(let i=1;i<P.length-1;i++){P[i][0]=(P[i-1][0]+P[i][0]*2+P[i+1][0])/4;P[i][1]=(P[i-1][1]+P[i][1]*2+P[i+1][1])/4;}
+ const n=P.length;P.forEach((p,i)=>{p[2]=2.6+5*Math.pow(i/(n-1),0.8);p[5]=1.7;});setLevels(P,J?J.wl:0,0.07,2.0);RIVS.push(me);made++;}
+rbBuild();rvgBuild();window.__rvT=performance.now()-T0;window.__rvTries=tries;}
+function wlAt(x,z){if(RVG.size){rvFine(x,z);if(RVF.wl>0.3)return RVF.wl;}if(!MW)return 0;const fx=(x+MS/2)/MS*MN,fz=(z+MS/2)/MS*MN;const j=Math.max(0,Math.min(MN-1,Math.floor(fx))),i=Math.max(0,Math.min(MN-1,Math.floor(fz)));const W1=MN+1;return Math.max(MW[i*W1+j],MW[i*W1+j+1],MW[(i+1)*W1+j],MW[(i+1)*W1+j+1]);}
+const RWU={t:{value:0},sun:{value:null},lit:{value:1}};
+function riverMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:true,uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{t:{value:0},sun:{value:new THREE.Vector3(0,1,0)},lit:{value:1}}]),
+vertexShader:`#include <fog_pars_vertex>
+attribute float aF;attribute float aW;varying vec2 vUv;varying float vF;varying float vWd;varying vec3 vW;void main(){vUv=uv;vF=aF;vWd=aW;vec4 wp=modelMatrix*vec4(position,1.0);vW=wp.xyz;vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+fragmentShader:`uniform float t,lit;uniform vec3 sun;varying vec2 vUv;varying float vF;varying float vWd;varying vec3 vW;
+#include <fog_pars_fragment>
+`+LAVA_GLSL+`
+void main(){float e=abs(vUv.x*2.0-1.0);float sp=1.1+vF*7.0;vec2 q=vec2((vUv.x-0.5)*vWd,vUv.y);
+float r1=lfbm(q*vec2(0.55,0.22)-vec2(0.0,t*sp*0.22));float r2=lfbm(q*vec2(1.3,0.6)-vec2(0.0,t*sp*0.6)+3.1);
+vec3 N=normalize(vec3((r1-0.5)*0.5+(r2-0.5)*0.3,1.0,(r2-0.5)*0.5));vec3 V=normalize(cameraPosition-vW);float fr=0.03+0.97*pow(1.0-max(dot(N,V),0.0),5.0);
+vec3 deep=vec3(0.05,0.2,0.22),shal=vec3(0.22,0.38,0.32);vec3 body=mix(deep,shal,smoothstep(0.35,0.95,e));vec3 sky=vec3(0.62,0.74,0.84);vec3 R=reflect(-V,N);
+vec3 col=mix(body,sky,clamp(fr*1.2,0.0,0.85))*(0.35+0.65*lit);col+=vec3(1.0,0.96,0.88)*pow(max(dot(R,sun),0.0),120.0)*1.2*lit;
+float foam=smoothstep(0.55,0.85,lfbm(q*vec2(0.9,0.35)-vec2(0.0,t*sp*0.5)))*(0.25+0.75*vF)+vF*0.55*smoothstep(0.35,0.7,lvn(q*vec2(2.5,0.5)-vec2(0.0,t*9.0)));foam+=smoothstep(0.8,1.0,e)*0.25;
+col=mix(col,vec3(0.92,0.95,0.97)*(0.4+0.6*lit),clamp(foam,0.0,1.0));float al=mix(0.86,0.0,smoothstep(0.88,1.0,e));al=max(al*0.9,foam*0.9*(1.0-smoothstep(0.92,1.0,e)));
+gl_FragColor=vec4(col,al);
+#include <fog_fragment>
+}`});}
+function buildRiverMeshes(){{const TP=terrain.geometry.attributes.position;for(let i=0;i<TP.count;i++){const x=TP.getX(i),z=TP.getZ(i);if(!RVG.has(Math.floor(x/40)*100003+Math.floor(z/40)))continue;const y=TP.getY(i);rvFine(x,z);if(RVF.d<10&&RVF.t<1e8){const lw=RVF.t+(RVF.d<0?0:0);let wl2=0;{const L=RVG.get(Math.floor(x/40)*100003+Math.floor(z/40));}TP.setY(i,Math.min(y,RVF.t-0.3));}}TP.needsUpdate=true;terrain.geometry.computeVertexNormals();}
+const mat=riverMat();mat.side=THREE.DoubleSide;RWU.mat=mat;FALLS.length=0;
+RIVS.forEach(R=>{const P=R.P;const n=P.length;let run=[];const flush=()=>{if(run.length>1)ribbon(run);run=[];};
+ for(let i=0;i<n;i++){if(P[i][3]>0.3||(i>0&&P[i-1][3]>0.3))run.push(i);else flush();}flush();
+ function ribbon(ix){const pos=[],uv=[],af=[],aw=[],idx=[];let dist=0,rows=0;const J=6;
+  const row=(x,z,y,tx,tz,hw,f)=>{for(let j=0;j<=J;j++){const u=j/J,o=(u-0.5)*2*hw;pos.push(x-tz*o,y,z+tx*o);uv.push(u,dist);af.push(f);aw.push(hw*2);}rows++;};
+  ix.forEach((i,k)=>{const p=P[i];const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const hw=p[2]+2.6;
+   if(k>0){const q=P[ix[k-1]];dist+=Math.hypot(p[0]-q[0],p[1]-q[1]);}
+   if(p[4]&&k>0){const q=P[ix[k-1]];const lx=p[0]-tx*1.2,lz=p[1]-tz*1.2;row(lx,lz,q[3]+0.06,tx,tz,hw,1);dist+=Math.max(1,q[3]-p[3]);row(p[0]+tx*0.3,p[1]+tz*0.3,p[3]+0.06,tx,tz,hw*1.05,1);FALLS.push([p[0],p[3],p[1],q[3]-p[3]]);}
+   else{const slope=k>0?(P[ix[k-1]][3]-p[3])/15:0;row(p[0],p[1],p[3]+0.06,tx,tz,hw,Math.min(0.6,slope*2.5));}});
+  for(let r2=0;r2<rows-1;r2++)for(let j=0;j<J;j++){const A=r2*(J+1)+j,B=A+1,C=A+J+1,D=C+1;idx.push(A,B,C,B,D,C);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aF',new THREE.Float32BufferAttribute(af,1));g.setAttribute('aW',new THREE.Float32BufferAttribute(aw,1));g.setIndex(idx);g.computeBoundingSphere();
+  const m=new THREE.Mesh(g,mat);m.renderOrder=2;mapScene.add(m);}});}
+
 RIV.forEach((pts,ri)=>{const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],0,p[1])));const L=cv.getLength(),n=Math.ceil(L/15);const sp=cv.getSpacedPoints(n);const P=[];
 for(let i=0;i<=n;i++){const t=i/n,a=sp[i],b=sp[Math.min(n,i+1)],c0=sp[Math.max(0,i-1)];let tx=b.x-c0.x,tz=b.z-c0.z;const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;const s2=i*15;const off=(i===0||i===n)?0:(260*vn(s2/650,ri*7.7,300+ri)+90*vn(s2/190,ri*3.1,310+ri)+25*vn(s2/60,ri*1.3,320+ri))*Math.sin(Math.PI/2*Math.min(1,t*6))*Math.sin(Math.PI/2*Math.min(1,(1-t)*6));
-P.push([a.x-tz*off,a.z+tx*off,RW[ri][0]+(RW[ri][1]-RW[ri][0])*t]);}
-for(let i=0;i<P.length-1;i+=12){const seg=P.slice(i,Math.min(P.length,i+13));let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;seg.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1]);});RB.push({x0:x0-420,x1:x1+420,z0:z0-420,z1:z1+420,seg});}});
-function riverInfo(x,z){let bd=1e9,bw=10;for(const b of RB){if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;const sg=b.seg;for(let i=0;i<sg.length-1;i++){const a=sg[i],c=sg[i+1];const ex=c[0]-a[0],ez=c[1]-a[1];const l2=ex*ex+ez*ez||1;let t=((x-a[0])*ex+(z-a[1])*ez)/l2;t=t<0?0:t>1?1:t;const px=a[0]+ex*t-x,pz=a[1]+ez*t-z;const d=px*px+pz*pz;if(d<bd){bd=d;bw=a[2]+(c[2]-a[2])*t;}}}
-bd=Math.sqrt(bd);const tr=bd<bw?-2.6*(1-(bd/bw)*(bd/bw))-0.4:(bd-bw)*0.22+0.0018*(bd-bw)*(bd-bw)-0.4;
+P.push([a.x-tz*off,a.z+tx*off,RW[ri][0]+(RW[ri][1]-RW[ri][0])*t,0,0,1]);}
+RIVS.push({P,ri,trib:false});});rbBuild();
+function riverInfo(x,z){let bd=1e9,bw=10,tr=1e9,bwl=0;for(const b of RB){if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;const sg=b.seg;for(let i=0;i<sg.length-1;i++){const a=sg[i],c=sg[i+1];const ex=c[0]-a[0],ez=c[1]-a[1];const l2=ex*ex+ez*ez||1;let t=((x-a[0])*ex+(z-a[1])*ez)/l2;t=t<0?0:t>1?1:t;const px=a[0]+ex*t-x,pz=a[1]+ez*t-z;const d=Math.sqrt(px*px+pz*pz);const w=a[2]+(c[2]-a[2])*t;const wl=c[4]?(t<0.9?a[3]:a[3]+(c[3]-a[3])*(t-0.9)/0.1):a[3]+(c[3]-a[3])*t;const bf=a[5]||1;
+const pr=d<w?-2.6*(1-(d/w)*(d/w))-0.4:((d-w)*0.22+0.0018*(d-w)*(d-w))*bf-0.4;const cand=wl+pr;if(cand<tr){tr=cand;bd=d;bw=w;bwl=wl;}}}
 const dl=Math.hypot(x-LK[0],z-LK[1]),Rl=LKR*(1+0.36*vn(x/200,z/200,97));let tl=dl<Rl?-6*(1-(dl/Rl)*(dl/Rl))-0.5:(dl-Rl)*0.15+0.0015*(dl-Rl)*(dl-Rl)-0.5;const IR=LISL.r*(1+0.12*vn(x/70,z/70,98));if(dl<IR+60)tl=Math.max(tl,LISL.h-Math.max(0,dl-IR)*0.22-0.0*0);
-return {t:Math.min(tr,tl),k:Math.min(sst(bw,bw+160,bd),sst(Rl,Rl+200,dl))};}
+return {t:Math.min(tr,tl),k:Math.min(sst(bw,bw+160,bd),sst(Rl,Rl+200,dl)),wl:tr<tl?bwl:0};}
 function SCR(x,z){const N=vn(x/300,z/300,91)+0.45*vn(x/110,z/110,92)+0.12*vn(x/32,z/32,93);return 22*sst(0.1,0.125,N)+18*sst(0.3,0.322,N)+14*sst(-0.12,-0.097,N)+10*sst(-0.3,-0.28,N);}
 const PLAT={x:150,z:-1900,r:240,h:0};function platW(x,z){const d=Math.hypot(x-PLAT.x,z-PLAT.z)+45*vn(x/160,z/160,333);return 1-sst(PLAT.r*0.72,PLAT.r*1.3,d);}
 function sampleT(x,z){const wx=x+300*vn(x/750,z/750,20),wz=z+300*vn(x/750,z/750,21);const wt=new Float32Array(TYPES.length);let sum=0;
@@ -586,8 +650,8 @@ const smk=(1-Math.max(pw,vf?vf.w:0))*Math.min(1,wt[TI.snow]*0.35+wt[TI.maple]+wt
 const m=coastMask(x,z);h=h*m-30*(1-m);if(m<0.45)dom=TI.ocean;
 let bt=-1;for(const s of SAT){const dx=x-s.x,dz=z-s.z;if(Math.abs(dx)>s.rad*2.4||Math.abs(dz)>s.rad*2.4)continue;const dd=Math.hypot(dx+s.rad*0.35*vn(x/110,z/110,s.s),dz+s.rad*0.35*vn(x/110,z/110,s.s+1));
 const b=-30+(s.ih+30)*Math.exp(-Math.pow(dd/s.rad,2))*(1+0.22*vn(x/55,z/55,s.s+2))+(dd<s.rad?5*fbm(x/70,z/70,s.s+3):0);if(b>h){h=b;bt=b>-6?TI[s.t]:-1;}}if(bt>=0)dom=bt;
-let sm=0,fr=0;if(m>0.3){const rv=riverInfo(x,z);sm=smk*m*rv.k;if(sm>0.01)h+=sm*SCR(x,z);if(rv.t<h){h=rv.t;if(h<-0.3){dom=TI.ocean;fr=1;}}}
-const bk=dom===dom0?b2/(bw+b2+1e-9):0;return {h,dom,sm,fr,d2,bk};}
+let sm=0,fr=0,wl=0;if(m>0.3&&!RVOFF){const rv=riverInfo(x,z);sm=smk*m*rv.k;if(sm>0.01)h+=sm*SCR(x,z);if(rv.t<h){h=rv.t;if(h<rv.wl-0.3){fr=1;wl=rv.wl;if(rv.wl<0.5)dom=TI.ocean;}}}
+const bk=dom===dom0?b2/(bw+b2+1e-9):0;return {h,dom,sm,fr,d2,bk,wl};}
 const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const natural=(c,s)=>{const l=0.3*c[0]+0.59*c[1]+0.11*c[2];return [(l+(c[0]-l)*s)*0.96,(l+(c[1]-l)*s)*0.96,(l+(c[2]-l)*s)*0.94];};
 const CC={rock:[0.45,0.43,0.4],sand:[0.78,0.73,0.6]};
@@ -674,7 +738,7 @@ LVR.paths.forEach(P=>{const N=P.length,J=10;const pos=[],uv=[],ak=[],aw=[],idx=[
 /* clear props / trees sitting in the flows */
 PROPS.forEach(P=>{const rr2=4+6*P.s;let lw2=lavaW(P.x,P.z);for(let a=0;a<8&&lw2<=0.02;a++)lw2=Math.max(lw2,lavaW(P.x+Math.cos(a*0.785)*rr2,P.z+Math.sin(a*0.785)*rr2));if(lw2>0.02||Math.hypot(P.x-VX,P.z-VZ)<112)P.dead=true;});for(const arr of CT)for(const T of arr){if(T.vid!=null&&lavaW(T.x,T.z)>0.05)T.vid=null;}}
 
-const hAt=(x,z)=>{let b=hB(x,z);if(SM){const sm=bil(SM,x,z);if(sm>0.01)b+=sm*(SCR(x,z)-bil(SC,x,z));}const lw=LVR.G?lavaW(x,z):0;const ly0=LVR.y;if(b>2)b+=rocks(x,z,b)*sst(2,8,b)*(1-Math.max(platW(x,z),vilW(x,z),lw));if(lw>0){const ly=ly0;const core=sst(0.5,0.85,lw);b=b*(1-core)+Math.min(b,ly-1.3)*core;const lev=Math.max(0,1-Math.abs(lw-0.42)/0.3);b+=lev*Math.max(0,ly+0.55-b);}if(LVR.py){const dv=Math.hypot(x-VC[0],z-VC[1]);if(dv<118){const k=1-sst(96,118,dv);b=b*(1-k)+Math.min(b,LVR.py-2.5)*k;}}return b;};
+const hAt=(x,z)=>{let b=hB(x,z);if(SM){const sm=bil(SM,x,z);if(sm>0.01)b+=sm*(SCR(x,z)-bil(SC,x,z));}if(RVG.size&&b>0){const rf=rvFine(x,z);if(rf<b)b=rf;}const lw=LVR.G?lavaW(x,z):0;const ly0=LVR.y;if(b>2)b+=rocks(x,z,b)*sst(2,8,b)*(1-Math.max(platW(x,z),vilW(x,z),lw));if(lw>0){const ly=ly0;const core=sst(0.5,0.85,lw);b=b*(1-core)+Math.min(b,ly-1.3)*core;const lev=Math.max(0,1-Math.abs(lw-0.42)/0.3);b+=lev*Math.max(0,ly+0.55-b);}if(LVR.py){const dv=Math.hypot(x-VC[0],z-VC[1]);if(dv<118){const k=1-sst(96,118,dv);b=b*(1-k)+Math.min(b,LVR.py-2.5)*k;}}return b;};
 const bioIx=(x,z)=>{const i=Math.max(0,Math.min(MN,Math.round((z+MS/2)/MS*MN))),j=Math.max(0,Math.min(MN,Math.round((x+MS/2)/MS*MN)));return i*(MN+1)+j;};
 const domRaw=(x,z)=>MD[bioIx(x,z)];
 /* dithered biome: near a border each spot picks the neighbouring biome with probability = blend weight, in natural clumps, so trees, grass and plants thin and mix gradually */
@@ -682,7 +746,7 @@ const bioU=(x,z)=>{const hs=Math.sin(x*12.9898+z*78.233)*43758.5453;return Math.
 const domAt=(x,z)=>{const q=bioIx(x,z);const k=MB?MB[q]:0;if(k>0.015&&bioU(x,z)<k)return MD2[q];return MD[q];};
 /* volcanic influence 0..1 (0.5 at the border) */
 const ashK=(x,z)=>{if(!MB)return 0;const q=bioIx(x,z);const V=TI.volc;return MD[q]===V?1-MB[q]:MD2[q]===V?MB[q]:0;};
-function colMixQ(q,x,z,h,ny){const a=TYPES[MD[q]];let c=colFor(a,h,ny,x,z);const k=MB[q];if(k>0.015){const b=TYPES[MD2[q]];const kj=Math.min(1,Math.max(0,k+0.16*vn(x/46,z/46,702)+0.05*vn(x/9,z/9,704)));const c2=colFor(b,h,ny,x,z);c=lerp3(c,c2,kj);if(a==='volc'||b==='volc'){const ak=a==='volc'?1-kj:kj;const sc=sst(0.08,0.5,ak)*(1-sst(0.6,0.9,ak));c=lerp3(c,[0.33,0.28,0.21],sc*0.6);}}return c;}
+function colMixQ(q,x,z,h,ny){const a=TYPES[MD[q]];let c=colFor(a,h,ny,x,z);if(MW&&MW[q]>0.5&&h<MW[q]-0.2)return lerp3(c,[0.33,0.31,0.26],0.8);const k=MB[q];if(k>0.015){const b=TYPES[MD2[q]];const kj=Math.min(1,Math.max(0,k+0.16*vn(x/46,z/46,702)+0.05*vn(x/9,z/9,704)));const c2=colFor(b,h,ny,x,z);c=lerp3(c,c2,kj);if(a==='volc'||b==='volc'){const ak=a==='volc'?1-kj:kj;const sc=sst(0.08,0.5,ak)*(1-sst(0.6,0.9,ak));c=lerp3(c,[0.33,0.28,0.21],sc*0.6);}}return c;}
 const colMix=(x,z,h,ny)=>colMixQ(bioIx(x,z),x,z,h,ny);
 const micro=(x,z)=>0.55*(vn(x/9,z/9,50)+0.5)+0.2*(vn(x/2.7,z/2.7,51)+0.5);
 const pc={x:1e9,z:1e9};
@@ -720,10 +784,10 @@ let CT=null,F_,N_,U_,terrain=null,patch=null,mWater=null,lava=null,smoke=null,sm
 const labelDefs=[['Frostpeak Range',-480,-2160],['Blossom Vale',-1650,-970],['Oakhollow Wood',-240,-880],['Emberleaf Forest',1420,-970],['Greenmere Meadows',180,440],['Mirefen Marsh',-1770,410],['Sunscorch Dunes',1770,410],['Cinder Mount',VC[0],VC[1]],['Coral Shallows',-940,1600],['Palm Isles',-1240,1600],['Verdant Tangle',350,1360],['Mirror Lake',LK[0],LK[1]]];
 const labelsEl=document.getElementById('labels');const labels=[];let showLabels=true;const corinLabel=document.createElement('div');
 function buildMap(){
-{PLAT.on=false;let a=0;for(let i=0;i<24;i++){a+=sampleT(PLAT.x+Math.cos(i/24*6.283)*(i%2?90:170),PLAT.z+Math.sin(i/24*6.283)*(i%2?90:170)).h;}PLAT.h=Math.max(70,a/24-8);PLAT.on=true;siteAll();VON=true;}
+{PLAT.on=false;let a=0;for(let i=0;i<24;i++){a+=sampleT(PLAT.x+Math.cos(i/24*6.283)*(i%2?90:170),PLAT.z+Math.sin(i/24*6.283)*(i%2?90:170)).h;}PLAT.h=Math.max(70,a/24-8);PLAT.on=true;siteAll();VON=true;}riversInit();
 const geo=new THREE.PlaneGeometry(MS,MS,MN,MN);geo.rotateX(-Math.PI/2);const P=geo.attributes.position;MH=new Float32Array(P.count);MD=new Uint8Array(P.count);MD2=new Uint8Array(P.count);MB=new Float32Array(P.count);
-SM=new Float32Array(P.count);SC=new Float32Array(P.count);MF=new Uint8Array(P.count);
-for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);const s=sampleT(x,z);P.setY(i,s.h);MH[i]=s.h;MD[i]=s.dom;MD2[i]=s.d2;MB[i]=s.bk;SM[i]=s.sm;SC[i]=s.sm>0.01?SCR(x,z):0;MF[i]=s.fr;}geo.computeVertexNormals();
+SM=new Float32Array(P.count);SC=new Float32Array(P.count);MF=new Uint8Array(P.count);MW=new Float32Array(P.count);
+for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);const s=sampleT(x,z);P.setY(i,s.h);MH[i]=s.h;MD[i]=s.dom;MD2[i]=s.d2;MB[i]=s.bk;MW[i]=s.fr?s.wl:0;SM[i]=s.sm;SC[i]=s.sm>0.01?SCR(x,z):0;MF[i]=s.fr;}geo.computeVertexNormals();
 const Nn=geo.attributes.normal;const col=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){const c=colMixQ(i,P.getX(i),P.getZ(i),MH[i],Nn.getY(i));col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];}
 geo.setAttribute('color',new THREE.BufferAttribute(col,3));terrain=new THREE.Mesh(geo,terrMat(false));terrain.receiveShadow=true;mapScene.add(terrain);
 const pg=new THREE.PlaneGeometry(PATCH,PATCH,PRES,PRES);pg.rotateX(-Math.PI/2);pg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(pg.attributes.position.count*3),3));pg.userData.lx=Float32Array.from(pg.attributes.position.array.filter((v,i)=>i%3===0));pg.userData.lz=Float32Array.from(pg.attributes.position.array.filter((v,i)=>i%3===2));
@@ -774,12 +838,12 @@ CT=[];for(let ci=0;ci<NCH*NCH;ci++)CT.push([]);
 makeCaves();bakeTrees();bakeProps();placeProps();buildVillages();
 for(let cz=0;cz<NCH;cz++)for(let cx=0;cx<NCH;cx++){const r=mulberry(1000+cz*NCH+cx);const x0=-MS/2+cx*CH,z0=-MS/2+cz*CH;const arr=CT[cz*NCH+cx];
 if(hB(x0+CH/2,z0+CH/2)<-20&&hB(x0,z0)<-20&&hB(x0+CH,z0+CH)<-20&&hB(x0+CH,z0)<-20&&hB(x0,z0+CH)<-20)continue;
-const NCd=TYPES[domAt(x0+CH/2,z0+CH/2)]==='jungle'?1800:820;for(let i=0;i<NCd;i++){const x=x0+r()*CH,z=z0+r()*CH;const h=hAt(x,z);if(h<1.2)continue;const t=TYPES[domAt(x,z)];const sl=Math.abs(hAt(x+4,z)-h)+Math.abs(hAt(x,z+4)-h);if(sl>3.2)continue;
+const NCd=TYPES[domAt(x0+CH/2,z0+CH/2)]==='jungle'?1800:820;for(let i=0;i<NCd;i++){const x=x0+r()*CH,z=z0+r()*CH;const h=hAt(x,z);if(h<1.2||h<wlAt(x,z)+1.4)continue;const t=TYPES[domAt(x,z)];const sl=Math.abs(hAt(x+4,z)-h)+Math.abs(hAt(x,z+4)-h);if(sl>3.2)continue;
 if(t==='snow'&&h>300)continue;if(t==='volc'&&h>150)continue;if(propBlock(x,z,-1e9))continue;if(Math.hypot(x-HS.x,z-HS.z)<9)continue;if(CAVES.some(c=>Math.hypot(x-c.x,z-c.z)<c.R+3))continue;
 if(vilAt(x,z,4))continue;const ak=t==='volc'?0:ashK(x,z);if(r()>treeDens(t,x,z,h)*(1-0.85*sst(0.12,0.62,ak)))continue;const hq=Math.abs(Math.sin(x*3.17+z*5.31)*9631.7)%1;const vid=pickVar(hq<sst(0.1,0.5,ak)?'volc':t,x,z,h,r());if(vid<0)continue;arr.push({hive:VAR[vid].id.indexOf('tree.oak')===0&&(Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1)<1/30,x,z,h:hB(x,z),t,vid,s:(VAR[vid].young?0.8:0.85)+r()*(t==='jungle'?0.75:0.3),ry:r()*6.28,v:r()});}}
 HS.y=hAt(HS.x,HS.z);[[12,0],[-14,6],[5,16],[-6,-15],[18,-10],[-20,-14],[24,12],[30,-4]].forEach(([dx,dz],i)=>{const x=HS.x+dx,z=HS.z+dz;const ci=Math.floor((z+MS/2)/CH)*NCH+Math.floor((x+MS/2)/CH);CT[ci].push({x,z,h:hB(x,z),t:'oak',vid:VID[['tree.oak.v1','tree.oak.v5','tree.birch.v1','tree.oak.v5'][i%4]],s:0.9+0.03*i,ry:i,v:i*0.13});});
 const vh=hAt(VC[0],VC[1]);LVR.py=vh+5;lava=new THREE.Mesh(new THREE.CircleGeometry(104,96),lavaMat(false));
-lava.rotation.x=-Math.PI/2;lava.position.set(VC[0],vh+5,VC[1]);mapScene.add(lava);buildLavaRivers();const lavaL=new THREE.PointLight(0xff6a20,2.0,1400,1.5);lavaL.position.set(VC[0],vh+60,VC[1]);mapScene.add(lavaL);
+lava.rotation.x=-Math.PI/2;lava.position.set(VC[0],vh+5,VC[1]);mapScene.add(lava);buildLavaRivers();try{buildRiverMeshes();}catch(e){console.warn(e);}const lavaL=new THREE.PointLight(0xff6a20,2.0,1400,1.5);lavaL.position.set(VC[0],vh+60,VC[1]);mapScene.add(lavaL);
 initFx(vh);applyPerf();document.getElementById('bPerf').onclick=()=>{if(PERF.auto){PERF.auto=false;PERF.lvl=0;}else if(PERF.lvl<3){PERF.lvl++;}else{PERF.auto=true;PERF.lvl=3;}applyPerf();};try{mmBuild();}catch(e){console.warn(e);}mapScene.add(EDGRP);edLoad();edApplyAll();
 const rng=mulberry(4242);const cMat=new THREE.MeshLambertMaterial({color:0xf4f5f6,transparent:true,opacity:0.9});cMat.onBeforeCompile=s=>{s.uniforms.uCO=CLOFF;s.vertexShader='uniform vec3 uCO;\n'+s.vertexShader.replace('#include <project_vertex>','mat4 IMc=instanceMatrix;vec2 cxz=IMc[3].xz+uCO.xy;cxz=mod(cxz-cameraPosition.xz+5500.0,11000.0)-5500.0+cameraPosition.xz;IMc[3].x=cxz.x;IMc[3].z=cxz.y;vec4 mvPosition=modelViewMatrix*IMc*vec4(transformed,1.0);gl_Position=projectionMatrix*mvPosition;');};clouds=new THREE.Group();
 const cGeos=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>{const g=new THREE.IcosahedronGeometry(1,k%3===2?1:2);const P=g.attributes.position;const key={};for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const kk=x.toFixed(3)+','+y.toFixed(3)+','+z.toFixed(3);if(!(kk in key))key[kk]=1+0.28*vnoise(x*1.7+k*3,z*1.7+y*1.3,900+k)+0.12*vnoise(x*4,y*4+z*2,910+k)-(y<-0.2?0.35*(-y-0.2):0);const f=key[kk];P.setXYZ(i,x*f,y*f*(y<0?0.55:1),z*f);}g.computeVertexNormals();return g;});
@@ -798,7 +862,7 @@ const addLabel=(n,x,z,small)=>{const el=document.createElement('div');el.textCon
 const o=document.createElement('option');o.value=x+','+z;o.textContent=n;document.getElementById('sTravel').appendChild(o);};
 VIL.forEach(v=>{if(v.x!=null)labelDefs.push([v.n+' (village)',v.x,v.z]);});labelDefs.forEach(([n,x,z])=>addLabel(n,x,z,false));CAVES.forEach(c=>addLabel(c.n,c.x+Math.sin(c.mouth)*c.R*1.6,c.z+Math.cos(c.mouth)*c.R*1.6,true));SAT.forEach(s=>{if(hAt(s.x,s.z)>3)addLabel(s.n,s.x,s.z,true);});
 corinLabel.textContent='Corin · 1.7 m';corinLabel.style.cssText='position:absolute;transform:translate(-50%,-100%);color:#d8f6fc;font-size:12px;font-weight:500;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9)';labelsEl.appendChild(corinLabel);
-window.__edMode=edMode;window.__wf={stepSnd,surfAt,birdCall,cricket,stepTick,ENVd:()=>ENV.day,flies:()=>flies,steam:()=>steam,updFlies,AMB,ambInit,FLY,WIND,windA,setWeather:(k)=>setWeather(k,true),PROPS,LVR,lavaW,ashK,domRaw,MBf:()=>MB,scene:mapScene,F_:()=>F_,N_:()=>N_,U_:()=>U_,mSun,PERF,applyPerf,GR,grassOK,G:(x,z)=>G(x,z),domAt,TYPES,VIf:()=>VI,ED,EDS:()=>EDS,edPick,spawnAdd,VIN,VSEG,vilBlock,CHIM,setAnim:(k)=>setAnim(k),hero,VIL,DECKS,deckAt,HB,freshAt,platW,PLAT,get WAT(){return mWater;},get PT(){return patch;},get TR(){return terrain;},SH,lavaAt,VC,get U(){return U_;},sea,ENV,setWeather,spawnTornado,setArmed,nofly:()=>{fly=null;},pu:playUpdate,keys,cam:mapCam,ctl:mapCtl,PL,teleport,CAVES,hAt,G:(x,z)=>G(x,z),get CLT(){return CLT;},VAR,VI};makeBirds();PL.pos.copy(HS);PL.y=HS.y;PL.vis.copy(HS);mapBuilt=true;}
+window.__edMode=edMode;window.__wf={riverInfo,sampleT,baseH,hB,RIVS,FALLS,wlAt,stepSnd,surfAt,birdCall,cricket,stepTick,ENVd:()=>ENV.day,flies:()=>flies,steam:()=>steam,updFlies,AMB,ambInit,FLY,WIND,windA,setWeather:(k)=>setWeather(k,true),PROPS,LVR,lavaW,ashK,domRaw,MBf:()=>MB,scene:mapScene,F_:()=>F_,N_:()=>N_,U_:()=>U_,mSun,PERF,applyPerf,GR,grassOK,G:(x,z)=>G(x,z),domAt,TYPES,VIf:()=>VI,ED,EDS:()=>EDS,edPick,spawnAdd,VIN,VSEG,vilBlock,CHIM,setAnim:(k)=>setAnim(k),hero,VIL,DECKS,deckAt,HB,freshAt,platW,PLAT,get WAT(){return mWater;},get PT(){return patch;},get TR(){return terrain;},SH,lavaAt,VC,get U(){return U_;},sea,ENV,setWeather,spawnTornado,setArmed,nofly:()=>{fly=null;},pu:playUpdate,keys,cam:mapCam,ctl:mapCtl,PL,teleport,CAVES,hAt,G:(x,z)=>G(x,z),get CLT(){return CLT;},VAR,VI};makeBirds();PL.pos.copy(HS);PL.y=HS.y;PL.vis.copy(HS);mapBuilt=true;}
 /* ---- caves ---- */
 const CAVES=[];let caveLight=null;const CAVE_NAMES=['Echo Hollow','Glimmer Grotto','Frostbite Cave','Emberden','Mossmouth Cave','Whisper Cavern','Saltwind Grotto'];
 function makeCaves(){const r=mulberry(777);let tries=0;while(CAVES.length<7&&tries<9000){tries++;const x=(r()-0.5)*5000,z=(r()-0.5)*5000;const h=hB(x,z);if(h<12||h>240)continue;if(CAVES.some(c=>Math.hypot(c.x-x,c.z-z)<850))continue;if(Math.hypot(x-HS.x,z-HS.z)<250)continue;
@@ -850,7 +914,7 @@ y-=(sink==null?0.25:sink)*s;const P={id,x,z,y,ry,s,c,sn,hx:Math.max(Math.abs(bb.
 const key=Math.floor(x/60)+','+Math.floor(z/60);(PGRID[key]=PGRID[key]||[]).push(P);if(P.hx>30||P.hz>30){[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const k2=(Math.floor(x/60)+a)+','+(Math.floor(z/60)+b);(PGRID[k2]=PGRID[k2]||[]).push(P);});}}
 function propBlock(x,z,y){if((VCOL.length||VSEG.length)&&(vilAt(x,z,12)||Object.keys(ED.objs).length)&&vilBlock(x,z,y))return true;const gx=Math.floor(x/60),gz=Math.floor(z/60);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=PGRID[(gx+a)+','+(gz+b)];if(!L)continue;for(const P of L){if(P.dead||!P.solid||y>P.top-0.4)continue;const dx=x-P.x,dz=z-P.z;const lx=(dx*P.c-dz*P.sn)/P.s,lz=(dx*P.sn+dz*P.c)/P.s;const bb=PV[P.id].bb;const pad=0.35/P.s;
 if(lx>bb.min.x*0.82-pad&&lx<bb.max.x*0.82+pad&&lz>bb.min.z*0.82-pad&&lz<bb.max.z*0.82+pad)return true;}}return false;}
-function placeProps(){const r=mulberry(8080);const okLand=(x,z,mn,mx)=>{if(vilAt(x,z,15))return false;const h=hAt(x,z);return h>mn&&h<mx&&!CAVES.some(c=>Math.hypot(x-c.x,z-c.z)<c.R+10)&&Math.hypot(x-HS.x,z-HS.z)>30&&platW(x,z)<0.35;};
+function placeProps(){const r=mulberry(8080);const okLand=(x,z,mn,mx)=>{if(vilAt(x,z,15))return false;const h=hAt(x,z);if(h<wlAt(x,z)+1)return false;return h>mn&&h<mx&&!CAVES.some(c=>Math.hypot(x-c.x,z-c.z)<c.R+10)&&Math.hypot(x-HS.x,z-HS.z)>30&&platW(x,z)<0.35;};
 const steep=(x,z)=>{const h=hB(x,z);return (Math.abs(hB(x+8,z)-h)+Math.abs(hB(x,z+8)-h))/8;};const downhill=(x,z)=>{const gx=hB(x+6,z)-hB(x-6,z),gz=hB(x,z+6)-hB(x,z-6);return Math.atan2(-gx,-gz);};
 const typ=(x,z)=>TYPES[domAt(x,z)];
 for(let i=0;i<5200;i++){const x=(r()-0.5)*7600,z=(r()-0.5)*7600;if(!okLand(x,z,2,420))continue;const t=typ(x,z);const q=r();const s=0.55+r()*1.1;const ry=r()*6.28;
@@ -926,7 +990,7 @@ jungle:[['lush',3],['tall',1.2]],swamp:[['lush',2],['tall',2],['dry',0.4]],snow:
 const GTINT={meadow:[0xffffff,0xf0fff0,0xffffe8],oak:[0xf2f8ec,0xe8f0e0,0xffffff],cherry:[0xffffff,0xf8fff0],maple:[0xfff0d8,0xffe8c8,0xf8f8e8],jungle:[0xe8f8e0,0xf0fff0],swamp:[0xe8ecd8,0xf0f0e0],snow:[0xe8ece8,0xdde4e0],ocean:[0xffffff,0xf8f4e0],desert:[0xfff0d8]};
 function initGrass(){GKINDS.forEach((k,i)=>{GR.kinds[k]={near:inst(grassPatchGeo(k,900+i,58,1.15),1400,{ds:true,wind:0.22,recv:true}),mid:inst(grassPatchGeo(k,950+i,30,1.8),3200,{ds:true,wind:0.2,recv:true})};});}
 function pickKind(t,x,z,r){const M=GMIX[t];if(!M)return null;const zone=vn(x/38,z/38,611)+0.5*vn(x/11,z/11,612);let tot=0;M.forEach(e=>tot+=e[1]);const bias=Math.floor((zone+1)*0.5*M.length*1.2)%M.length;let u=r*tot*0.55+(tot*0.45)*(bias/M.length);for(const [k,w] of M){u-=w;if(u<=0)return k;}return M[bias][0];}
-function grassOK(x,z,h,t){if(h<1.9)return false;if(LVR.G&&lavaW(x,z)>0.05)return false;if(t==='volc')return false;if(t==='desert'&&ddW(x,z)>0.05)return false;if(t==='snow'&&(h>150||platW(x,z)>0.4))return false;const sl=Math.abs(G(x+1.5,z)-h)+Math.abs(G(x,z+1.5)-h);if(sl>2.4)return false;
+function grassOK(x,z,h,t){if(h<1.9||h<wlAt(x,z)+0.7)return false;if(LVR.G&&lavaW(x,z)>0.05)return false;if(t==='volc')return false;if(t==='desert'&&ddW(x,z)>0.05)return false;if(t==='snow'&&(h>150||platW(x,z)>0.4))return false;const sl=Math.abs(G(x+1.5,z)-h)+Math.abs(G(x,z+1.5)-h);if(sl>2.4)return false;
 if(EDS.grass.length&&grassCleared(x,z))return false;if(vilAt(x,z,0)&&(vilPlaza(x,z)||vilFloorAt(x,z)||vilBlock(x,z,-1e9)))return false;if(CAVES.some(c=>Math.hypot(x-c.x,z-c.z)<c.R+2))return false;return true;}
 function buildGrass(fx,fz){for(const k in GR.kinds){GR.kinds[k].near.count=0;GR.kinds[k].mid.count=0;}
 const ring=(cell,r0,r1,which)=>{const gx0=Math.floor((fx-r1)/cell),gx1=Math.ceil((fx+r1)/cell),gz0=Math.floor((fz-r1)/cell),gz1=Math.ceil((fz+r1)/cell);
@@ -939,7 +1003,7 @@ if(GR.last&&Math.hypot(f.x-GR.last.x,f.z-GR.last.z)<5)return;const now2=performa
 const MM={on:false,big:false,base:null,cv:null,cx:null,wp:null,t:0,north:false,R:420};
 function mmBuild(){const N=MN+1,S=512;const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');const img=g.createImageData(S,S);
 for(let py=0;py<S;py++)for(let px=0;px<S;px++){const x=(px/S-0.5)*MS,z=(py/S-0.5)*MS;const h=hB(x,z);let col;
-if(h<-0.3){const fresh=freshAt(x,z);const dpt=Math.min(1,-h/30);col=fresh?[0.32,0.55,0.66]:[0.36-0.2*dpt,0.62-0.3*dpt,0.74-0.25*dpt];if(h>-3&&!fresh)col=[0.5,0.72,0.74];}
+const wq=wlAt(x,z);if(wq>0.5&&h<wq-0.3){col=[0.32,0.55,0.66];}else if(h<-0.3){const fresh=freshAt(x,z);const dpt=Math.min(1,-h/30);col=fresh?[0.32,0.55,0.66]:[0.36-0.2*dpt,0.62-0.3*dpt,0.74-0.25*dpt];if(h>-3&&!fresh)col=[0.5,0.72,0.74];}
 else{const t=TYPES[domAt(x,z)];const e=MS/S;const dx=hB(x+e,z)-hB(x-e,z),dz=hB(x,z+e)-hB(x,z-e);const n=new THREE.Vector3(-dx,2*e,-dz).normalize();col=colFor(t,h,n.y,x,z).slice();const sh=0.75+0.45*Math.max(0,n.x*-0.55+n.y*0.6+n.z*-0.58);col=col.map(v=>Math.min(1,v*sh));if(t==='volc'&&Math.hypot(x-VC[0],z-VC[1])<110)col=[0.95,0.45,0.12];}
 const i=(py*S+px)*4;img.data[i]=col[0]*255;img.data[i+1]=col[1]*255;img.data[i+2]=col[2]*255;img.data[i+3]=255;}
 g.putImageData(img,0,0);/* rivers/coast outline darker */ g.strokeStyle='rgba(20,40,60,.25)';MM.base=c;
@@ -1233,7 +1297,7 @@ for(let i=0;i<30000;i++){const x=fx+(r()-0.5)*300,z=fz+(r()-0.5)*300;const h=G(x
 if(h<-1.5){if(t==='ocean'&&h>-18&&Math.hypot(x-fx,z-fz)<150){if(q<0.08&&!freshAt(x,z)){const s=0.7+r()*2;put(U_.coral,x,h+s*0.3,z,s,s*(0.5+r()*1.3),s,pick([0xe07a80,0xe0a060,0xa880c8,0x60b8a8,0xe0c868,0xd870a0],r()),r()*6,0,0,0.75);}else if(q<0.12){const kh=3+r()*6;if(h+kh<-0.5)put(U_.kelp,x,h,z,0.8,kh,0.8,pick([0x4c6034,0x5a5a34],r()));}}continue;}
 if(h<0.6){if(t==='swamp'&&h>-0.8&&q<0.15)put(U_.reed,x,h-0.3,z,1.3,1.8+r(),1.3,pick([0x6a7444,0x7a7a4a],r()),r()*6);continue;}
 if(t==='snow'&&h>140)continue;if(EDS.grass.length&&grassCleared(x,z))continue;if(vilAt(x,z,0)&&(vilPlaza(x,z)||vilFloorAt(x,z)||vilBlock(x,z,-1e9)))continue;const dc=Math.hypot(x-fx,z-fz);
-if(LVR.G&&lavaW(x,z)>0.06)continue;const akT=ashK(x,z);if(dc<110&&q<(1-0.8*sst(0.15,0.6,akT))*(TD[t]||0.3)*(t==='desert'?1-ddW(x,z):1)*(t==='jungle'?1.3:1)){const s=0.65+r()*0.7;const tv=r();put(tv<0.45?U_.tuft:tv<0.75?U_.tuft1:U_.tuft2,x,h-0.03,z,s,s*(t==='swamp'?1.6:1)*(0.75+r()*0.6),s,ashHex(pick(TUFT[t]||TUFT.oak,r()),sst(0.05,0.55,akT)*0.8),r()*6);
+if(LVR.G&&lavaW(x,z)>0.06)continue;{const wq=wlAt(x,z);if(wq>0.3&&h<wq+0.5){if(h>wq-0.9&&q<0.2)put(U_.reed,x,h-0.3,z,1.2,1.4+r(),1.2,0x6a7444,r()*6);continue;}}const akT=ashK(x,z);if(dc<110&&q<(1-0.8*sst(0.15,0.6,akT))*(TD[t]||0.3)*(t==='desert'?1-ddW(x,z):1)*(t==='jungle'?1.3:1)){const s=0.65+r()*0.7;const tv=r();put(tv<0.45?U_.tuft:tv<0.75?U_.tuft1:U_.tuft2,x,h-0.03,z,s,s*(t==='swamp'?1.6:1)*(0.75+r()*0.6),s,ashHex(pick(TUFT[t]||TUFT.oak,r()),sst(0.05,0.55,akT)*0.8),r()*6);
 const FP={meadow:[0.12,['daisy','poppy','butter','lav','daisy']],cherry:[0.09,['tulipR','tulipY','daisy','butter']],oak:[0.05,['bell','bell','daisy']],maple:[0.03,['butter','daisy']],jungle:[0.03,['poppy']],snow:[0.015,['lav']]}[t];
 if(FP&&r()<FP[0]*(1-sst(0.08,0.4,akT))){const ft='fl_'+pick(FP[1],r());const n=2+Math.floor(r()*5);for(let k=0;k<n;k++){const fx2=x+(r()-0.5)*1.6,fz2=z+(r()-0.5)*1.6,fs=0.8+r()*0.5;put(U_[ft],fx2,G(fx2,fz2)-0.02,fz2,fs,fs*(0.85+r()*0.3),fs,0xffffff,r()*6,(r()-0.5)*0.2,(r()-0.5)*0.2,1);}}
 if((t==='oak'||t==='jungle'||t==='swamp'||t==='maple'||(t==='snow'&&h<150))&&r()<0.035){const fs=0.7+r()*0.7;put(U_.fern,x,h-0.05,z,fs,fs*(0.8+r()*0.4),fs,pick([0xffffff,0xe8f0d8,0xd8e8c0],r()),r()*6,0,0,1);}}
@@ -1367,10 +1431,10 @@ nx=Math.max(-LIM,Math.min(LIM,nx));nz=Math.max(-LIM,Math.min(LIM,nz));
 if(!PL.air&&!PL.water&&m>0.05){const ml=Math.hypot(dx,dz)||1;const lx=PL.pos.x+dx/ml*0.6,lz=PL.pos.z+dz/ml*0.6;const sl=(SH(lx,lz)-gH)/0.6;
 if(sl>CLT){nx=PL.pos.x;nz=PL.pos.z;PL.push=(PL.push||0)+dt;if(PL.push>1.1&&m>0.6){startClimb();playTail(dt,'climb',m);return;}}else PL.push=0;}
 if((caveBlock(nx,nz)&&!PL.glide)||(!PL.air&&treeBlock(nx,nz))||propBlock(nx,nz,PL.y)){nx=PL.pos.x;nz=PL.pos.z;}
-PL.pos.x=nx;PL.pos.z=nz;const g2=SH(nx,nz);const dk=deckAt(nx,nz,PL.y);const water=hAt(nx,nz)<-0.7&&dk==null;
+PL.pos.x=nx;PL.pos.z=nz;const g2=SH(nx,nz);const dk=deckAt(nx,nz,PL.y);const wlv=wlAt(nx,nz);const water=hAt(nx,nz)<wlv-0.7&&dk==null;
 if(jumpQ){if(!PL.air&&!PL.water){PL.vy=7.5*WSC.cs;PL.air=true;}else if(PL.air&&!PL.glide&&PL.vy<4){PL.glide=true;}else if(PL.glide){PL.glide=false;}}jumpQ=false;
-if(PL.air){PL.vy-=(PL.glide?7:20)*WSC.cs*dt;if(PL.glide)PL.vy=Math.max(PL.vy,-2.4*WSC.cs);PL.y+=PL.vy*dt;const floor=dk!=null?Math.max(dk,g2):(water?0:g2);if(PL.y<=floor){PL.y=floor;PL.air=false;PL.glide=false;PL.vy=0;}}
-else{const floor=dk!=null?Math.max(dk,g2):(water?0:g2);if(!water&&PL.y-floor>1.2*WSC.cs){PL.air=true;PL.vy=0;}else PL.y+=(floor-PL.y)*Math.min(1,dt*14);}
+if(PL.air){PL.vy-=(PL.glide?7:20)*WSC.cs*dt;if(PL.glide)PL.vy=Math.max(PL.vy,-2.4*WSC.cs);PL.y+=PL.vy*dt;const floor=dk!=null?Math.max(dk,g2):(water?wlv:g2);if(PL.y<=floor){PL.y=floor;PL.air=false;PL.glide=false;PL.vy=0;}}
+else{const floor=dk!=null?Math.max(dk,g2):(water?wlv:g2);if(!water&&PL.y-floor>1.2*WSC.cs){PL.air=true;PL.vy=0;}else PL.y+=(floor-PL.y)*Math.min(1,dt*14);}
 PL.water=water&&!PL.air;
 if(m>0.05){const ty=Math.atan2(dx,dz);PL.yaw+=wrapA(ty-PL.yaw)*Math.min(1,dt*(PL.glide?3:10));}
 const st=PL.glide?'glide':PL.air?'air':PL.water?(m>0.05?'swim':'tread'):(m>0.05?(running?'run':'walk'):'idle');playTail(dt,st,m);}
@@ -1512,7 +1576,7 @@ const nb=a.createBuffer(1,sr*4,sr),d=nb.getChannelData(0);for(let i=0;i<d.length
 const bb=a.createBuffer(1,sr*4,sr),e=bb.getChannelData(0);let l=0;for(let i=0;i<e.length;i++){l=(l+0.02*(Math.random()*2-1))/1.02;e[i]=l*3.5;}AMB.bb=bb;
 AMB.master=a.createGain();AMB.master.gain.value=0;AMB.master.connect(a.destination);
 const loop=(buf,type,f,q)=>{const s=a.createBufferSource();s.buffer=buf;s.loop=true;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||0.7;const g=a.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AMB.master);s.start(0,Math.random()*3);return {f:fl,g};};
-AMB.wind=loop(nb,'bandpass',500,0.6);AMB.wind2=loop(bb,'lowpass',240,0.5);AMB.water=loop(nb,'lowpass',650,0.5);AMB.rain=loop(nb,'highpass',1800,0.4);AMB.lava=loop(bb,'lowpass',130,0.8);AMB.crk=loop(nb,'bandpass',2400,1.0);}
+AMB.wind=loop(nb,'bandpass',420,0.45);AMB.fall=loop(nb,'bandpass',850,0.35);AMB.wind2=loop(bb,'lowpass',240,0.5);AMB.water=loop(nb,'lowpass',650,0.5);AMB.rain=loop(nb,'highpass',1800,0.4);AMB.lava=loop(bb,'lowpass',130,0.8);AMB.crk=loop(nb,'bandpass',2400,1.0);}
 function ambOut(pan){const a=AC;const g=a.createGain();if(a.createStereoPanner&&pan){const p=a.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(AMB.master);}else g.connect(AMB.master);return g;}
 function birdCall(jungle){const a=AC,t0=a.currentTime+0.02;const out=ambOut((Math.random()-0.5)*1.6);const vol=0.015+Math.random()*0.035;out.gain.value=vol;const o=a.createOscillator();o.type='sine';const g=a.createGain();g.gain.value=0;o.connect(g);g.connect(out);
 const sp=Math.random();const base=jungle?1400+Math.random()*2600:2200+Math.random()*2200;const n=2+Math.floor(Math.random()*(jungle?4:6));let t=t0;
@@ -1533,10 +1597,12 @@ else if(st==='climb'){AMB.sd+=mv+dt*0.2;if(AMB.sd>0.9){AMB.sd=0;stepSnd('stone',
 function ambTick(dt){if(!AMB.init)return;const a=AC;const t=a.currentTime;const on=AMB.on&&mode==='map'&&mapBuilt;AMB.master.gain.setTargetAtTime(on?0.9:0,t,0.4);if(!on)return;const set=(n,v)=>n.g.gain.setTargetAtTime(Math.max(0,v),t,0.45);
 const f=play?PL.pos:mapCtl.target;const fx=f.x,fz=f.z;const near=1-sst(120,700,mapCam.position.distanceTo(f));
 const gust=0.6+0.4*Math.sin(now*0.37)*Math.sin(now*0.71+1)+0.15*Math.sin(now*1.9);const ws=(windA.value-1)/2.2;const hi=sst(150,500,mapCam.position.y);
-set(AMB.wind,(0.03+0.12*ws+0.05*hi)*gust);AMB.wind.f.frequency.setTargetAtTime(360+320*gust+260*ws,t,0.5);set(AMB.wind2,(0.04+0.26*ws+0.06*hi)*gust);
-AMB.ws-=dt;if(AMB.ws<=0){AMB.ws=0.5;let wc=0;for(let i=0;i<12;i++){const an=i/12*6.283;for(const r of [12,30]){if(hAt(fx+Math.cos(an)*r,fz+Math.sin(an)*r)<-0.7)wc++;}}AMB.wf=wc/24;
+set(AMB.wind,(0.012+0.06*ws+0.03*hi)*gust);AMB.wind.f.frequency.setTargetAtTime(300+170*gust+160*ws,t,0.8);set(AMB.wind2,(0.025+0.16*ws+0.04*hi)*gust);
+AMB.ws-=dt;if(AMB.ws<=0){AMB.ws=0.5;let dW=1e9;if(hAt(fx,fz)<wlAt(fx,fz)-0.5)dW=0;for(const r of [6,14,26,42,65,95])if(dW>r){for(let i=0;i<10;i++){const an=i/10*6.283+r;const x2=fx+Math.cos(an)*r,z2=fz+Math.sin(an)*r;if(hAt(x2,z2)<Math.max(-0.7,wlAt(x2,z2)-0.5)){dW=r;break;}}}
+let dR=1e9;for(const Rv of RIVS){const P=Rv.P;for(let i=0;i<P.length;i+=2){const d=Math.hypot(P[i][0]-fx,P[i][1]-fz)-P[i][2];if(d<dR)dR=d;}}dW=Math.min(dW,Math.max(0,dR));let dF=1e9;for(const F of FALLS){const d=Math.hypot(F[0]-fx,F[2]-fz);if(d<dF)dF=d;}
+AMB.wf=1-sst(3,80,dW);AMB.ff=1-sst(6,140,dF);
 const dV=Math.hypot(fx-VC[0],fz-VC[1]);let lw=lavaW(fx,fz);for(let i=0;i<8;i++){const an=i/8*6.283;lw=Math.max(lw,lavaW(fx+Math.cos(an)*35,fz+Math.sin(an)*35)*0.8);}AMB.lv=Math.max(1-sst(150,900,dV),lw);AMB.t=TYPES[domRaw(fx,fz)];AMB.h=hAt(fx,fz);}
-const lap=0.6+0.4*Math.sin(now*0.9)*Math.sin(now*0.53+2);set(AMB.water,0.18*AMB.wf*lap*near+(play&&PL.water?0.05:0));
+const lap=0.6+0.4*Math.sin(now*0.9)*Math.sin(now*0.53+2);set(AMB.water,0.07*AMB.wf*AMB.wf*lap*near+(play&&PL.water?0.035:0));if(AMB.fall)set(AMB.fall,0.12*(AMB.ff||0)*(AMB.ff||0)*near*(0.9+0.1*Math.sin(now*3.1)));
 const rn=ENV.w.rain*(1-(ENV.snowK||0));set(AMB.rain,0.1*rn);set(AMB.lava,0.55*AMB.lv*(0.4+0.6*near));
 if(AMB.lv>0.05&&Math.random()<dt*14*AMB.lv){const v=0.14*AMB.lv*Math.random()*near+0.0002;AMB.crk.g.gain.cancelScheduledValues(t);AMB.crk.g.gain.setValueAtTime(v,t);AMB.crk.g.gain.exponentialRampToValueAtTime(0.0001,t+0.02+Math.random()*0.06);}
 const veg=['meadow','oak','cherry','maple','jungle','swamp'].includes(AMB.t)&&AMB.h>1;const day=ENV.day;
@@ -1552,6 +1618,11 @@ if(flies.visible){const nAct=Math.floor(260*nightK*(1-Math.min(1,rn*1.5)));for(l
  F.ph+=dt*F.sp;F.x+=Math.sin(F.ph*0.7+i)*dt*0.6+WIND.x*dt*0.15;F.z+=Math.cos(F.ph*0.6+i*1.3)*dt*0.6+WIND.z*dt*0.15;const y=F.g+F.h0+0.4*Math.sin(F.ph*1.3);
  A.position.array[i*3]=F.x;A.position.array[i*3+1]=y;A.position.array[i*3+2]=F.z;const bl=Math.pow(Math.max(0,Math.sin(F.ph*1.6+i)),3);A.aQ.array[i]=(0.08+0.92*bl)*nightK;}
  A.position.needsUpdate=A.aQ.needsUpdate=true;}
+/* mist at the foot of waterfalls */
+if(FALLS.length){if(!steam.userData.mist){const M=softPoints(220,{c0:0xdfe8ec,c1:0xffffff,a:0.22});mapScene.add(M);steam.userData.mist=M;M.userData.s=[];for(let i=0;i<220;i++){M.geometry.attributes.aQ.array[i]=Math.random();M.userData.s.push(null);}}
+ const M=steam.userData.mist,MA=M.geometry.attributes,ms=M.userData.s;const near=FALLS.filter(F=>Math.hypot(F[0]-f.x,F[2]-f.z)<500);M.visible=near.length>0;if(M.visible){for(let i=0;i<220;i++){let q=MA.aQ.array[i]+dt*0.35;if(q>1||!ms[i]){q=Math.random()*0.1;const F=near[i%near.length];ms[i]={x:F[0]+(Math.random()-0.5)*6,z:F[2]+(Math.random()-0.5)*6,y:F[1],a:Math.random()*6.28,h:Math.min(12,F[3])};}
+ const m=ms[i];MA.aQ.array[i]=q;MA.position.array[i*3]=m.x+Math.cos(m.a)*q*5+WIND.x*q*4;MA.position.array[i*3+1]=m.y+0.5+q*m.h*0.5;MA.position.array[i*3+2]=m.z+Math.sin(m.a)*q*5+WIND.z*q*4;MA.aS.array[i]=1.5+5*q;}
+ MA.position.needsUpdate=MA.aQ.needsUpdate=MA.aS.needsUpdate=true;M.material.uniforms.uLit.value=0.4+0.6*ENV.day;}}
 /* steam drifting off the lava downwind */
 if(steam&&LVR.paths.length){const S=steam.geometry.attributes,sd=steam.userData.s;const wsp=3+6*ENV.w.storm+2*(windA.value-1);for(let i=0;i<280;i++){let q=S.aQ.array[i]+dt*0.07;if(q>1||!sd[i]){q=Math.random()*0.05;let P,k;for(let tr=0;tr<8;tr++){P=LVR.paths[Math.floor(Math.random()*LVR.paths.length)];k=Math.floor(Math.random()*P.length*0.85);if(Math.hypot(P[k][0]-f.x,P[k][1]-f.z)<450)break;}sd[i]={x:P[k][0]+(Math.random()-0.5)*6,z:P[k][1]+(Math.random()-0.5)*6,y:P.ys[k]};}
  S.aQ.array[i]=q;const s=sd[i];S.position.array[i*3]=s.x+WIND.x*wsp*q*14+Math.sin(q*6+i)*2;S.position.array[i*3+1]=s.y+1+q*24;S.position.array[i*3+2]=s.z+WIND.z*wsp*q*14+Math.cos(q*5+i)*2;S.aS.array[i]=5+22*q;}
@@ -1579,7 +1650,7 @@ if(nearKey===-1||Math.hypot(foc.x-pc.x,foc.z-pc.z)>90){nearKey=ck;buildNear(Math
 updAnimals(dt);updBirds(dt,foc);updSea(dt);updCaves(foc);
 const cyH=mapCam.position.y;mapScene.fog.near=(350+cyH*0.6)*FXS.fog;mapScene.fog.far=(3500+cyH*3)*FXS.fog;
 envUpdate(dt,foc);
-mapSky.position.copy(mapCam.position);mWater.material.uniforms.t.value=now;mWater.material.uniforms.cam.value.copy(mapCam.position);lava.material.uniforms.t.value=now;if(LVR.mat)LVR.mat.uniforms.t.value=now;{const cs=5+7*ENV.w.storm+2*(windA.value-1);CLOFF.value.x+=WIND.x*cs*dt;CLOFF.value.y+=WIND.z*cs*dt;}
+mapSky.position.copy(mapCam.position);mWater.material.uniforms.t.value=now;mWater.material.uniforms.cam.value.copy(mapCam.position);lava.material.uniforms.t.value=now;if(LVR.mat)LVR.mat.uniforms.t.value=now;if(RWU.mat){RWU.mat.uniforms.t.value=now;RWU.mat.uniforms.sun.value.copy(MSUN);RWU.mat.uniforms.lit.value=0.25+0.75*ENV.day;}{const cs=5+7*ENV.w.storm+2*(windA.value-1);CLOFF.value.x+=WIND.x*cs*dt;CLOFF.value.y+=WIND.z*cs*dt;}
 FOL.sunD.value.copy(MSUN);FOL.sunC.value.copy(mSun.color).multiplyScalar(mSun.intensity*ENV.day*(1-0.6*ENV.w.cloud)*FXS.leaf);updFx(dt,0.35+0.65*ENV.day);try{updFlies(dt);}catch(e){}updBees(dt);updGrass();
 if(tpFx>=0){tpFx+=dt;tpRing.scale.setScalar(1+tpFx*8);tpRing.material.opacity=Math.max(0,0.9-tpFx*0.9);if(tpFx>1.2)tpFx=-1;}
 const hp=heroHolder.position;beacon.position.set(hp.x,Math.max(PL.y,0)+252,hp.z);const cd=mapCam.position.distanceTo(hp);beacon.material.opacity=0.3*sst(60,600,cd);
