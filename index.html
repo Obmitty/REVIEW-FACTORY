@@ -1044,7 +1044,7 @@ const addLabel=(n,x,z,small)=>{const el=document.createElement('div');el.textCon
 const o=document.createElement('option');o.value=x+','+z;o.textContent=n;document.getElementById('sTravel').appendChild(o);};
 VIL.forEach(v=>{if(v.x!=null)labelDefs.push([v.lab||(v.n+' (village)'),v.x,v.z]);});labelDefs.forEach(([n,x,z])=>addLabel(n,x,z,false));CAVES.forEach(c=>addLabel(c.n,c.x+Math.sin(c.mouth)*c.R*1.6,c.z+Math.cos(c.mouth)*c.R*1.6,true));SAT.forEach(s=>{if(hAt(s.x,s.z)>3)addLabel(s.n,s.x,s.z,true);});
 corinLabel.textContent='Corin · 1.7 m';corinLabel.style.cssText='position:absolute;transform:translate(-50%,-100%);color:#d8f6fc;font-size:12px;font-weight:500;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9)';labelsEl.appendChild(corinLabel);
-window.__edMode=edMode;window.__wf={PLf:()=>PL,playUpdate:(dt)=>playUpdate(dt),PROPS,PV,propBlock,propGround,solW:()=>SOLW,VIL,updSmallRifts,STORY,SR,PROM:()=>PROM,QP:()=>QP,spawnSmallRift,playerAttack,MEM,RLM,RP,riverInfo,sampleT,baseH,hB,RIVS,FALLS,wlAt,stepSnd,surfAt,birdCall,cricket,stepTick,ENVd:()=>ENV.day,flies:()=>flies,steam:()=>steam,updFlies,AMB,ambInit,FLY,WIND,windA,setWeather:(k)=>setWeather(k,true),PROPS,LVR,lavaW,ashK,domRaw,MBf:()=>MB,scene:mapScene,F_:()=>F_,N_:()=>N_,U_:()=>U_,mSun,PERF,applyPerf,GR,grassOK,G:(x,z)=>G(x,z),domAt,TYPES,VIf:()=>VI,ED,EDS:()=>EDS,edPick,spawnAdd,VIN,VSEG,vilBlock,CHIM,setAnim:(k)=>setAnim(k),hero,VIL,DECKS,deckAt,HB,freshAt,platW,PLAT,get WAT(){return mWater;},get PT(){return patch;},get TR(){return terrain;},SH,lavaAt,VC,get U(){return U_;},sea,ENV,setWeather,spawnTornado,setArmed,nofly:()=>{fly=null;},pu:playUpdate,keys,cam:mapCam,ctl:mapCtl,PL,teleport,CAVES,hAt,G:(x,z)=>G(x,z),get CLT(){return CLT;},VAR,VI};makeBirds();PL.pos.copy(HS);PL.y=HS.y;PL.vis.copy(HS);mapBuilt=true;}
+window.__edMode=edMode;window.__wf={ANf:()=>animals,spawnAnimals:(a,b)=>spawnAnimals(a,b),PLf:()=>PL,playUpdate:(dt)=>playUpdate(dt),PROPS,PV,propBlock,propGround,solW:()=>SOLW,VIL,updSmallRifts,STORY,SR,PROM:()=>PROM,QP:()=>QP,spawnSmallRift,playerAttack,MEM,RLM,RP,riverInfo,sampleT,baseH,hB,RIVS,FALLS,wlAt,stepSnd,surfAt,birdCall,cricket,stepTick,ENVd:()=>ENV.day,flies:()=>flies,steam:()=>steam,updFlies,AMB,ambInit,FLY,WIND,windA,setWeather:(k)=>setWeather(k,true),PROPS,LVR,lavaW,ashK,domRaw,MBf:()=>MB,scene:mapScene,F_:()=>F_,N_:()=>N_,U_:()=>U_,mSun,PERF,applyPerf,GR,grassOK,G:(x,z)=>G(x,z),domAt,TYPES,VIf:()=>VI,ED,EDS:()=>EDS,edPick,spawnAdd,VIN,VSEG,vilBlock,CHIM,setAnim:(k)=>setAnim(k),hero,VIL,DECKS,deckAt,HB,freshAt,platW,PLAT,get WAT(){return mWater;},get PT(){return patch;},get TR(){return terrain;},SH,lavaAt,VC,get U(){return U_;},sea,ENV,setWeather,spawnTornado,setArmed,nofly:()=>{fly=null;},pu:playUpdate,keys,cam:mapCam,ctl:mapCtl,PL,teleport,CAVES,hAt,G:(x,z)=>G(x,z),get CLT(){return CLT;},VAR,VI};makeBirds();PL.pos.copy(HS);PL.y=HS.y;PL.vis.copy(HS);mapBuilt=true;}
 /* ---- caves ---- */
 const CAVES=[];let caveLight=null;const CAVE_NAMES=['Echo Hollow','Glimmer Grotto','Frostbite Cave','Emberden','Mossmouth Cave','Whisper Cavern','Saltwind Grotto'];
 function makeCaves(){const r=mulberry(777);let tries=0;while(CAVES.length<7&&tries<9000){tries++;const x=(r()-0.5)*5000*WKS,z=(r()-0.5)*5000*WKS;const h=hB(x,z);if(h<12||h>240)continue;if(CAVES.some(c=>Math.hypot(c.x-x,c.z-z)<850*WKS))continue;if(Math.hypot(x-HS.x,z-HS.z)<250)continue;
@@ -1492,7 +1492,7 @@ done(Object.values(U_));}
 const animals=[];const lmat=c=>new THREE.MeshLambertMaterial({color:c});
 function mk(g,geo,c,p,r,s){const m=new THREE.Mesh(geo,lmat(c));if(p)m.position.set(p[0],p[1],p[2]);if(r)m.rotation.set(r[0],r[1],r[2]);if(s)m.scale.set(s[0],s[1],s[2]);m.castShadow=true;g.add(m);return m;}
 function leg(g,x,y,z,len,rad,c,hoof){const lg=new THREE.Group();lg.position.set(x,y,z);g.add(lg);mk(lg,cyl(rad,rad*0.75,len,6),c,[0,-len/2,0]);if(hoof)mk(lg,cyl(rad*0.85,rad,0.06,6),hoof,[0,-len+0.03,0]);return lg;}
-function makeAnimal(sp,r){if(window.WFQUAD){const q=window.WFQUAD(sp,r,(p,geo,c,pos,rot,sc)=>mk(p,geo,c,pos,rot,sc));q.g.traverse(o=>{if(o.isMesh)o.castShadow=true;});mapScene.add(q.g);return {g:q.g,legs:q.legs,neck:q.neck||new THREE.Group(),cfg:q.cfg,sp,pos:new THREE.Vector3(),yaw:r()*6.28,state:'graze',t:r()*4,tgt:null,ph:r()*6,headR:0};}const g=new THREE.Group();const legs=[];let neck,cfg;
+function makeAnimal(sp,r){if(window.WFAUNA&&window.WFAUNA.has(sp)){const q=window.WFAUNA.build(sp,r);mapScene.add(q.g);return {g:q.g,legs:q.legs,neck:q.neck||new THREE.Group(),tail:q.tail,cfg:q.cfg,sp,pos:new THREE.Vector3(),yaw:r()*6.28,state:'graze',t:r()*4,tgt:null,ph:r()*6,headR:0};}if(window.WFQUAD){const q=window.WFQUAD(sp,r,(p,geo,c,pos,rot,sc)=>mk(p,geo,c,pos,rot,sc));q.g.traverse(o=>{if(o.isMesh)o.castShadow=true;});mapScene.add(q.g);return {g:q.g,legs:q.legs,neck:q.neck||new THREE.Group(),cfg:q.cfg,sp,pos:new THREE.Vector3(),yaw:r()*6.28,state:'graze',t:r()*4,tgt:null,ph:r()*6,headR:0};}const g=new THREE.Group();const legs=[];let neck,cfg;
 if(sp==='deer'){const c=pick([0x8a6a48,0x7e6244,0x94704c],r()),male=r()<0.35;mk(g,sph(1,14,10),c,[0,1.02,0],null,[0.27,0.31,0.62]);mk(g,sph(1,10,8),0xd8ccb8,[0,0.9,0.05],null,[0.2,0.16,0.48]);mk(g,sph(1,8,6),0xf2eee6,[0,1.1,-0.6],null,[0.08,0.1,0.06]);
 neck=new THREE.Group();neck.position.set(0,1.15,0.5);g.add(neck);mk(neck,cyl(0.085,0.12,0.6,8),c,[0,0.25,0.06],[0.35,0,0]);const hd=new THREE.Group();hd.position.set(0,0.55,0.16);neck.add(hd);mk(hd,sph(1,10,8),c,[0,0,0.1],null,[0.1,0.11,0.22]);mk(hd,sph(0.035,6,5),0x221a14,[0,-0.02,0.31]);
 [1,-1].forEach(s=>{mk(hd,cone(0.05,0.16,5),c,[0.08*s,0.12,0],[0,0,-0.6*s],[1,1,0.5]);if(male){mk(hd,cyl(0.012,0.018,0.32,5),0x6a5a48,[0.06*s,0.25,0.02],[0,0,-0.35*s]);mk(hd,cyl(0.01,0.014,0.16,5),0x6a5a48,[0.14*s,0.36,0.06],[0.5,0,-0.9*s]);}});
@@ -1508,8 +1508,8 @@ else{const c=pick([0x8a7a66,0x9a8a74,0x6e6458],r());mk(g,sph(1,10,8),c,[0,0.18,0
 mapScene.add(g);return {g,legs,neck,cfg,sp,pos:new THREE.Vector3(),yaw:r()*6.28,state:'graze',t:r()*4,tgt:null,ph:r()*6,headR:0};}
 function clearAnimals(){animals.forEach(a=>{mapScene.remove(a.g);disposeObj(a.g);});animals.length=0;}
 function spawnAnimals(fcx,fcz){clearAnimals();for(let cz=fcz-1;cz<=fcz+1;cz++)for(let cx=fcx-1;cx<=fcx+1;cx++){if(cx<0||cz<0||cx>=NCH||cz>=NCH)continue;const r=mulberry(5000+cz*NCH+cx+Math.floor(now));const x0=-MS/2+cx*CH,z0=-MS/2+cz*CH;
-const t=TYPES[domAt(x0+CH/2,z0+CH/2)];const plan={meadow:{deer:2,sheep:5,rabbit:3,horse:2},oak:{deer:3,rabbit:2},cherry:{deer:2,rabbit:3},maple:{deer:3,rabbit:2},jungle:{deer:1},snow:{goat:3},swamp:{rabbit:1},desert:{rabbit:1,camel:1},ocean:{rabbit:1},volc:{}}[t]||{};
-for(const sp in plan){let hx=x0+r()*CH,hz=z0+r()*CH;for(let n=0;n<plan[sp];n++){let x=hx+(r()-0.5)*(sp==='sheep'?18:60),z=hz+(r()-0.5)*(sp==='sheep'?18:60);let tries=0;while(G(x,z)<1.5&&tries<10){x=x0+r()*CH;z=z0+r()*CH;tries++;}if(G(x,z)<1.5)continue;if(sp==='goat'&&G(x,z)>170)continue;const a=makeAnimal(sp,r);a.pos.set(x,0,z);animals.push(a);}}}}
+const t=TYPES[domAt(x0+CH/2,z0+CH/2)];const plan={meadow:{deer:2,sheep:5,rabbit:3,horse:2,fox:0.45,badger:0.25},oak:{deer:3,rabbit:2,fox:0.5,boar:0.45,badger:0.3,bear:0.22,wolf:0.15},cherry:{deer:2,rabbit:3,redpanda:0.9,fox:0.25},maple:{deer:3,rabbit:2,elk:0.45,lynx:0.25,bear:0.15,fox:0.25},jungle:{deer:1,leopard:0.4,tapir:0.45,monitor:0.25},snow:{goat:3,snowfox:0.45,wolf:0.15,yak:0.3},swamp:{rabbit:1,heron:0.7,turtle:0.5},desert:{rabbit:1,camel:1,fennec:0.6,monitor:0.5},ocean:{rabbit:1,seal:0.3,turtle:0.25},volc:{emberback:0.8}}[t]||{};const PACK={wolf:3,boar:3,yak:4,elk:3,seal:3,tapir:2,heron:2,emberback:2};
+for(const sp in plan){let hx=x0+r()*CH,hz=z0+r()*CH;const pv=plan[sp];const cnt=pv>=1?pv:(r()<pv?(PACK[sp]||1):0);for(let n=0;n<cnt;n++){let x=hx+(r()-0.5)*(sp==='sheep'||PACK[sp]?18:60),z=hz+(r()-0.5)*(sp==='sheep'?18:60);let tries=0;while(G(x,z)<1.5&&tries<10){x=x0+r()*CH;z=z0+r()*CH;tries++;}if(G(x,z)<1.5)continue;if(sp==='goat'&&G(x,z)>170)continue;const a=makeAnimal(sp,r);a.pos.set(x,0,z);animals.push(a);}}}}
 function updAnimals(dt){const pp=play?PL.pos:mapCtl.target;for(const a of animals){const dp=Math.hypot(a.pos.x-pp.x,a.pos.z-pp.z);
 if(play&&dp<9&&a.state!=='flee'){a.state='flee';a.t=3+Math.random()*2;const ang=Math.atan2(a.pos.x-pp.x,a.pos.z-pp.z)+(Math.random()-0.5)*0.6;a.tgt=new THREE.Vector3(a.pos.x+Math.sin(ang)*35,0,a.pos.z+Math.cos(ang)*35);}
 a.t-=dt;let spd=0;
@@ -1517,7 +1517,7 @@ if(a.state==='graze'&&a.t<=0){const ang=Math.random()*6.28,d=6+Math.random()*16;
 if(a.state==='walk'||a.state==='flee'){const dx=a.tgt.x-a.pos.x,dz=a.tgt.z-a.pos.z,d=Math.hypot(dx,dz);if(d<0.6||a.t<=0){a.state='graze';a.t=3+Math.random()*7;}else{spd=(a.state==='flee'?a.cfg.run:a.cfg.walk)*WSC.cs;const ty=Math.atan2(dx,dz);a.yaw+=wrapA(ty-a.yaw)*Math.min(1,dt*5);const nx=a.pos.x+Math.sin(a.yaw)*spd*dt,nz=a.pos.z+Math.cos(a.yaw)*spd*dt;if(G(nx,nz)>0.8&&!vilAt(nx,nz,4)){a.pos.x=nx;a.pos.z=nz;}else{a.state='graze';a.t=2;}}}
 a.ph+=dt*(spd>0?spd*(a.cfg.hop?3:2.4)/(Math.max(0.3,a.cfg.len)*WSC.cs):0);const gy=G(a.pos.x,a.pos.z);const by=a.cfg.hop&&spd>0?Math.abs(Math.sin(a.ph))*(spd>3*WSC.cs?0.35:0.15)*WSC.cs:0;
 a.g.position.set(a.pos.x,gy+by,a.pos.z);a.g.rotation.y=a.yaw;{const ab=Math.sin(now*(spd>0?3.2:1.7)+a.yaw*7);a.g.scale.set((1+0.012*ab)*WSC.cs,(1+0.008*ab)*WSC.cs,WSC.cs);}const amp=spd>0?Math.min(0.75,0.28+spd*0.07):0;
-a.legs.forEach((l,i)=>{l.rotation.x=a.cfg.hop?(spd>0?(i<2?-0.5:0.7)*Math.sin(a.ph):0):amp*Math.sin(a.ph+((i===0||i===3)?0:Math.PI));});
+if(a.tail){a.tail.rotation.y=Math.sin(now*(spd>0?7:1.5)+a.ph*0.3+a.yaw*3)*(spd>0?0.22:0.1);}a.legs.forEach((l,i)=>{l.rotation.x=a.cfg.hop?(spd>0?(i<2?-0.5:0.7)*Math.sin(a.ph):0):amp*Math.sin(a.ph+((i===0||i===3)?0:Math.PI));});
 const want=a.state==='graze'?(Math.sin(now*0.6+a.yaw*5)>-0.3?1:0):0;a.headR+=(want-a.headR)*Math.min(1,dt*2.5);a.neck.rotation.x=a.headR*(a.sp==='rabbit'?0.35:a.sp==='sheep'?0.7:1.15);}}
 const flocks=[];
 function makeBirds(){for(let f=0;f<3;f++){const fl={c:new THREE.Vector3(),r:45+f*25,h:45+f*18,sp:0.18+f*0.06,dir:f%2?1:-1,birds:[]};for(let i=0;i<7;i++){const b=new THREE.Group();mk(b,sph(1,6,5),0x3a3836,[0,0,0],null,[0.12,0.1,0.3]);
@@ -2859,6 +2859,276 @@ window.WFQUAD=(sp,R,M)=>sp==='chicken'?bird(R,M):quad(sp,R,M);window.WFQSPEC=SPE
 })();
 function animal(par,kind,x,z,ry){const R=rnd(Math.floor(Math.abs(x*31+z*17))+kind.length);const q=window.WFQUAD(kind,R,(p,geo,c,pos,rot,sc)=>gm(p,geo,c,pos,rot,sc));q.g.position.set(x,0,z);q.g.rotation.y=ry;par.add(q.g);return q.g;}
 Object.keys(window.WFQSPEC).concat(['chicken']).forEach(sp=>{const n=sp[0].toUpperCase()+sp.slice(1);add('animal',sp,[[n,'Live map animal, colour variant 1.'],[n+' (variant 2)','Colour variant 2.'],[n+' (variant 3)','Colour variant 3.']],v=>{const g=new THREE.Group();const q=window.WFQUAD(sp,rnd(v*97+sp.length*13+1),(p,geo,c,pos,rot,sc)=>gm(p,geo,c,pos,rot,sc));q.g.rotation.y=0.6;g.add(q.g);return{g,head:q.neck};});});
+
+/* ===== FAUNA: high-detail sculpted wildlife. Each part is one smooth lofted mesh with painted fur, so an animal is a handful of draw calls ===== */
+(function(){
+const T=THREE;const C=h=>{const c=new T.Color(h);return [c.r,c.g,c.b];};
+const mixc=(a,b,t)=>{t=Math.max(0,Math.min(1,t));return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];};
+const mulc=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+const hs=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);};
+const vn=(x,y,z)=>{const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);let fx=x-ix,fy=y-iy,fz=z-iz;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);fz=fz*fz*(3-2*fz);const L=(a,b,t)=>a+(b-a)*t;
+ return L(L(L(hs(ix,iy,iz),hs(ix+1,iy,iz),fx),L(hs(ix,iy+1,iz),hs(ix+1,iy+1,iz),fx),fy),L(L(hs(ix,iy,iz+1),hs(ix+1,iy,iz+1),fx),L(hs(ix,iy+1,iz+1),hs(ix+1,iy+1,iz+1),fx),fy),fz);};
+const wor=(x,y,z)=>{const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);let d1=9;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let e=-1;e<=1;e++){const cx=ix+a,cy=iy+b,cz=iz+e;const px=cx+hs(cx,cy,cz),py=cy+hs(cy,cz,cx+7),pz=cz+hs(cz+3,cx,cy);const d=Math.hypot(x-px,y-py,z-pz);if(d<d1)d1=d;}return d1;};
+const fur=(c,x,y,z,k)=>{const n=vn(x*k,y*k,z*k)*0.6+vn(x*k*3.1,y*k*3.1,z*k*3.1)*0.4;return mulc(c,0.9+0.2*n);};
+/* geometry accumulator */
+class Acc{constructor(){this.p=[];this.c=[];this.i=[];}
+ v(x,y,z,c){this.p.push(x,y,z);this.c.push(c[0],c[1],c[2]);return this.p.length/3-1;}
+ geo(g,M,col){const P=g.attributes.position,I=g.index,o=this.p.length/3;const v=new T.Vector3();for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k);const lx=v.x,ly=v.y,lz=v.z;if(M)v.applyMatrix4(M);const c=typeof col==='function'?col(v.x,v.y,v.z,lx,ly,lz):col;this.v(v.x,v.y,v.z,c);}
+  if(I)for(let k=0;k<I.count;k++)this.i.push(o+I.getX(k));else for(let k=0;k<P.count;k++)this.i.push(o+k);g.dispose();}
+ mesh(mat){if(!this.i.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setIndex(this.i);g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m;}}
+const MAT={fur:new T.MeshLambertMaterial({vertexColors:true}),gloss:new T.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0x666666}),glow:new T.MeshBasicMaterial({vertexColors:true}),
+ line:new T.LineBasicMaterial({color:0xf0ece4,transparent:true,opacity:0.55}),lineD:new T.LineBasicMaterial({color:0x1a1614,transparent:true,opacity:0.5})};
+/* part = one articulated group: matte fur mesh, glossy mesh (eyes, nose, claws), glow mesh, whisker lines */
+class Part{constructor(){this.g=new T.Group();this.a=new Acc();this.s=new Acc();this.e=new Acc();this.L=[];this.LD=[];}
+ done(){const m=this.a.mesh(MAT.fur);if(m)this.g.add(m);const s=this.s.mesh(MAT.gloss);if(s)this.g.add(s);const e=this.e.mesh(MAT.glow);if(e){e.castShadow=false;this.g.add(e);}
+  for(const [arr,mat] of [[this.L,MAT.line],[this.LD,MAT.lineD]])if(arr.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(arr,3));this.g.add(new T.LineSegments(g,mat));}return this.g;}}
+/* catmull-rom through key rows */
+const crs=(K,n)=>{const out=[];const m=K.length;for(let s=0;s<m-1;s++){const p0=K[Math.max(0,s-1)],p1=K[s],p2=K[s+1],p3=K[Math.min(m-1,s+2)];for(let q=0;q<n;q++){const t=q/n,t2=t*t,t3=t2*t;
+ out.push(p1.map((_,k)=>0.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)));}}out.push(K[m-1].slice());return out;};
+/* loft: rows [x,y,z,rx,ry,(bellyFlat),(squareness)] -> smooth tube with rounded ends. col(wx,wy,wz,t,a) */
+function loft(A,K,o){o=o||{};const S=o.S||16,rows=o.n?crs(K,o.n):K;const up0=o.up||[0,1,0];const N=rows.length;const V=(a)=>new T.Vector3(...a);const ring=[];
+ const fr=[];for(let i=0;i<N;i++){const a=V(rows[Math.max(0,i-1)].slice(0,3)),b=V(rows[Math.min(N-1,i+1)].slice(0,3));const Tn=b.sub(a).normalize();let up=V(up0);if(Math.abs(up.dot(Tn))>0.92)up=V(o.up2||[0,0,1]);const R=new T.Vector3().crossVectors(up,Tn).normalize();const U=new T.Vector3().crossVectors(Tn,R).normalize();fr.push([Tn,R,U]);}
+ const P=(i,ang,sc)=>{const r=rows[i],[Tn,R,U]=fr[i];let s=Math.sin(ang),c=Math.cos(ang);const e=r[6]||1;if(e!==1){s=Math.sign(s)*Math.pow(Math.abs(s),e);c=Math.sign(c)*Math.pow(Math.abs(c),e);}const bf=c<0?(r[5]||1):1;
+  return new T.Vector3(r[0],r[1],r[2]).addScaledVector(R,s*r[3]*sc).addScaledVector(U,c*r[4]*sc*bf);};
+ const addRing=(i,sc,shift)=>{const idx=[];for(let j=0;j<S;j++){const ang=j/S*Math.PI*2;const p=P(i,ang,sc);if(shift)p.addScaledVector(fr[i][0],shift);const t=(i+(shift?Math.sign(shift)*0.3:0))/(N-1);idx.push(A.v(p.x,p.y,p.z,o.col?o.col(p.x,p.y,p.z,t,ang):[0.5,0.5,0.5]));}return idx;};
+ const rr=[];const rnd0=o.round0!==false,rnd1=o.round1!==false;const r0=rows[0],r1=rows[N-1];
+ if(rnd0){const m=Math.min(r0[3],r0[4]);rr.push(addRing(0,0.45,-m*0.75));rr.push(addRing(0,0.82,-m*0.42));}
+ for(let i=0;i<N;i++)rr.push(addRing(i,1,0));
+ if(rnd1){const m=Math.min(r1[3],r1[4]);rr.push(addRing(N-1,0.82,m*0.42));rr.push(addRing(N-1,0.45,m*0.75));}
+ for(let i=0;i<rr.length-1;i++)for(let j=0;j<S;j++){const a=rr[i][j],b=rr[i+1][j],c=rr[i+1][(j+1)%S],d=rr[i][(j+1)%S];A.i.push(a,b,c,a,c,d);}
+ const cap=(ring,end,i,shift)=>{const [Tn]=fr[i];const r=rows[i];const p=new T.Vector3(r[0],r[1],r[2]).addScaledVector(Tn,shift);const c=A.v(p.x,p.y,p.z,o.col?o.col(p.x,p.y,p.z,end?1:0,0):[0.5,0.5,0.5]);for(let j=0;j<S;j++){if(end)A.i.push(c,ring[(j+1)%S],ring[j]);else A.i.push(c,ring[j],ring[(j+1)%S]);}};
+ cap(rr[0],false,0,rnd0?-Math.min(r0[3],r0[4])*0.95:0);cap(rr[rr.length-1],true,N-1,rnd1?Math.min(r1[3],r1[4])*0.95:0);}
+const mat4=(p,r,s)=>new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(...(r||[0,0,0]))),new T.Vector3(...(s||[1,1,1])));
+const ell=(A,p,s,col,r,seg)=>A.geo(new T.SphereGeometry(1,seg||12,Math.max(6,(seg||12)*0.7|0)),mat4(p,r,s),col);
+const cone=(A,p,rad,h,col,r,seg)=>A.geo(new T.ConeGeometry(rad,h,seg||6),mat4(p,r),col);
+const tube=(A,pts,r0,r1,col,S)=>{const n=pts.length;loft(A,pts.map((p,i)=>[p[0],p[1],p[2],r0+(r1-r0)*i/(n-1),r0+(r1-r0)*i/(n-1)]),{S:S||6,n:n>2?3:0,col:typeof col==='function'?col:()=>col,round0:false,round1:true});};
+/* direction from a to b as euler for cones pointing along +y */
+const aim=(a,b)=>{const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize());const e=new T.Euler().setFromQuaternion(q);return [e.x,e.y,e.z];};
+
+/* ---------- SPECIES ---------- */
+const SP={};
+const D0=0;const D={walk:1.2,run:6,eye:0x8a6a20,pupil:'round',ears:'tri',tail:'bushy',feet:'paw',claw:0x2a2420,nose:0x1a1614,hp:0.32,neckA:0.7,ruff:0,whisk:0,waist:0.82,hump:0,haunch:1,chest:1,front:0.75};
+const def=(k,o)=>{SP[k]=Object.assign({},D,o);};
+/* colour regions shared by every mammal: back / flank / belly, with per-species extras */
+def('fox',{name:'Red fox',desc:'Slim woodland fox: rust coat, black stockings, white bib and tail tip.',L:0.62,Dp:0.135,W:0.105,leg:0.3,HR:0.07,ML:0.105,muzW:0.8,muzH:0.75,ear:[0.05,0.085],tailL:0.42,tailR:0.058,walk:1.3,run:7,pupil:'slit',eye:0xc88a1a,whisk:1,front:0.82,
+ vars:[{back:0xa84c1e,base:0xbc5e2a,belly:0xf2ebe0,legs:0x2a1d16,tip:0xf4f0ea,earB:0x2a1d16},{back:0xc27a3a,base:0xd89a58,belly:0xf4eee4,legs:0x4a3424,tip:0xf4f0ea,earB:0x3a2a1e},{back:0x5a3020,base:0x7a3c22,belly:0xd8d0c4,legs:0x1e1612,tip:0xf2eee8,earB:0x1e1612}],bib:1,muzzleW:1});
+def('snowfox',{name:'Snow fox',desc:'Arctic fox in thick winter coat with short rounded ears and a huge plume tail.',L:0.56,Dp:0.15,W:0.125,leg:0.24,HR:0.068,ML:0.08,muzW:0.85,muzH:0.8,ear:[0.045,0.05],earRound:1,tailL:0.38,tailR:0.075,walk:1.3,run:6.5,pupil:'slit',eye:0xb88a2a,whisk:1,front:0.82,ruff:0.5,
+ vars:[{back:0xf2f0ec,base:0xf6f4f0,belly:0xfafaf8,legs:0xe8e4de,tip:0xffffff,earB:0xd8d4ce},{back:0x6a6c70,base:0x8a8c90,belly:0xb8b8b8,legs:0x5a5a5e,tip:0x9a9a9e,earB:0x4a4a4e},{back:0xe0dcd2,base:0xece8e0,belly:0xf6f4f0,legs:0xb0a898,tip:0xffffff,earB:0x9a9284}]});
+def('fennec',{name:'Fennec',desc:'Tiny desert fox with enormous ears, cream coat and a black-tipped tail.',L:0.38,Dp:0.09,W:0.075,leg:0.19,HR:0.055,ML:0.065,muzW:0.75,muzH:0.7,ear:[0.085,0.15],tailL:0.26,tailR:0.04,walk:1.2,run:6,pupil:'round',eye:0x2a1a10,eyeS:1.35,whisk:1,front:0.82,
+ vars:[{back:0xd8b888,base:0xe6cca0,belly:0xf6eee0,legs:0xe2c89c,tip:0x2a2018,earB:0xd0b080},{back:0xc8a070,base:0xdcbc8c,belly:0xf2e8d8,legs:0xd6b484,tip:0x2a2018,earB:0xc09868},{back:0xe4d0b0,base:0xeedcc0,belly:0xfaf6ee,legs:0xeadab8,tip:0x3a2a1e,earB:0xdac8a4}]});
+def('wolf',{name:'Grey wolf',desc:'Big pack hunter with a dark saddle, pale muzzle and yellow eyes.',L:1.05,Dp:0.2,W:0.16,leg:0.55,HR:0.115,ML:0.15,muzW:0.72,muzH:0.72,ear:[0.06,0.1],tailL:0.48,tailR:0.06,tailDroop:1,walk:1.5,run:9,eye:0xd0a020,ruff:0.9,front:0.85,saddle:1,
+ vars:[{back:0x4a4642,base:0x8a8478,belly:0xdcd6c8,legs:0xa09888,tip:0x1e1c1a,earB:0x3a3632},{back:0x5a4030,base:0x9a7a58,belly:0xe0d0b8,legs:0xa88a68,tip:0x2a1e16,earB:0x4a3424},{back:0xd8d4cc,base:0xe8e4dc,belly:0xf6f4f0,legs:0xe6e2da,tip:0xb0aca4,earB:0xc8c4bc}],muzzleW:1});
+def('bear',{name:'Brown bear',desc:'Massive bear with a shoulder hump, broad dished face and long front claws.',L:1.6,Dp:0.4,W:0.34,leg:0.52,HR:0.2,ML:0.15,muzW:0.7,muzH:0.62,ear:[0.07,0.07],earRound:1,tail:'stub',tailL:0.08,tailR:0.05,feet:'plant',claw:0xd8ccb0,hump:0.35,waist:0.95,haunch:1.05,walk:0.9,run:6,eye:0x3a2410,eyeS:0.8,front:0.7,neckA:0.2,hp:0.25,
+ vars:[{back:0x3e2a1c,base:0x5a3c26,belly:0x4a3222,legs:0x2e1f14,muz:0x8a6a4a},{back:0x16120f,base:0x1e1a16,belly:0x1a1612,legs:0x121010,muz:0x9a7a58},{back:0x7a5030,base:0x9a6a40,belly:0x8a5c36,legs:0x5a3a22,muz:0xb08a60}]});
+def('boar',{name:'Wild boar',desc:'Bristly forest boar with a crested back, flat snout disc and curved tusks.',L:1.05,Dp:0.27,W:0.2,leg:0.34,HR:0.15,ML:0.21,muzW:0.82,muzH:0.78,skullW:0.85,ear:[0.045,0.08],tail:'tuft',tailL:0.24,tailR:0.018,feet:'hoof',claw:0x1e1a16,hump:0.25,waist:0.95,walk:1,run:6,eye:0x2a1a10,eyeS:0.7,neckA:0.1,hp:0.55,crest:1,tusks:1,front:0.9,
+ vars:[{back:0x2a2420,base:0x4a3e34,belly:0x3a322a,legs:0x221c18,muz:0x3a2e28},{back:0x3a2c20,base:0x5e4a36,belly:0x4a3a2c,legs:0x2a2018,muz:0x4a3a2e},{back:0x5a5450,base:0x6e6660,belly:0x5a5450,legs:0x3a3634,muz:0x4a4440}]});
+def('elk',{name:'Elk',desc:'Tall deer of the maple woods: dark maned neck, pale rump and branching antlers.',L:1.55,Dp:0.33,W:0.25,leg:1.0,HR:0.18,ML:0.23,muzW:0.85,muzH:0.8,skullW:0.82,ear:[0.07,0.2],earLong:1,tail:'stub',tailL:0.1,tailR:0.05,feet:'hoof',claw:0x1e1a16,neckL:0.62,neckA:0.85,hp:0.55,walk:1.4,run:9,eye:0x2a1a10,front:0.95,mane:1,rump:1,antlers:0.6,
+ vars:[{back:0x9a7650,base:0xae8a60,belly:0x6a4e36,legs:0x3e2c1e,neck:0x4a3424,rumpC:0xe8dcc0},{back:0x8a6644,base:0x9e7a52,belly:0x5a4230,legs:0x34261a,neck:0x3a2a1c,rumpC:0xe0d0b0},{back:0xb08e66,base:0xc0a078,belly:0x7a5c40,legs:0x4a3826,neck:0x5a4230,rumpC:0xf0e6d0}]});
+def('lynx',{name:'Lynx',desc:'Stocky wild cat with ear tufts, a cheek ruff, spotted coat and a short black-tipped tail.',L:0.78,Dp:0.16,W:0.13,leg:0.42,HR:0.085,ML:0.06,muzW:0.9,muzH:0.85,ear:[0.045,0.07],tufts:1,tail:'bob',tailL:0.15,tailR:0.04,walk:1.1,run:8,eye:0xb8a040,pupil:'slit',eyeS:1.15,whisk:1,ruff:1,front:0.6,spots:0.5,bigPaw:1.3,
+ vars:[{back:0x9a8060,base:0xb49a76,belly:0xeae2d4,legs:0xb09470,tip:0x14100c,earB:0x1a1612,spot:0x4a3a2a},{back:0x8a8278,base:0xa8a094,belly:0xe8e4dc,legs:0xa09888,tip:0x14100c,earB:0x1a1612,spot:0x4a4440},{back:0xa87850,base:0xc08e62,belly:0xf0e4d0,legs:0xb88a5c,tip:0x14100c,earB:0x1a1612,spot:0x5a3a22}]});
+def('badger',{name:'Badger',desc:'Low, wide digger: grizzled grey back, black legs and a striped black-and-white face.',L:0.66,Dp:0.12,W:0.16,leg:0.13,HR:0.07,ML:0.09,muzW:0.65,muzH:0.6,ear:[0.03,0.025],earRound:1,tail:'stub',tailL:0.1,tailR:0.04,feet:'plant',claw:0xd8d0c0,longClaw:1,walk:0.8,run:3.5,eye:0x1a1410,eyeS:0.7,front:0.8,hp:0.45,neckA:0.05,neckL:0.06,
+ vars:[{back:0x8a8680,base:0x7a7670,belly:0x2a2826,legs:0x1a1816},{back:0x9a8a78,base:0x8a7a68,belly:0x2a2420,legs:0x1a1614},{back:0xa0a09c,base:0x908e8a,belly:0x3a3836,legs:0x222020}],badger:1});
+def('yak',{name:'Highland yak',desc:'Shaggy mountain ox with a high hump, sweeping horns and a fringe of long hair to the knees.',L:1.75,Dp:0.48,W:0.4,leg:0.62,HR:0.22,ML:0.2,muzW:0.95,muzH:0.85,skullW:0.9,ear:[0.06,0.1],earSide:1,tail:'plume',tailL:0.55,tailR:0.05,feet:'hoof',claw:0x1e1a16,hump:0.5,waist:0.98,neckA:0.15,hp:0.65,walk:0.8,run:4,eye:0x1a1410,eyeS:0.7,front:0.95,horns:1,skirt:1,
+ vars:[{back:0x2a201a,base:0x34281e,belly:0x241c16,legs:0x1e1814,horn:0xd8ccb0},{back:0xe6e0d4,base:0xece6da,belly:0xd8d0c2,legs:0xd0c8b8,horn:0xe0d8c4},{back:0x3a2a1e,base:0x4a3424,belly:0xe8e0d0,legs:0xe0d8c8,horn:0xc8bca0,pied:1}]});
+def('leopard',{name:'Leopard',desc:'Sleek jungle cat: gold coat covered in rosettes, long tail and pale green eyes.',L:1.12,Dp:0.2,W:0.15,leg:0.5,HR:0.1,ML:0.07,muzW:0.85,muzH:0.8,ear:[0.04,0.045],earRound:1,tail:'long',tailL:0.85,tailR:0.04,walk:1.3,run:10,eye:0xa8b860,pupil:'round',eyeS:1.05,whisk:1,front:0.6,waist:0.72,spots:1,rosette:1,
+ vars:[{back:0xc89a48,base:0xd8ac5c,belly:0xf2eadc,legs:0xd0a456,spot:0x1e1610,earB:0x2a2018,tip:0x1e1610},{back:0xd8c08c,base:0xe6d0a0,belly:0xf8f4ea,legs:0xdcc694,spot:0x2a2018,earB:0x2a2018,tip:0x2a2018},{back:0x1a1614,base:0x221d1a,belly:0x2a2420,legs:0x1c1816,spot:0x0a0808,earB:0x0e0c0a,tip:0x0a0808}]});
+def('redpanda',{name:'Red panda',desc:'Rusty tree-dweller of the blossom woods with a ringed bushy tail and white face markings.',L:0.52,Dp:0.13,W:0.12,leg:0.17,HR:0.075,ML:0.05,muzW:0.85,muzH:0.8,ear:[0.042,0.05],earRound:1,earRim:1,tailL:0.42,tailR:0.06,feet:'plant',claw:0xd8d0c0,walk:0.8,run:4,eye:0x1a1008,eyeS:1.1,whisk:1,front:0.75,rings:1,redpanda:1,
+ vars:[{back:0xa8401c,base:0xb84e22,belly:0x2a1612,legs:0x22120e,tip:0x5a2414,ring:0xe0a070},{back:0x8a3a1c,base:0x9a4622,belly:0x241410,legs:0x1e100c,tip:0x4a1e12,ring:0xd09060},{back:0xc05a2a,base:0xcc6a34,belly:0x301a14,legs:0x261410,tip:0x6a2a16,ring:0xeab488}]});
+def('tapir',{name:'Jungle tapir',desc:'Heavy browsing tapir with a short flexible trunk, white-rimmed ears and a pale saddle.',L:1.6,Dp:0.4,W:0.3,leg:0.48,HR:0.17,ML:0.24,muzW:0.8,muzH:0.75,skullW:0.85,trunk:1,ear:[0.05,0.07],earRound:1,earRim:1,tail:'stub',tailL:0.06,tailR:0.04,feet:'hoof',claw:0x1a1614,hump:0.1,waist:1,neckA:0.1,hp:0.6,walk:0.8,run:4.5,eye:0x1a1410,eyeS:0.6,front:0.95,
+ vars:[{back:0x1a1816,base:0x1e1c1a,belly:0x1a1816,legs:0x141210,saddle:0xe8e4dc},{back:0x4a3a2e,base:0x5a4636,belly:0x4a3a2e,legs:0x2a221c},{back:0x2a2826,base:0x34302c,belly:0x2a2826,legs:0x1a1816,saddle:0xd8d4cc}]});
+/* reptiles, sea and marsh life use their own builders */
+def('monitor',{name:'Sand monitor',desc:'Long desert lizard with a forked tongue, beaded skin bands and a whip tail.',kind:'reptile',L:0.55,Dp:0.07,W:0.1,leg:0.1,HR:0.05,ML:0.06,tailL:0.75,walk:0.9,run:5,eye:0xc8a040,
+ vars:[{base:0x6a5a3c,band:0xc8a860,belly:0xd8c8a0},{base:0x3a3a30,band:0xb8a050,belly:0xc8bc98},{base:0x8a6a44,band:0xe0c48a,belly:0xe8dcc0}]});
+def('emberback',{name:'Emberback salamander',desc:'Volcanic salamander: soot-black skin with glowing ember spots that pulse like coals.',kind:'reptile',L:0.34,Dp:0.05,W:0.065,leg:0.065,HR:0.04,ML:0.035,tailL:0.36,walk:0.7,run:3.5,eye:0x1a0a04,glow:1,
+ vars:[{base:0x16110e,band:0xff7a1a,belly:0x2a1a12},{base:0x1e1410,band:0xffb030,belly:0x3a2014},{base:0x120e10,band:0xff4a2a,belly:0x281416}]});
+def('turtle',{name:'Pond turtle',desc:'Slow shell-backed turtle with plated scutes, a yellow-streaked head and clawed legs.',kind:'turtle',L:0.36,walk:0.25,run:0.7,
+ vars:[{shell:0x3a3e26,scute:0x6a6a3a,skin:0x4a4a30,streak:0xd8c050},{shell:0x4a3624,scute:0x8a6a3a,skin:0x5a4a34,streak:0xe0a040},{shell:0x2a3428,scute:0x4a5a3c,skin:0x3a4232,streak:0xc8d060}]});
+def('seal',{name:'Harbour seal',desc:'Plump spotted seal of the rocky shores with big dark eyes, whiskers and flippers.',kind:'seal',L:1.4,walk:0.5,run:2,
+ vars:[{base:0x8a8a84,back:0x5a5a56,spot:0x2a2a28,belly:0xc8c4b8},{base:0x6a5e50,back:0x4a4036,spot:0x221c16,belly:0xa8a090},{base:0xb0aca4,back:0x8a8680,spot:0x4a4844,belly:0xe0dcd4}]});
+def('heron',{name:'Grey heron',desc:'Tall wading bird: dagger bill, black crest plumes, folded grey wings and long legs.',kind:'heron',L:0.5,walk:0.6,run:2.5,
+ vars:[{grey:0x8a9098,dark:0x2a2c30,white:0xeef0f0,bill:0xd8a830,leg:0x8a7a50},{grey:0x6a7a8a,dark:0x1e2430,white:0xc8ccd4,bill:0xc89a30,leg:0x6a6040},{grey:0xe8eaea,dark:0xb0b4b8,white:0xffffff,bill:0x2a2a28,leg:0x1a1a18}]});
+
+/* ---------- mammal builder ---------- */
+function mammal(S,c,R){const L=S.L,Dp=S.Dp,W=S.W,legL=S.leg;const yb=legL+Dp*0.3;const out=new T.Group();const legs=[];
+ const cb=C(c.back),cf=C(c.base),cy=C(c.belly),cl=C(c.legs||c.base),fk=1/(Dp*0.9);
+ /* body paint: countershading, saddle, spots, pied, bib */
+ const spotF=(x,y,z)=>{if(!S.spots)return 0;const k=S.rosette?14/L:16/L;const w=x*k,v=y*k,u=z*k*0.8;const d=wor(w,v,u);if(S.rosette){const br=vn(w*2.3,v*2.3,u*2.3);return ss(0.2,0.27,d)*ss(0.44,0.36,d)*ss(0.25,0.45,br);}return ss(0.3,0.2,d)*S.spots;};
+ const bodyCol=(x,y,z)=>{const ny=(y-yb)/Dp;let col=ny>0.25?mixc(cf,cb,ss(0.25,0.85,ny)):mixc(cy,cf,ss(-0.85,-0.2,ny));
+  if(S.saddle)col=mixc(col,cb,ss(0.3,0.75,ny)*ss(-L*0.35,-L*0.05,z)*ss(L*0.5,L*0.25,z)*0.85);
+  if(S.bib&&z>L*0.3)col=mixc(col,cy,ss(0.1,-0.4,ny)*ss(L*0.3,L*0.48,z));
+  if(S.rump&&c.rumpC)col=mixc(col,C(c.rumpC),ss(-L*0.36,-L*0.5,z)*ss(-0.6,-0.1,ny));
+  if(c.saddle)col=mixc(col,C(c.saddle),ss(-L*0.38,-L*0.28,z)*ss(L*0.18,L*0.08,z)*ss(-0.85,-0.55,ny));
+  if(c.neck&&z>L*0.38)col=mixc(col,C(c.neck),ss(L*0.38,L*0.5,z));
+  if(c.pied){const n=vn(x*6,y*6,z*6);col=mixc(col,C(c.belly),ss(0.55,0.62,n));}
+  if(S.badger)col=mixc(col,cb,ss(0.0,0.4,ny));
+  const sp=spotF(x,y,z);if(sp>0&&c.spot)col=mixc(col,C(c.spot),sp*ss(-0.9,-0.4,ny)+sp*0.0);
+  return fur(col,x,y,z,S.crest?60:28);};
+ /* torso */
+ const bodyP=new Part();const hu=S.hump||0,wa=S.waist,tuck=(1-wa)*Dp*0.35;
+ const K=[[0,yb+Dp*0.3,-L*0.53,W*0.3,Dp*0.32],[0,yb+Dp*0.12,-L*0.46,W*0.78,Dp*0.78*S.haunch,0.9],[0,yb+Dp*0.04,-L*0.3,W*0.96*S.haunch,Dp*0.95*S.haunch,0.9],[0,yb+tuck,-L*0.04,W*0.84*wa,Dp*0.86*wa,0.85],
+  [0,yb+Dp*0.02,L*0.18,W*0.96,Dp*1.0*S.chest,0.92],[0,yb+Dp*(0.06+hu*0.5),L*0.36,W*0.92,Dp*(1.03+hu*0.45)*S.chest,0.95],[0,yb+Dp*(0.2+hu*0.55),L*0.47,W*0.74,Dp*(0.84+hu*0.4)],[0,yb+Dp*(0.36+hu*0.3),L*0.54,W*0.56,Dp*0.62]];
+ loft(bodyP.a,K,{S:S.spots?40:24,n:S.spots?10:5,col:bodyCol});
+ if(S.crest)for(let i=0;i<90;i++){const t=R(),z=-L*0.25+t*L*0.78;const y=yb+Dp*(0.92+hu*0.55*ss(0,0.8,t)*1.0)-0.01;const h=0.03+0.05*R()*ss(0,0.6,t);cone(bodyP.a,[(R()-0.5)*0.05,y+h*0.4,z],0.007,h,C(0x16120f),[-0.7-(R()*0.3),0,(R()-0.5)*0.6],3);}
+ if(S.skirt)for(let i=0;i<230;i++){const a=(i%2?1:-1),t=R(),z=-L*0.44+t*L*0.9;const ang=a*(0.55+R()*1.0);const x=Math.sin(ang)*W*0.92,y0=yb+Math.cos(ang)*Dp*0.5;const h=(y0-yb+Dp*0.6)+Dp*0.55+0.12*R();const sw=(R()-0.5)*0.06;const hc=fur(mixc(cf,cy,0.3*R()),x,y0,z,12),hd2=mulc(hc,0.7);loft(bodyP.a,[[x,y0,z,0.06,0.02],[x*1.08+sw*0.3,y0-h*0.45,z+sw,0.065,0.02],[x*1.12+sw,y0-h,z+sw*1.5,0.02,0.008]],{S:6,n:0,up:[0,0,1],up2:[1,0,0],col:(xx,yy)=>mixc(hc,hd2,ss(y0-h*0.3,y0-h,yy)),round0:false});}
+ if(S.mane)for(let i=0;i<16;i++){const t=i/15;cone(bodyP.a,[0,yb+Dp*0.7-t*Dp*1.1,L*0.5-t*0.02],0.06,0.16,fur(C(c.neck||c.back),0,t,i,9),[Math.PI*0.95,0,(R()-0.5)*0.4],5);}
+ out.add(bodyP.done());
+ /* legs */
+ const legCol=(lx,ly,lz,front)=>(x,y,z)=>{const t=ss(-legL*0.2,-legL*0.7,y);const bc=bodyCol(x+lx,Math.max(y+ly,yb-Dp*(front?0.45:0.2)),z+lz);return mixc(bc,fur(cl,x,y,z,30),t);};
+ const mkLeg=(sx,front)=>{const P=new Part();const lx=sx*W*(front?0.5:0.52),lz=front?L*0.34:-L*0.33;const ly=yb-Dp*0.25;P.g.position.set(lx,ly,lz);const l=ly;const lr=W*0.24*(S.feet==='plant'?1.35:1)*(S.bigPaw?1.1:1);
+  const thick=front?[W*0.4,Dp*0.5]:[W*0.46,Dp*0.62];const top=[0,Dp*0.55,0,W*0.3,Dp*0.4];let K2;
+  if(S.feet==='plant')K2=front?[top,[0,Dp*0.05,0,...thick],[0,-l*0.4,-0.01,lr*1.2,lr*1.4],[0,-l*0.78,0.01,lr*1.0,lr*1.1],[0,-l+lr*0.7,0.03,lr*1.05,lr*1.0]]:[top,[0,Dp*0.05,0,...thick],[0,-l*0.35,0.04,lr*1.3,lr*1.5],[0,-l*0.7,-0.02,lr*1.0,lr*1.05],[0,-l+lr*0.7,0.01,lr*1.0,lr*1.0]];
+  else if(front)K2=[top,[0,Dp*0.05,0,...thick],[0,-l*0.32,-l*0.05,lr*1.1,lr*1.45],[0,-l*0.55,-l*0.04,lr*0.72,lr*0.85],[0,-l*0.84,0.0,lr*0.5,lr*0.58],[0,-l+lr*0.6,l*0.03,lr*0.55,lr*0.62]];
+  else K2=[top,[0,Dp*0.05,0,...thick],[0,-l*0.28,l*0.1,lr*1.25,lr*1.7],[0,-l*0.5,-l*0.02,lr*0.7,lr*0.95],[0,-l*0.62,-l*0.1,lr*0.52,lr*0.62],[0,-l*0.85,-l*0.05,lr*0.45,lr*0.5],[0,-l+lr*0.55,-l*0.0,lr*0.5,lr*0.55]];
+  loft(P.a,K2,{S:S.spots?18:12,n:S.spots?5:3,up:[0,0,1],up2:[0,1,0],col:legCol(lx,ly,lz,front)});
+  const fy=-l,fz=K2[K2.length-1][2];const pr=lr*(S.bigPaw||1);
+  if(S.feet==='hoof'){const hc=C(S.claw);[1,-1].forEach(s=>{ell(P.s,[s*pr*0.32,fy+pr*0.45,fz+pr*0.15],[pr*0.34,pr*0.5,pr*0.62],hc,[0.25,0,0],10);ell(P.a,[s*pr*0.38,fy+pr*1.7,fz-pr*0.55],[pr*0.16,pr*0.22,pr*0.16],hc,null,6);});}
+  else{const pc=mulc(cl,0.95);const pw=S.feet==='plant'?1.25:1;ell(P.a,[0,fy+pr*0.32,fz+pr*0.25*pw],[pr*0.82*pw,pr*0.38,pr*1.05*pw],(x,y,z)=>fur(pc,x,y,z,40),null,12);
+   const nt=S.feet==='plant'?5:4;for(let k=0;k<nt;k++){const a=(k/(nt-1)-0.5)*1.5;const tx=Math.sin(a)*pr*0.62*pw,tz=fz+pr*(0.62+0.34*Math.cos(a))*pw;ell(P.a,[tx,fy+pr*0.26,tz],[pr*0.24,pr*0.24,pr*0.3],pc,null,8);
+    const cl2=S.longClaw&&front?2.4:S.feet==='plant'?1.6:1;cone(P.s,[tx,fy+pr*0.16,tz+pr*(0.26+0.2*cl2)],pr*0.08,pr*0.42*cl2,C(S.claw),[Math.PI/2+0.35,0,0],5);}
+   ell(P.a,[0,fy+0.004,fz+pr*0.2],[pr*0.55*pw,0.008,pr*0.6*pw],C(0x2a2220),null,8);}
+  legs.push(P.g);out.add(P.done());return P.g;};
+ mkLeg(1,true);mkLeg(-1,true);mkLeg(1,false);mkLeg(-1,false);
+ /* neck + head */
+ const nP=new Part();const nb=[0,yb+Dp*(0.36+hu*0.3),L*0.5];nP.g.position.set(...nb);out.add(nP.g);
+ const nl=S.neckL||Dp*1.05,na=S.neckA;const he=[0,Math.sin(na)*nl,Math.cos(na)*nl];const HR=S.HR;
+ const neckCol=(x,y,z)=>{const ay=z*Math.tan(na);const ny=(y-ay)/(Dp*0.55);let col=bodyCol(x,yb+ny*Dp,nb[2]+z*0.6);if(c.neck)col=fur(C(c.neck),x,y,z,26);if(S.bib)col=mixc(col,cy,ss(0,-0.5,ny));
+  if(S.spots&&c.spot)col=mixc(col,C(c.spot),spotF(x,y+yb,z+L)*ss(-0.6,0.2,ny));if(c.pied)col=mixc(col,C(c.belly),ss(0.55,0.62,vn(x*6,y*6,z*6)));return fur(col,x,y,z,26);};
+ loft(nP.a,[[0,-Dp*0.05,-0.04,W*0.6,Dp*0.62],[0,he[1]*0.5,he[2]*0.5,W*0.5*(1+S.ruff*0.25),Dp*0.48*(1+S.ruff*0.2)],[0,he[1],he[2],HR*0.72,HR*0.78]],{S:16,n:4,col:neckCol,round0:false});
+ 
+ const H=new Part();H.g.position.set(...he);H.g.rotation.x=S.hp;nP.g.add(H.g);
+ const ML=S.ML,mW=S.muzW,mH=S.muzH,mz0=HR*0.5,mzY=-HR*0.18;const muzC=c.muz?C(c.muz):cf;
+ const headCol=(x,y,z)=>{const ny=y/HR;let col=ny>0.1?mixc(cf,cb,ss(0.1,0.9,ny)):cf;
+  if(S.muzzleW&&z>HR*0.2)col=mixc(col,cy,ss(-0.05,-0.4,ny)*ss(HR*0.1,HR*0.5,z));
+  if(c.muz&&z>HR*0.35)col=mixc(col,muzC,ss(HR*0.35,HR*0.7,z));
+  if(S.badger){const st=ss(HR*0.16,HR*0.3,Math.abs(x))*ss(HR*0.62,HR*0.44,Math.abs(x));col=mixc(C(0xf2f0ea),C(0x141210),st*ss(-0.6,-0.1,ny+z*0.4/HR));col=mixc(col,C(0xf2f0ea),ss(-0.6,-0.9,ny));}
+  if(S.redpanda){const wm=ss(-0.05,-0.35,ny)*ss(HR*0.3,HR*0.6,z)+ss(0.42,0.3,Math.hypot((Math.abs(x)-HR*0.36)/HR,(y-HR*0.38)/HR))+ss(0.3,0.2,Math.hypot((Math.abs(x)-HR*0.65)/HR,(y+HR*0.05)/HR));col=mixc(col,C(0xf4eee6),Math.min(1,wm));
+   col=mixc(col,C(0x5a1e10),ss(0.12,0.04,Math.abs(Math.abs(x)-HR*0.42)/HR)*ss(0.15,-0.2,ny)*ss(HR*0.5,HR*0.2,z));}
+  if(S.spots&&c.spot)col=mixc(col,C(c.spot),ss(0.72,0.8,vn(x*60,y*60,z*60))*0.8*ss(-0.2,0.3,ny));
+  if(S.tufts||S.ruff>0.95){const ln=ss(0.06,0.02,Math.abs(ny+0.05+z/HR*0.25))*ss(HR*0.5,HR*0.75,Math.abs(x))*ss(HR*0.5,-HR*0.1,z);col=mixc(col,C(0x2a2018),ln*0.8);}
+  if(c.saddle)col=mixc(col,C(c.back),0);
+  return fur(col,x,y,z,60);};
+ const rf=1+S.ruff*0.28,sk=S.skullW||1;loft(H.a,[[0,-HR*0.02,-HR*0.8,HR*0.6*rf*sk,HR*0.64*sk],[0,HR*0.06,-HR*0.38,HR*0.84*rf*sk,HR*0.84*sk],[0,HR*0.05,HR*0.08,HR*0.8*(1+S.ruff*0.12)*sk,HR*0.74*sk],[0,-HR*0.02,HR*0.42,HR*0.64*mW,HR*0.58*mH,0.92],[0,mzY*0.8,mz0+ML*0.45,HR*0.5*mW,HR*0.45*mH,0.88],[0,mzY,mz0+ML*0.85,HR*0.39*mW,HR*0.36*mH,0.9],[0,mzY*1.02,mz0+ML,HR*0.31*mW,HR*0.31*mH]],{S:20,n:4,col:headCol});
+ /* jaw and mouth line */
+ loft(H.a,[[0,mzY-HR*0.25,HR*0.05,HR*0.5*mW,HR*0.28],[0,mzY-HR*0.28,mz0+ML*0.5,HR*0.34*mW,HR*0.2],[0,mzY-HR*0.25,mz0+ML*0.92,HR*0.26*mW,HR*0.16]],{S:12,n:2,col:(x,y,z)=>fur(S.muzzleW||S.badger?C(0xf2f0ea):mixc(cy,cf,0.5),x,y,z,60)});
+ const nose=mz0+ML+HR*0.3*mH;const nc=C(S.nose);
+ if(S.trunk){loft(H.a,[[0,mzY,mz0+ML*0.8,HR*0.3,HR*0.3],[0,mzY-HR*0.1,mz0+ML+HR*0.35,HR*0.22,HR*0.2],[0,mzY-HR*0.45,mz0+ML+HR*0.55,HR*0.17,HR*0.15]],{S:12,n:3,col:(x,y,z)=>fur(cf,x,y,z,60)});ell(H.s,[0,mzY-HR*0.55,mz0+ML+HR*0.58],[HR*0.15,HR*0.08,HR*0.13],nc,null,10);}
+ else if(S.tusks||S.ML>HR*1.3&&S.feet==='hoof'&&S.crest){ell(H.s,[0,mzY*1.05,nose-HR*0.02],[HR*0.36*mW,HR*0.34*mH,HR*0.06],C(0x6a4a44),null,14);[1,-1].forEach(s=>ell(H.s,[s*HR*0.1,mzY*1.05,nose+HR*0.035],[HR*0.06,HR*0.1,HR*0.02],C(0x120c0a),null,8));}
+ else{ell(H.s,[0,mzY*1.05+HR*0.1*mH,nose-HR*0.1],[HR*0.24*mW,HR*0.17*mH,HR*0.16],nc,[-0.2,0,0],12);[1,-1].forEach(s=>ell(H.s,[s*HR*0.09*mW,mzY*1.05+HR*0.08*mH,nose-HR*0.0],[HR*0.05,HR*0.035,HR*0.03],C(0x050404),null,8));
+  H.LD.push(0,mzY*1.05,nose-HR*0.1,0,mzY-HR*0.12,nose-HR*0.14);}
+ if(S.tusks)[1,-1].forEach(s=>{const b=[s*HR*0.3*mW,mzY-HR*0.2,mz0+ML*0.55];tube(H.s,[b,[s*HR*0.42,mzY+HR*0.05,mz0+ML*0.62],[s*HR*0.42,mzY+HR*0.25,mz0+ML*0.5]],HR*0.06,HR*0.01,C(0xeee4cc),6);});
+ /* eyes: socket rim, glossy eyeball with iris, pupil and catch-light */
+ const eS=(S.eyeS||1)*HR*0.15,fr=S.front;[1,-1].forEach(s=>{const ex=s*HR*(0.5+0.22*(1-fr)),ey=HR*0.2,ez=HR*(0.3+0.12*fr);const yaw=s*(0.3+0.9*(1-fr));
+  ell(H.a,[ex*0.97,ey,ez-eS*0.15],[eS*1.25,eS*1.05,eS*0.9],C(S.tufts||S.pupil==='slit'||S.saddle?0x1a1410:0x2a2018),[0,yaw,0],10);
+  const ec=C(S.eye);const eye=(x,y,z,lx,ly,lz)=>{const d=Math.hypot(lx,ly);const fz=lz;if(fz<0.55)return mulc(ec,0.25);let col=mixc(ec,mulc(ec,0.6),ss(0.4,0.75,d));const pup=S.pupil==='slit'?Math.hypot(lx*3.2,ly*0.75):Math.hypot(lx,ly)*1.9;if(pup<0.42)col=[0.02,0.02,0.02];return col;};
+  ell(H.s,[ex,ey,ez],[eS,eS,eS],eye,[0,yaw,0],16);const hl=new T.Vector3(eS*0.35,eS*0.4,eS*0.95).applyEuler(new T.Euler(0,yaw,0));ell(H.s,[ex+hl.x,ey+hl.y,ez+hl.z],[eS*0.16,eS*0.16,eS*0.08],[1,1,1],null,6);});
+ /* ears: outer fur shell, coloured inner, tufts */
+ const [eW,eH]=S.ear;[1,-1].forEach(s=>{const ox=s*HR*(S.earSide?0.85:0.52),oy=HR*(S.earSide?0.25:0.62),oz=-HR*0.15;const eg=new T.Group();eg.position.set(ox,oy,oz);eg.rotation.set(S.earLong?-0.5:-0.25,s*(S.earSide?0.9:0.35),-s*(S.earSide?1.35:S.earRound?0.35:0.22));H.g.add(eg);
+  const ea=new Acc(),es=new Acc();const ob=C(c.earB||c.back);const rnd=S.earRound?0.85:0.25;
+  loft(ea,[[0,0,0,eW*0.55,eW*0.22],[0,eH*0.45,0,eW*0.62,eW*0.2],[0,eH*0.85,-eW*0.05,eW*0.32*rnd+eW*0.05,eW*0.14],[0,eH,-eW*0.08,eW*0.06*rnd+0.002,eW*0.06]],{S:10,n:2,up:[0,0,1],up2:[1,0,0],col:(x,y,z)=>{let cc=mixc(cf,ob,ss(eH*0.3,eH*0.8,y));if(S.earRim&&y>eH*0.6)cc=mixc(cc,C(0xf6f2ea),0.9);return fur(cc,x,y,z,90);}});
+  const inner=S.redpanda||S.earRim?C(0xf2ece4):S.badger?C(0x2a2622):mixc(C(0xd8b4a8),cy,0.4);
+  loft(ea,[[0,eH*0.08,eW*0.12,eW*0.4,eW*0.08],[0,eH*0.45,eW*0.12,eW*0.44,eW*0.08],[0,eH*0.82,eW*0.08,eW*0.18*rnd+eW*0.04,eW*0.06]],{S:10,n:2,up:[0,0,1],up2:[1,0,0],col:(x,y,z)=>fur(inner,x,y,z,120)});
+  if(S.tufts)cone(ea,[0,eH+eW*0.45,-eW*0.08],eW*0.08,eW*1.1,C(0x14100c),null,5);
+  const m=ea.mesh(MAT.fur);m.castShadow=true;eg.add(m);});
+ if(S.horns)[1,-1].forEach(s=>{const hc=C(c.horn||0xd8ccb0);tube(H.s,[[s*HR*0.55,HR*0.45,-HR*0.25],[s*HR*1.3,HR*0.6,-HR*0.25],[s*HR*1.8,HR*1.05,-HR*0.1],[s*HR*1.75,HR*1.55,HR*0.05]],HR*0.17,HR*0.025,(x,y,z)=>mixc(hc,mulc(hc,0.55),ss(HR*1.2,HR*0.6,Math.abs(x))),8);});
+ if(S.antlers&&R()<S.antlers)[1,-1].forEach(s=>{const ac=C(0x8a7458),tipc=C(0xeee6d4);const col=(x,y,z)=>mixc(ac,tipc,ss(HR*3.2,HR*4.6,y));const b=[s*HR*0.3,HR*0.55,-HR*0.3];
+  const beam=[b,[s*HR*1.0,HR*1.6,-HR*0.8],[s*HR*1.6,HR*2.8,-HR*1.2],[s*HR*1.8,HR*4.0,-HR*1.0],[s*HR*1.4,HR*4.9,-HR*0.6]];tube(H.s,beam,HR*0.13,HR*0.03,col,7);
+  [[0.12,[s*0.25,0.5,1.4]],[0.3,[s*0.2,1.0,1.1]],[0.52,[s*0.2,1.2,0.9]],[0.72,[s*0.15,1.2,0.7]]].forEach(([t,d])=>{const i=Math.floor(t*(beam.length-1)),f=t*(beam.length-1)-i;const a=beam[i],bb=beam[i+1];const p=[a[0]+(bb[0]-a[0])*f,a[1]+(bb[1]-a[1])*f,a[2]+(bb[2]-a[2])*f];
+   tube(H.s,[p,[p[0]+d[0]*HR*0.5,p[1]+d[1]*HR*0.6,p[2]+d[2]*HR*0.45],[p[0]+d[0]*HR*0.8,p[1]+d[1]*HR*1.3,p[2]+d[2]*HR*0.8]],HR*0.08,HR*0.02,col,6);});});
+ if(S.mane)for(let i=0;i<10;i++){const t=i/9;cone(nP.a,[0,he[1]*t-Dp*0.25-HR*0.2,he[2]*t+0.02],0.05,0.18,fur(C(c.neck||c.back),t,0,i,9),[Math.PI*0.92,0,(R()-0.5)*0.4],5);}
+ if(S.whisk)[1,-1].forEach(s=>{for(let k=0;k<5;k++){const ox=s*HR*0.3*mW,oy=mzY+HR*(0.02-k*0.04),oz=nose-HR*0.35;H.L.push(ox,oy,oz,ox+s*HR*(1.1+0.2*k),oy+HR*(0.12-k*0.12),oz-HR*0.25+k*HR*0.05);}});
+ nP.done();H.done();
+ /* tail */
+ const tP=new Part();tP.g.position.set(0,yb+Dp*0.3,-L*0.52);out.add(tP.g);const tl=S.tailL,tr=S.tailR,dr=S.tailDroop?1:0.55;const tip=C(c.tip||c.back);
+ const tailCol=(x,y,z)=>{const t=Math.min(1,Math.hypot(x,y,z)/tl);let col=mixc(cf,cb,0.4);if(S.rings&&c.ring){col=mixc(col,C(c.ring),ss(0.42,0.5,Math.abs(Math.sin(t*Math.PI*4.5)))*ss(0.95,0.8,t));}if(S.spots&&c.spot)col=mixc(col,C(c.spot),ss(0.4,0.5,Math.abs(Math.sin(t*Math.PI*5)))*ss(0.4,0.6,t));
+  return fur(mixc(col,tip,ss(S.tail==='bob'?0.55:0.78,S.tail==='bob'?0.85:0.92,t)),x,y,z,50);};
+ const tb=(t,r)=>[0,-Math.sin(t*1.3*dr)*tl*0.75*dr,-Math.cos(t*0.9*dr)*tl*t,r];
+ if(S.tail==='bushy'){loft(tP.a,[0,0.12,0.35,0.55,0.75,0.92,1].map(t=>{const b=tb(t,0);const r=tr*(t<0.1?0.45:Math.sin(Math.min(1,t*1.15)*Math.PI*0.85)*1.05+0.15);return [b[0],b[1],b[2]+0,r,r];}),{S:14,n:3,col:tailCol});}
+ else if(S.tail==='long'){loft(tP.a,[0,0.2,0.45,0.7,0.88,1].map(t=>[0,-Math.sin(t*1.4)*tl*0.75+t*t*tl*0.35,-t*tl*0.55-t*t*tl*0.1,tr*(1-t*0.45),tr*(1-t*0.45)]),{S:10,n:4,col:tailCol});}
+ else if(S.tail==='bob'){loft(tP.a,[[0,0,0,tr,tr],[0,-tl*0.25,-tl*0.5,tr*1.05,tr],[0,-tl*0.5,-tl*0.95,tr*0.8,tr*0.8]],{S:10,n:2,col:tailCol});}
+ else if(S.tail==='tuft'){tube(tP.a,[[0,0,0],[0,-tl*0.5,-tl*0.2],[0,-tl,-tl*0.15]],tr,tr*0.6,mixc(cf,cb,0.5),6);cone(tP.a,[0,-tl-0.04,-tl*0.15],tr*2.2,0.1,C(0x14110e),[Math.PI,0,0],6);}
+ else if(S.tail==='plume'){tube(tP.a,[[0,0,0],[0,-tl*0.3,-tl*0.2],[0,-tl*0.7,-tl*0.18]],tr*1.4,tr*0.9,mixc(cf,cb,0.5),8);for(let i=0;i<14;i++)cone(tP.a,[(R()-0.5)*0.06,-tl*0.75,-tl*0.18+(R()-0.5)*0.05],tr*1.2,tl*0.55,fur(cf,i,0,0,3),[Math.PI+(R()-0.5)*0.3,0,(R()-0.5)*0.3],5);}
+ else{ell(tP.a,[0,-tl*0.2,-tl*0.3],[tr,tr*1.3,tr*0.9],(x,y,z)=>fur(c.rumpC?C(c.rumpC):cf,x,y,z,50),null,10);}
+ tP.done();
+ return {g:out,legs,neck:nP.g,head:H.g,tail:tP.g,cfg:{walk:S.walk,run:S.run,hop:false,len:legL}};}
+
+/* ---------- reptiles ---------- */
+function reptile(S,c,R){const out=new T.Group();const L=S.L,W=S.W,Dp=S.Dp,legL=S.leg;const yb=legL*0.75+Dp*0.4;const legs=[];const cb=C(c.base),cn=C(c.band),cy=C(c.belly);
+ const skin=(x,y,z)=>{const ny=(y-yb)/Dp;let col=mixc(cy,cb,ss(-0.6,0.1,ny));const k=S.glow?0:1;const band=ss(0.55,0.75,Math.abs(Math.sin(z/L*Math.PI*7+vn(x*30,0,z*30)*1.5)))*ss(-0.1,0.4,ny)*k;col=mixc(col,cn,band*0.8);const bead=vn(x*160,y*160,z*160);return mulc(col,0.82+0.3*bead);};
+ const bP=new Part();loft(bP.a,[[0,yb,-L*0.5,W*0.45,Dp*0.6],[0,yb,-L*0.3,W*0.85,Dp*0.95,0.6],[0,yb+Dp*0.05,0,W,Dp,0.6],[0,yb+Dp*0.05,L*0.3,W*0.88,Dp*0.95,0.6],[0,yb+Dp*0.1,L*0.5,W*0.6,Dp*0.75]],{S:16,n:4,col:skin});
+ if(S.glow)for(let i=0;i<16;i++){const a=i%2?1:-1,z=-L*0.45+(i/15)*L*0.9;const x=a*W*(0.25+0.35*R());const p=[x,yb+Dp*0.85,z];ell(bP.e,p,[W*0.16,Dp*0.12,W*0.2],C(c.band),null,8);}
+ out.add(bP.done());
+ [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([s,f])=>{const P=new Part();P.g.position.set(s*W*0.7,yb,f*L*0.32);const l=legL*1.6;
+  loft(P.a,[[0,0,0,W*0.28,Dp*0.5],[s*l*0.45,legL*0.05,f*0.01,W*0.2,W*0.2],[s*l*0.62,-yb*0.55,f*l*0.12,W*0.14,W*0.14],[s*l*0.68,-yb+W*0.08,f*l*0.2,W*0.13,W*0.08]],{S:10,n:2,up:[0,1,0],up2:[0,0,1],col:(x,y,z)=>skin(x,yb+Dp*0.3,z+f*L*0.32)});
+  for(let k=0;k<5;k++){const a=(k/4-0.5)*1.6+(f>0?0:Math.PI)*0;const base=[s*l*0.68,-yb+W*0.05,f*l*0.2];const tip=[base[0]+Math.sin(a+s*0.3)*W*0.55,-yb+0.004,base[2]+Math.cos(a)*W*0.55*f];tube(P.a,[base,tip],W*0.04,W*0.02,mulc(cb,0.8),5);cone(P.s,tip,W*0.02,W*0.08,C(0x1a1612),aim(base,tip),4);}
+  legs.push(P.g);out.add(P.done());});
+ const nP=new Part();nP.g.position.set(0,yb+Dp*0.1,L*0.5);out.add(nP.g);const HR=S.HR,ML=S.ML;
+ loft(nP.a,[[0,0,-0.02,W*0.6,Dp*0.72],[0,HR*0.05,HR*0.5,HR*0.75,HR*0.55,0.6],[0,HR*0.05,HR*1.2,HR*0.7,HR*0.5,0.5],[0,0,HR*1.2+ML,HR*0.4,HR*0.3,0.6]],{S:14,n:3,col:(x,y,z)=>skin(x,y*1.6+yb,z+L*0.5)});
+ nP.LD.push(-HR*0.5,-HR*0.12,HR*0.8,-HR*0.35,-HR*0.14,HR*1.2+ML*0.9,HR*0.5,-HR*0.12,HR*0.8,HR*0.35,-HR*0.14,HR*1.2+ML*0.9);
+ [1,-1].forEach(s=>{const ex=s*HR*0.58,ey=HR*0.3,ez=HR*1.0;ell(nP.a,[ex,ey,ez],[HR*0.24,HR*0.2,HR*0.24],mulc(cb,0.7),null,8);ell(nP.s,[ex*1.06,ey+HR*0.02,ez],[HR*0.15,HR*0.15,HR*0.15],(x,y,z,lx,ly,lz)=>Math.abs(lz)<0.35&&Math.abs(ly)<0.9?[0.02,0.02,0.02]:C(S.eye),[0,s*1.2,0],12);});
+ if(!S.glow)tube(nP.e,[[0,-HR*0.12,HR*1.2+ML],[0,-HR*0.14,HR*1.2+ML+HR*0.6],[0,-HR*0.1,HR*1.2+ML+HR*0.9]],HR*0.05,HR*0.02,C(0xc04a6a),4);
+ nP.done();
+ const tP=new Part();tP.g.position.set(0,yb,-L*0.5);out.add(tP.g);const tl=S.tailL;loft(tP.a,[0,0.25,0.5,0.75,1].map(t=>[Math.sin(t*2.2)*tl*0.1,-t*yb*0.6,-t*tl,W*0.45*(1-t*0.88),Dp*0.6*(1-t*0.85)]),{S:10,n:3,col:(x,y,z)=>{const t=Math.min(1,-z/tl);return skin(x,yb+(y+t*yb*0.6)/(1-t*0.85+0.05),z*0.6-L*0.5);}});
+ if(S.glow)for(let i=0;i<5;i++){const t=0.1+i*0.15;ell(tP.e,[Math.sin(t*2.2)*tl*0.1,-t*yb*0.6+Dp*0.4*(1-t),-t*tl],[W*0.12*(1-t*0.5),Dp*0.1,W*0.16],C(c.band),null,6);}
+ tP.done();return {g:out,legs,neck:nP.g,tail:tP.g,cfg:{walk:S.walk,run:S.run,hop:false,len:legL*1.5}};}
+
+/* ---------- turtle ---------- */
+function turtle(S,c,R){const out=new T.Group();const L=S.L;const legs=[];const sh=C(c.shell),sc=C(c.scute),sk=C(c.skin),st=C(c.streak);const yb=L*0.12;
+ const cen=[[0,0]];for(let i=0;i<6;i++){const a=i/6*6.283;cen.push([Math.sin(a)*0.45,Math.cos(a)*0.45]);}for(let i=0;i<10;i++){const a=(i+0.5)/10*6.283;cen.push([Math.sin(a)*0.85,Math.cos(a)*0.85]);}
+ const scute=(x,y,z)=>{const u=x/(L*0.42),v=z/(L*0.5);let d1=9,d2=9,k=0;for(let i=0;i<cen.length;i++){const d=Math.hypot(u-cen[i][0],v-cen[i][1]);if(d<d1){d2=d1;d1=d;k=i;}else if(d<d2)d2=d;}const edge=ss(0.12,0.02,d2-d1);
+  let col=mixc(sc,sh,ss(0.05,0.32,d1));col=mixc(col,mulc(sh,0.3),edge*0.9);const gr=vn(x*120,y*120,z*120);return mulc(col,0.85+0.25*gr+0.08*Math.sin(d1*60));};
+ const bP=new Part();const sg=new T.SphereGeometry(1,72,30,0,Math.PI*2,0,Math.PI/2);bP.a.geo(sg,mat4([0,yb,0],null,[L*0.42,L*0.26,L*0.5]),(x,y,z)=>scute(x,y-yb,z));
+ ell(bP.a,[0,yb,0],[L*0.42,L*0.04,L*0.5],(x,y,z)=>mixc(C(0xc8b880),mulc(sh,0.8),ss(0.8,1,Math.hypot(x/(L*0.42),z/(L*0.5)))),null,24);out.add(bP.done());
+ [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([s,f])=>{const P=new Part();P.g.position.set(s*L*0.3,yb,f*L*0.3);loft(P.a,[[0,0,0,L*0.055,L*0.05],[s*L*0.08,-yb*0.4,f*L*0.05,L*0.05,L*0.045],[s*L*0.1,-yb+L*0.025,f*L*0.08,L*0.05,L*0.025]],{S:10,n:2,up:[0,0,1],up2:[1,0,0],col:(x,y,z)=>mulc(sk,0.85+0.3*vn(x*200,y*200,z*200))});
+  for(let k=0;k<4;k++){const a=(k/3-0.5)*1.2;cone(P.s,[s*L*0.1+Math.sin(a)*L*0.04,-yb+L*0.01,f*L*0.08+f*Math.cos(a)*L*0.05],L*0.008,L*0.035,C(0x1a1612),[f*Math.PI/2,0,-a],4);}legs.push(P.g);out.add(P.done());});
+ const nP=new Part();nP.g.position.set(0,yb+L*0.02,L*0.45);out.add(nP.g);const hc=(x,y,z)=>{let col=sk;if(Math.abs(Math.abs(x)-L*0.04)<L*0.01||Math.abs(y+L*0.02)<L*0.008)col=st;return mulc(col,0.85+0.3*vn(x*200,y*200,z*200));};
+ loft(nP.a,[[0,0,-L*0.05,L*0.08,L*0.07],[0,L*0.02,L*0.08,L*0.065,L*0.06],[0,L*0.03,L*0.2,L*0.07,L*0.06],[0,L*0.02,L*0.28,L*0.04,L*0.035]],{S:12,n:3,col:hc});
+ [1,-1].forEach(s=>{ell(nP.s,[s*L*0.052,L*0.05,L*0.22],[L*0.02,L*0.02,L*0.02],(x,y,z,lx,ly,lz)=>Math.hypot(lx,ly)<0.4&&lz>0?[0.02,0.02,0.02]:[0.7,0.5,0.1],[0,s*1.2,0],10);});nP.done();
+ const tP=new Part();tP.g.position.set(0,yb,-L*0.48);cone(tP.a,[0,-L*0.01,-L*0.05],L*0.03,L*0.1,sk,[-Math.PI/2-0.3,0,0],6);out.add(tP.done());
+ return {g:out,legs,neck:nP.g,tail:tP.g,cfg:{walk:S.walk,run:S.run,hop:false,len:0.05}};}
+
+/* ---------- seal ---------- */
+function seal(S,c,R){const out=new T.Group();const L=S.L;const legs=[];const cb=C(c.base),ck=C(c.back),cs=C(c.spot),cy=C(c.belly);const r=L*0.2;const yb=r*0.95;
+ const skin=(x,y,z)=>{const ny=(y-yb)/r;let col=ny>0?mixc(cb,ck,ss(0,0.9,ny)):mixc(cy,cb,ss(-0.9,-0.1,ny));const n=vn(x*14/L,y*14/L,z*14/L);col=mixc(col,cs,ss(0.66,0.74,n)*0.85);return mulc(col,0.92+0.12*vn(x*80,y*80,z*80));};
+ const bP=new Part();loft(bP.a,[[0,r*0.6,-L*0.5,r*0.25,r*0.2],[0,r*0.75,-L*0.35,r*0.6,r*0.55],[0,yb,-L*0.1,r*0.95,r*0.92,0.85],[0,yb,L*0.12,r,r,0.85],[0,yb+r*0.15,L*0.3,r*0.8,r*0.82],[0,yb+r*0.4,L*0.42,r*0.55,r*0.6]],{S:20,n:4,col:skin});out.add(bP.done());
+ [1,-1].forEach(s=>{const P=new Part();P.g.position.set(s*r*0.75,r*0.45,L*0.18);loft(P.a,[[0,0,0,r*0.16,r*0.25],[s*r*0.15,-r*0.25,r*0.12,r*0.12,r*0.22],[s*r*0.22,-r*0.42,r*0.28,r*0.05,r*0.2]],{S:10,n:2,up:[1,0,0],up2:[0,1,0],col:(x,y,z)=>mulc(ck,0.9)});
+  for(let k=0;k<5;k++)cone(P.s,[s*r*0.24,-r*0.44,r*0.24+k*r*0.035],r*0.015,r*0.06,C(0x1a1612),[Math.PI/2,0,0],4);legs.push(P.g);out.add(P.done());});
+ const tP=new Part();tP.g.position.set(0,r*0.6,-L*0.5);[1,-1].forEach(s=>{loft(tP.a,[[s*r*0.05,0,0,r*0.12,r*0.06],[s*r*0.2,-r*0.05,-r*0.35,r*0.2,r*0.03],[s*r*0.28,-r*0.1,-r*0.55,r*0.26,r*0.02]],{S:10,n:2,col:(x,y,z)=>mulc(ck,0.85)});});out.add(tP.done());
+ const nP=new Part();nP.g.position.set(0,yb+r*0.45,L*0.42);out.add(nP.g);const HR=r*0.62;
+ loft(nP.a,[[0,-HR*0.3,-HR*0.6,HR*0.8,HR*0.8],[0,0,0,HR,HR*0.95],[0,-HR*0.1,HR*0.6,HR*0.78,HR*0.7],[0,-HR*0.25,HR*1.05,HR*0.5,HR*0.45]],{S:16,n:3,col:skin});
+ [1,-1].forEach(s=>{ell(nP.s,[s*HR*0.48,HR*0.25,HR*0.55],[HR*0.2,HR*0.22,HR*0.16],(x,y,z,lx,ly,lz)=>lz>0.2?[0.03,0.025,0.02]:[0.1,0.08,0.06],[0,s*0.45,0],14);ell(nP.s,[s*HR*0.52,HR*0.36,HR*0.69],[HR*0.05,HR*0.05,HR*0.03],[1,1,1],null,6);
+  ell(nP.s,[s*HR*0.12,-HR*0.12,HR*1.42],[HR*0.06,HR*0.1,HR*0.03],C(0x0a0808),[0,0,s*0.4],8);for(let k=0;k<6;k++){const oy=-HR*(0.25+k*0.05);nP.L.push(s*HR*0.3,oy,HR*1.25,s*HR*(1.1+0.1*k),oy-HR*(0.05-k*0.05),HR*1.05);}
+  for(let k=0;k<7;k++)ell(nP.a,[s*HR*0.3,-HR*(0.22+(k%3)*0.08),HR*1.2-(k>>1)*HR*0.06],[HR*0.025,HR*0.025,HR*0.02],[0.15,0.13,0.12],null,4);});
+ ell(nP.s,[0,-HR*0.15,HR*1.45],[HR*0.18,HR*0.12,HR*0.06],C(0x1a1614),null,10);nP.done();
+ return {g:out,legs,neck:nP.g,tail:tP.g,cfg:{walk:S.walk,run:S.run,hop:true,len:0.25}};}
+
+/* ---------- heron ---------- */
+function heron(S,c,R){const out=new T.Group();const legs=[];const gy=C(c.grey),dk=C(c.dark),wh=C(c.white),bl=C(c.bill),lg=C(c.leg);const yb=0.62;
+ const feather=(x,y,z)=>{const fz=Math.sin(z*90+Math.sin(x*60)*2)*0.5+0.5;return mulc(gy,0.86+0.1*fz+0.08*vn(x*50,y*50,z*50));};
+ const bP=new Part();loft(bP.a,[[0,yb+0.05,-0.26,0.03,0.02],[0,yb+0.04,-0.18,0.09,0.08],[0,yb,-0.02,0.12,0.13],[0,yb+0.04,0.12,0.11,0.12],[0,yb+0.1,0.2,0.07,0.08]],{S:16,n:3,col:(x,y,z)=>{const ny=(y-yb)/0.13;return ny<-0.3?mixc(wh,gy,ss(-0.9,-0.3,ny)):feather(x,y,z);}});
+ /* folded wings: overlapping feather rows, dark primaries at the tips */
+ [1,-1].forEach(s=>{for(let row=0;row<4;row++)for(let k=0;k<6;k++){const t=k/5;const x=s*(0.115-row*0.005),y=yb+0.07-row*0.035-t*0.03,z=0.14-t*0.36-row*0.03;const prim=row>=2&&t>0.5;
+  ell(bP.a,[x,y,z],[0.012,0.045,0.06+row*0.01],(xx,yy,zz)=>prim?mulc(dk,0.9+0.2*vn(xx*90,yy*90,zz*90)):mixc(gy,mulc(gy,0.75),row/4),[0.15,0,s*0.12],8);}});
+ for(let k=0;k<5;k++)ell(bP.a,[(k-2)*0.012,yb+0.05,-0.29],[0.015,0.006,0.06],mulc(gy,0.8),[0.2,0,0],6);
+ out.add(bP.done());
+ [1,-1].forEach(s=>{const P=new Part();P.g.position.set(s*0.05,yb-0.05,0);const lc=(x,y,z)=>mulc(lg,0.85+0.3*vn(x*200,y*200,z*200));
+  tube(P.a,[[0,0.02,0],[0,-0.26,0.02],[0,-0.3,0.01],[0,-yb+0.06,0.0]],0.016,0.009,lc,6);const f=[0,-yb+0.008,0];
+  [[0.5,0.11],[0,0.13],[-0.5,0.11],[Math.PI,0.06]].forEach(([a,l])=>{tube(P.a,[f,[Math.sin(a)*l,-yb+0.006,Math.cos(a)*l]],0.006,0.004,lc,4);});legs.push(P.g);out.add(P.done());});
+ const nP=new Part();nP.g.position.set(0,yb+0.1,0.2);out.add(nP.g);
+ const nk=[[0,-0.02,-0.02,0.06,0.065],[0,0.06,0.05,0.04,0.042],[0,0.14,0.07,0.03,0.032],[0,0.22,0.04,0.026,0.028],[0,0.3,0.03,0.028,0.03],[0,0.355,0.06,0.034,0.036]];
+ loft(nP.a,nk,{S:14,n:5,col:(x,y,z)=>{const fr=ss(0.01,0.03,z-(y>0.2?0.02:0.04)+0.02);let col=mixc(gy,wh,fr*0.9);if(Math.abs(x)<0.01&&fr>0.5&&y>0.02&&y<0.33)col=mixc(col,dk,ss(0.55,0.65,vn(0,y*60,0))*0.85);return mulc(col,0.95+0.08*vn(x*90,y*90,z*90));}});
+ const hd=[0,0.37,0.08];ell(nP.a,hd,[0.035,0.035,0.05],(x,y,z)=>y>0.38+0?mixc(wh,dk,ss(0.005,0.0,Math.abs(x)-0.012)):wh,null,12);
+ cone(nP.s,[0,0.365,0.08+0.13],0.016,0.18,(x,y,z)=>mixc(bl,mulc(bl,0.6),ss(0.36,0.355,y)),[Math.PI/2,0,0],8);
+ for(let k=0;k<3;k++)tube(nP.a,[[0,0.39,0.05],[0,0.38-k*0.01,-0.06],[0,0.33-k*0.015,-0.16]],0.006,0.002,dk,4);
+ [1,-1].forEach(s=>{ell(nP.s,[s*0.028,0.375,0.105],[0.009,0.009,0.009],(x,y,z,lx,ly,lz)=>Math.hypot(lx,ly)<0.4&&lz>0?[0.02,0.02,0.02]:[0.85,0.7,0.1],[0,s*1.2,0],10);H_(nP,s);});
+ nP.done();return {g:out,legs,neck:nP.g,tail:null,cfg:{walk:S.walk,run:S.run,hop:false,len:0.55}};}
+function H_(nP,s){nP.LD.push(s*0.03,0.39,0.1,s*0.02,0.395,0.06);}
+
+const build=(sp,R)=>{const S=SP[sp];if(!S)return null;const c=S.vars[Math.floor(R()*S.vars.length)];const f=S.kind==='reptile'?reptile:S.kind==='turtle'?turtle:S.kind==='seal'?seal:S.kind==='heron'?heron:mammal;return f(S,c,R);};
+const buildVar=(sp,v,R)=>{const S=SP[sp];const c=S.vars[v%S.vars.length];const f=S.kind==='reptile'?reptile:S.kind==='turtle'?turtle:S.kind==='seal'?seal:S.kind==='heron'?heron:mammal;return f(S,c,R);};
+window.WFAUNA={SP,build,buildVar,has:sp=>!!SP[sp]};
+})();
+
+Object.keys(window.WFAUNA.SP).forEach(sp=>{const S=window.WFAUNA.SP[sp];add('animal',sp,S.vars.map((v,i)=>[S.name+(i?' (variant '+(i+1)+')':''),i?'Colour variant '+(i+1)+'. '+S.desc:S.desc]),v=>{const g=new THREE.Group();const q=window.WFAUNA.buildVar(sp,v,rnd(v*97+sp.length*13+1));q.g.rotation.y=0.6;g.add(q.g);return{g,head:q.neck};});});
 /* ---------- scale figure (Corin's height, 1.7 m) ---------- */
 const GR=0xa3acb3,GD=0x8a939b;const fig=window.WFHERO?window.WFHERO.make({pal:{skin:GR,skinDk:GD,hair:GD,hairHi:GR,iris:GD,jacket:GR,trim:GD,shirt:GR,scarf:GD,trousers:GD,cloth:GR,boot:GD,leather:GD,leatherDark:GD,mouth:GD,glove:GD,brass:GD},noScarf:1}):npc({shirt:0x8f9aa3,sleeve:0x8f9aa3,legs:0x7d868e,boot:0x6e767d,skin:0xa3acb3,hair:0x7d868e,belt:0x6e767d,brow:0x7d868e,iris:0x7d868e,s:1.7/1.86});scene.add(fig.g);
 const figLab=document.createElement('div');figLab.style.cssText='position:absolute;z-index:2;font-size:11px;color:#fff;background:rgba(15,22,30,.6);padding:2px 6px;border-radius:8px;pointer-events:none;white-space:nowrap';figLab.textContent='1.7 m (Corin)';gv.appendChild(figLab);
