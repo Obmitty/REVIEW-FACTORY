@@ -1319,9 +1319,9 @@ window.WFHUM=(()=>{const N=['villager_m_light','villager_m_dark','villager_f_lig
  const ROLE={farmer:{s:'m',sh:0xa89a7a,tr:0x5a4a38,lt:0x4a3424},merchant:{s:'m',sh:0x5a2a30,tr:0x3a3036,lt:0x3a2418},guard:{s:'m',sh:0x5a5f66,tr:0x3b3f46,lt:0x2a2a2a},blacksmith:{s:'m',sh:0x8a7a68,tr:0x3a3330,lt:0x2a1a10},
   herbalist:{s:'f',sh:0x44583a,tr:0x4a6a48,lt:0x3a2c20},villager:{s:'f',sh:0x5e4558,tr:0x8a4a5a,lt:0x3a2c20},youngwoman:{s:'f',sh:0x3a4e6a,tr:0x3a6a9a,lt:0x6a4a34}};
  function load(){if(st||!THREE.GLTFLoader||window.WFNOHUM)return;st=1;const L=new THREE.GLTFLoader();
-  N.forEach(n=>L.load((window.WFGLB||'glb/')+n+'.glb',g=>{g.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.frustumCulled=false;const m=o.material;
+  const base=window.WFGLB||'glb/';N.forEach(n=>{const ok=g=>{g.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.frustumCulled=false;const m=o.material;
    ['map','normalMap'].forEach(k=>{if(m[k])m[k].encoding=THREE.LinearEncoding;});m.envMapIntensity=0;if(/body/.test(m.name)){m.roughness=0.62;}if(/eye|low-poly/i.test(o.name)){m.roughness=0.15;}});
-   let h=0;const bb=new THREE.Box3().setFromObject(g.scene);h=bb.max.y-bb.min.y;g.h=h;T[n]=g;},undefined,()=>{T[n]=null;}));}
+   let h=0;const bb=new THREE.Box3().setFromObject(g.scene);h=bb.max.y-bb.min.y;g.h=h;T[n]=g;};const alt=()=>fetch(base+n+'.txt').then(r=>{if(!r.ok)throw 0;return r.text();}).then(t=>{const bs=atob(t.trim());const u=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);L.parse(u.buffer,'',ok,()=>{T[n]=null;});}).catch(()=>{T[n]=null;});L.load(base+n+'.glb',ok,undefined,alt);});}
  function ready(){return !st||N.every(n=>T[n]!==undefined);}
  function make(id,v,seed){const R=ROLE[id];if(!R)return null;const dark=v===2||(v===1&&seed%2);const n='villager_'+R.s+'_'+(dark?'dark':'light');const g=T[n];if(!g)return null;
   const root=THREE.SkeletonUtils.clone(g.scene);const j=(k)=>{const x=Math.sin(seed*91.7+k*13.1)*43758.5;return x-Math.floor(x)-0.5;};
