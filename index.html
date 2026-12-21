@@ -11,6 +11,7 @@
 <div id="menu" style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(10,20,35,.35),rgba(10,20,35,.75));padding:16px">
 <div style="color:#fff;font-size:22px;font-weight:500;letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.5)">The Wayfarer</div>
 <button id="mPro" style="width:min(320px,90%);padding:16px;border-radius:12px;border:1px solid rgba(232,194,106,.8);background:rgba(45,34,18,.8);color:#fff;text-align:left;cursor:pointer"><div style="font-size:16px;font-weight:500">Prologue: The Broken Bridge</div><div style="font-size:12px;opacity:.8;margin-top:4px">Mirrorholm. Stage 1: from waking up to the market</div></button>
+<button id="mM1" style="width:min(320px,90%);padding:16px;border-radius:12px;border:1px solid rgba(176,112,255,.8);background:rgba(34,22,48,.8);color:#fff;text-align:left;cursor:pointer"><div style="font-size:16px;font-weight:500">Mission 1: The Last Delivery</div><div style="font-size:12px;opacity:.8;margin-top:4px">The shore road, the Wayfarer's Shrine and the lantern</div></button>
 <button id="mChar" style="width:min(320px,90%);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(20,30,45,.75);color:#fff;text-align:left;cursor:pointer"><div style="font-size:16px;font-weight:500">Main character</div><div style="font-size:12px;opacity:.8;margin-top:4px">Corin Vale: animations, expressions and the climbing AI</div></button>
 <button id="mMap" style="width:min(320px,90%);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(20,30,45,.75);color:#fff;text-align:left;cursor:pointer"><div style="font-size:16px;font-weight:500">World map</div><div style="font-size:12px;opacity:.8;margin-top:4px">The main island, the Undervault or the In-Between: explore, or add on</div></button>
 <button id="mGal" style="width:min(320px,90%);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(20,30,45,.75);color:#fff;text-align:left;cursor:pointer"><div style="font-size:16px;font-weight:500">Asset library</div><div style="font-size:12px;opacity:.8;margin-top:4px">The story cast, 97 houses with interiors, 9 shops, jungle giants, NPCs, rocks and shrubs</div></button>
@@ -908,18 +909,10 @@ const KC=[];const KP=[];const kOK=(px,pz,w,d)=>{const rr=Math.hypot(px-cx,pz-cz)
 const g=new THREE.Group();g.position.set(-cx,0,-cz);v.g.add(g);K.build(g,kmats());LMX.push([cx,cz,WR+6]);v.kingKeep=[kx,kz];v.nTown=nH;return nH;}
 /* ---------- LANDMARKS ---------- */
 function lmLabel(n,x,z){labelDefs.push([n,x,z]);}
-function buildShrine(){const isl=VIL.find(q=>q.id==='lake');let ang=0;if(isl&&isl.bridge)ang=Math.atan2(isl.bridge[0]-LK[0],isl.bridge[1]-LK[1])+Math.PI;let P=null;
-for(let k=0;k<24&&!P;k++){const a=ang+(k%2?1:-1)*Math.floor((k+1)/2)*0.13;for(let r=LKR*0.85;r<LKR*1.8;r+=5){const x=LK[0]+Math.sin(a)*r,z=LK[1]+Math.cos(a)*r;const h=hAt(x,z);if(h>1.6&&wlAt(x,z)<0.3){let ok=true;for(let i=0;i<8;i++){const b=i/8*6.283;if(hAt(x+Math.sin(b)*12,z+Math.cos(b)*12)<1.2){ok=false;break;}}if(ok){P=[x+Math.sin(a)*8,z+Math.cos(a)*8,a];break;}}}}
-if(!P)return null;const [x,z,a]=P;let y=1e9;for(let i=0;i<9;i++)y=Math.min(y,hAt(x+Math.sin(i)*9,z+Math.cos(i)*9));const ry=a+Math.PI;const K=Kit();const R=mulberry(77);
-K.box('dstone',x,y-4,z,22,5,17,ry);K.box('stone',x,y+0.8,z,18,0.6,13,ry);for(let i=0;i<3;i++)K.box('stone',x,y-0.4+i*0.4,z,8,0.4,1.4,ry,0,-9.2+i*0.6);
-const cols=[[-8,-5.5],[-8,0],[-8,5.5],[8,-5.5],[8,0],[8,5.5],[-3,-5.5],[3,-5.5]];cols.forEach(([lx,lz],i)=>{const h=i===2||i===5?2.4:i===6?4:8;K.box('stone',x,y+1.4,z,1.5,h,1.5,ry,lx,lz);K.box('dstone',x,y+1.4,z,2,0.6,2,ry,lx,lz);if(h>7)K.box('dstone',x,y+1.4+h,z,2,0.6,2,ry,lx,lz);});
-K.box('dstone',x,y+9.4,z,1.6,1,13,ry,-8,0);K.box('stone',x,y+1.4,z,17,7,1.2,ry,0,6.2);K.box('dark',x,y+4.5,z,2.2,3.2,1.3,ry,0,6.2);K.box('stone',x,y+8.4,z,9,1.2,1.2,ry,-4,6.2);
-K.box('stone',x+Math.sin(ry)*-2,y+1.4,z,1.5,1.5,7,ry+0.4,5,-10);K.box('stone',x,y+1.4,z,1.6,1.6,5,ry+1.2,-11,-3);for(let i=0;i<10;i++)K.box('dstone',x,y+1.1,z,0.6+R()*1.4,0.5+R()*0.9,0.6+R()*1.4,R()*3,(R()-0.5)*20,(R()-0.5)*16);
-K.box('stone',x,y+1.4,z,3.4,1.3,1.8,ry,0,2);K.box('soot',x,y+2.7,z,3.6,0.12,2.0,ry,0,2);for(let i=0;i<6;i++)K.box('soot',x,y+1.6+R()*1.2,z,0.25,0.8+R()*0.6,0.05,ry+(R()-0.5)*0.3,(R()-0.5)*3,1.08);
-const g=new THREE.Group();mapScene.add(g);K.build(g,kmats());
-const L=new THREE.Group();L.position.set(x+Math.sin(ry)*2,y+2.82,z+Math.cos(ry)*2);const br=new THREE.MeshLambertMaterial({color:0x6a5028});const fr=(geo,p)=>{const m=new THREE.Mesh(geo,br);m.position.set(...p);L.add(m);};fr(new THREE.CylinderGeometry(0.22,0.26,0.1,8),[0,0.05,0]);fr(new THREE.CylinderGeometry(0.26,0.22,0.1,8),[0,0.75,0]);for(let i=0;i<4;i++)fr(new THREE.CylinderGeometry(0.025,0.025,0.65,4),[Math.cos(i*1.57)*0.22,0.4,Math.sin(i*1.57)*0.22]);
-const gl=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.21,0.62,8),new THREE.MeshLambertMaterial({color:0x3a3a40,transparent:true,opacity:0.55}));gl.position.y=0.4;L.add(gl);const hd=new THREE.Mesh(new THREE.TorusGeometry(0.14,0.025,5,12,Math.PI),br);hd.position.y=0.85;L.add(hd);mapScene.add(L);
-LMX.push([x,z,16]);lmLabel("Wayfarer's Shrine",x,z);return [x,y,z];}
+function buildShrine(){const isl=VIL.find(q=>q.id==='lake');if(!isl||!isl.bridge)return null;const B=isl.bridge;const aB=Math.atan2(B[0]-LK[0],B[1]-LK[1]);let P=null;
+for(let k=0;k<40&&!P;k++){const a=aB+0.32+(k%2?1:-1)*Math.floor((k+1)/2)*0.04;let r0=0;for(let r=LKR*0.6;r<LKR*1.9;r+=4){const x=LK[0]+Math.sin(a)*r,z=LK[1]+Math.cos(a)*r;if(hAt(x,z)>2.0&&wlAt(x,z)<0.3){r0=r;break;}}if(!r0)continue;
+ const x=LK[0]+Math.sin(a)*(r0+24),z=LK[1]+Math.cos(a)*(r0+24);if(Math.hypot(x-B[0],z-B[1])<40)continue;let mn=1e9,mx=-1e9,ok=true;for(let i=0;i<16;i++){const b=i/16*6.283;for(const rr of [4,8]){const hh=hAt(x+Math.sin(b)*rr,z+Math.cos(b)*rr);if(wlAt(x+Math.sin(b)*rr,z+Math.cos(b)*rr)>0.2)ok=false;mn=Math.min(mn,hh);mx=Math.max(mx,hh);}}if(ok&&mx-mn<3.2&&mn>1.6)P=[x,z,(mn+mx)/2+0.6];}
+if(!P)return null;const [x,z,y]=P;const ry=Math.atan2(LK[0]-x,LK[1]-z);LMX.push([x,z,12]);lmLabel("Wayfarer's Shrine",x,z);return PRO.shrineBuild(x,y,z,ry);}
 function buildBellTower(){const v=VIL.find(q=>q.id==='water');if(!v||v.x==null)return null;let dx=1,dz=0;if(v.shore){dx=(v.x-v.shore[0])/v.shore[2];dz=(v.z-v.shore[1])/v.shore[2];}let P=null;
 for(let k=0;k<12&&!P;k++){const a=Math.atan2(dx,dz)+(k%2?1:-1)*Math.floor((k+1)/2)*0.25;for(let r=120;r<300;r+=8){const x=v.x+Math.sin(a)*r,z=v.z+Math.cos(a)*r;const h=hAt(x,z);if(h<-6&&h>-22){P=[x,z,h];break;}}}if(!P)return null;const [x,z,h]=P;
 const K=Kit();K.box('dstone',0,h-1,0,8,1.4-h+1-3.2,8,0);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(q=>K.box('dstone',0,-1.8,0,1.6,5.4,1.6,0,q[0]*3.2,q[1]*3.2));K.box('dstone',0,3.6,0,8.4,0.8,8.4,0);K.pyr('roofS',0,4.4,0,7.6,4.5,0);K.box('dstone',0,4.4,0,2.2,3,2.2,0.3,1.2,-1);
@@ -1002,7 +995,7 @@ for(let i=SR.mons.length-1;i>=0;i--){const q=SR.mons[i];if(q.dead){q.die=(q.die|
  q.legs.forEach((L,k)=>{L.rotation.x=q.fly?-0.3+0.3*Math.sin(q.ph+k):(mv?0.6*Math.sin(q.ph+(k%2?Math.PI:0)+(k>1?Math.PI/2:0)):0);});q.b.rotation.x=q.hurt>0?-0.3:0;q.hurt=Math.max(0,q.hurt-dt);
  q.atk-=dt;if(d<reach&&q.atk<=0&&!PL.air){q.atk=1.3;PL.hp=Math.max(1,PL.hp-8);PL.hurt=1;PL.hurtT=0;q.b.position.z=0.25;setTimeout(()=>{q.b.position.z=0;},160);}}}
 function playerAttack(){if(!(mode==='map'&&play))return;if(!armed){startSword(true);}PL.atkT=0.45;PL.atkHit=0.16;let best=null,bd=3.2*WSC.cs;for(const q of SR.mons){if(q.dead)continue;const d=Math.hypot(q.pos.x-PL.pos.x,q.pos.z-PL.pos.z);if(d<bd){bd=d;best=q;}}if(best)PL.yaw=Math.atan2(best.pos.x-PL.pos.x,best.pos.z-PL.pos.z);}
-function attackTick(dt){if(!(PL.atkT>0))return;PL.atkT-=dt;if(PL.atkHit>0){PL.atkHit-=dt;if(PL.atkHit<=0){const fx=Math.sin(PL.yaw),fz=Math.cos(PL.yaw);for(const q of SR.mons){if(q.dead)continue;const dx=q.pos.x-PL.pos.x,dz=q.pos.z-PL.pos.z,d=Math.hypot(dx,dz)||1;if(d<2.6*WSC.cs+0.4&&(dx*fx+dz*fz)/d>0.15){q.hp--;q.hurt=0.35;q.pos.x+=dx/d*1.2*WSC.cs;q.pos.z+=dz/d*1.2*WSC.cs;if(q.hp<=0){q.dead=true;q.die=0;}}}}}}
+function attackTick(dt){if(!(PL.atkT>0))return;PL.atkT-=dt;if(PL.atkHit>0){PL.atkHit-=dt;if(PL.atkHit<=0){const fx=Math.sin(PL.yaw),fz=Math.cos(PL.yaw);if(PRO.on&&PRO.onHit)PRO.onHit(fx,fz);for(const q of SR.mons){if(q.dead)continue;const dx=q.pos.x-PL.pos.x,dz=q.pos.z-PL.pos.z,d=Math.hypot(dx,dz)||1;if(d<2.6*WSC.cs+0.4&&(dx*fx+dz*fz)/d>0.15){q.hp--;q.hurt=0.35;q.pos.x+=dx/d*1.2*WSC.cs;q.pos.z+=dz/d*1.2*WSC.cs;if(q.hp<=0){q.dead=true;q.die=0;}}}}}}
 /* ---------- build everything ---------- */
 function buildWorld2(){const T0=performance.now();const out={};const kv=VIL.find(q=>q.id==='king');try{if(kv&&kv.x!=null)out.town=buildKingsfall(kv);}catch(e){console.warn('kingsfall',e);}
 const S=[];const c0=mapScene.children.length;const tryB=(k,f)=>{try{out[k]=f();}catch(e){console.warn(k,e);out[k]=null;}};tryB('shrine',buildShrine);tryB('bell',buildBellTower);tryB('quarry',buildQuarry);tryB('moth',buildMothGrove);tryB('peak',buildWyrmPeak);tryB('cottage',buildSerenCottage);
@@ -1275,7 +1268,7 @@ if(MM.big){g.drawImage(MM.base,0,0,W,W);const k=W/S;const pt=(x,z)=>{const q=toP
 g.font=Math.round(W/48)+'px sans-serif';g.textAlign='center';VIL.forEach(v=>{if(v.x==null)return;const q=pt(v.x,v.z);g.fillStyle='#ffd25a';g.strokeStyle='#3a2a10';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],W/110,0,6.283);g.fill();g.stroke();g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.strokeText(v.n,q[0],q[1]-W/70);g.fillText(v.n,q[0],q[1]-W/70);});
 labelDefs.forEach(l=>{if(/village/.test(l[0]))return;const q=pt(l[1],l[2]);g.font='italic '+Math.round(W/55)+'px sans-serif';g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=3;g.strokeText(l[0],q[0],q[1]);g.fillText(l[0],q[0],q[1]);});
 CAVES.forEach(c=>{const q=pt(c.x,c.z);g.fillStyle='#2a2a2a';g.beginPath();g.arc(q[0],q[1],W/180,0,6.283);g.fill();});
-if(MM.wp){const q=pt(MM.wp.x,MM.wp.z);mmPin(g,q[0],q[1],W/40);}const q=pt(P.x,P.z);mmArrow(g,q[0],q[1],W/38,play?PL.yaw:Math.PI+yawCam);
+if(MM.rifts){const pu=0.5+0.5*Math.sin(t*0.006);MM.rifts.forEach(r=>{const q=pt(r.x,r.z);g.strokeStyle='rgba(176,112,255,'+(0.5+0.5*pu)+')';g.lineWidth=W/160;g.beginPath();g.arc(q[0],q[1],W/55+pu*W/90,0,6.283);g.stroke();g.fillStyle='#b070ff';g.beginPath();g.arc(q[0],q[1],W/110,0,6.283);g.fill();g.font='bold '+Math.round(W/38)+'px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=3;g.strokeText(r.n,q[0],q[1]-W/30);g.fillText(r.n,q[0],q[1]-W/30);});}if(MM.wp){const q=pt(MM.wp.x,MM.wp.z);mmPin(g,q[0],q[1],W/40);}const q=pt(P.x,P.z);mmArrow(g,q[0],q[1],W/38,play?PL.yaw:Math.PI+yawCam);
 g.fillStyle='rgba(0,0,0,.55)';g.fillRect(W*0.88,W*0.02,W*0.1,W*0.1);g.fillStyle='#fff';g.font='bold '+Math.round(W/20)+'px sans-serif';g.fillText('✕',W*0.93,W*0.1);
 g.textAlign='left';g.font=Math.round(W/40)+'px sans-serif';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;const nTxt='N ↑';g.strokeText(nTxt,W*0.03,W*0.06);g.fillText(nTxt,W*0.03,W*0.06);return;}
 /* small circular, heading-up */const R=MM.R;const scale=W/(2*R);const rot=MM.north?0:(play?PL.yaw:Math.PI+yawCam)+Math.PI;
@@ -1949,7 +1942,7 @@ window.addEventListener('keydown',e=>{if(!P.on)return;const k=e.key;if(D.on&&!D.
 /* --- quest tracker / hints --- */
 function quest(t){const U=ui();P.qt=t;U.quest.textContent=t;U.quest.style.display=t?'block':'none';}
 /* where the player should go next */
-function goal(){if(!HF||P.lying||D.on)return null;const n=P.npcs;
+function goal(){if(P.g1)return P.g1();if(!HF||P.lying||D.on)return null;const n=P.npcs;
  if(!P.stage&&n.elsie){const g=n.elsie.g.position;return [g.x,g.y+1.9*WSC.cs,g.z];}
  if(P.stage==='bread'&&!P.bread){const b=hw(2.75,0.55);return [b[0],HF.y+1.3,b[1]];}
  if(P.stage==='bread'&&P.bread&&inHouse()){const d=hw(0,2.9);return [d[0],HF.y+2.0,d[1]];}
@@ -1964,9 +1957,9 @@ function guide(t){const U=ui();const G0=play?goal():null;if(!MK){MK=new THREE.Me
  const on=!behind&&Math.abs(x)<0.92&&Math.abs(y)<0.88;if(on||d<1.5){U.arrow.style.display='none';return;}
  const a=Math.atan2(-y,x);const m=Math.max(Math.abs(x)/0.9,Math.abs(y)/0.82,1e-3);let ex=x/m,ey=y/m;if(behind&&Math.abs(ex)<0.5&&ey>-0.5){ey=-0.82;}
  const px=(ex*0.5+0.5)*W0,py=(-ey*0.5+0.5)*H0;U.arrow.style.display='block';U.arrow.style.left=(px-10)+'px';U.arrow.style.top=(py-11)+'px';U.arrow.style.transform='rotate('+Math.atan2(-ey,ex)+'rad)';}
-function endCard(){const U=ui();U.end.innerHTML='<div style="font-size:17px;font-weight:600;color:#e8c26a">Prologue stage 1 complete</div><div style="font-size:13px;opacity:.8;margin:6px 0 14px">More of the Prologue is coming soon.</div>';
+function endCard(m1){const U=ui();U.end.innerHTML=m1?'<div style="font-size:17px;font-weight:600;color:#e8c26a;margin-bottom:14px">Mission 1 complete</div>':'<div style="font-size:17px;font-weight:600;color:#e8c26a">Prologue stage 1 complete</div><div style="font-size:13px;opacity:.8;margin:6px 0 14px">More of the Prologue is coming soon.</div>';
  const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='margin:0 5px;padding:9px 14px;border-radius:10px;border:1px solid rgba(232,194,106,.8);background:rgba(255,255,255,.06);color:#fff;font-size:14px;cursor:pointer';b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();f();});U.end.appendChild(b);};
- mk('Keep exploring',()=>{U.end.style.display='none';});mk('Main menu',()=>{U.end.style.display='none';toMenu();});U.end.style.display='block';}
+ if(!m1)mk('Continue to Mission 1',()=>{U.end.style.display='none';P.startM1();});mk('Keep exploring',()=>{U.end.style.display='none';});mk('Main menu',()=>{U.end.style.display='none';toMenu();});U.end.style.display='block';}
 let hintT=null;function hint(k,dur){if(seen[k])return false;seen[k]=1;try{localStorage.setItem('wfHintsSeen',JSON.stringify(seen));}catch(e){}const U=ui();U.hint.textContent=HINT[k];U.hint.style.display='block';U.hint.style.opacity='1';P.hintK=k;clearTimeout(hintT);hintT=setTimeout(()=>hideHint(k),dur||9000);return true;}
 function hideHint(k){if(P.hintK!==k)return;const U=ui();U.hint.style.opacity='0';setTimeout(()=>{if(P.hintK===k){U.hint.style.display='none';P.hintK=null;}},400);}
 /* --- time of day lock --- */
@@ -2063,9 +2056,9 @@ if(AC)breath(0,true,0.35,0.35);ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv
 /* --- per-frame --- */
 const _v=new THREE.Vector3(),_q=new THREE.Quaternion(),_qx=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
 function tick(dt){if(!P.on)return;P.fr=(P.fr||0)+1;const t=performance.now();for(const k in P.npcs){const r=P.npcs[k];r.g.scale.setScalar(WSC.cs);if(r.upd&&!r.frozen)r.upd(t);if(r.tw){r.tw.t=Math.min(1,r.tw.t+dt/r.tw.d);r.g.rotation.x=r.tw.a+(r.tw.b-r.tw.a)*(1-Math.pow(1-r.tw.t,3));if(r.tw.t>=1)r.tw=null;}}
-if(!play||!HF)return;
-if(P.lying){const L0=hw(-1.15,-1.68);heroHolder.position.set(L0[0],HF.y+0.62,L0[1]);_q.setFromAxisAngle(new THREE.Vector3(0,1,0),HF.ry+Math.PI/2);heroHolder.quaternion.copy(_q).multiply(_qx);}
-pushOut();guide(t);
+if(!play)return;
+if(HF&&P.lying){const L0=hw(-1.15,-1.68);heroHolder.position.set(L0[0],HF.y+0.62,L0[1]);_q.setFromAxisAngle(new THREE.Vector3(0,1,0),HF.ry+Math.PI/2);heroHolder.quaternion.copy(_q).multiply(_qx);}
+pushOut();if(P.m1)m1Tick(dt,t);guide(t);
 /* camera */
 const cam=mapCam,tg=mapCtl.target;let k=1-Math.exp(-dt*5);
 if(P.shot){cam.position.lerp(P.shot.p,k);tg.lerp(P.shot.t,k);}
@@ -2113,9 +2106,420 @@ async function start(){if(P.on)return;P.on=true;audio();const U=ui();U.black.sty
  try{setup();}catch(e){console.error('prologue',e);stop();return;}
  {const p=hw(-1.2,-1.68);PL.pos.set(p[0],0,p[1]);PL.y=HF.y;PL.vy=0;PL.air=false;PL.glide=false;PL.vis.set(p[0],HF.y,p[1]);PL.yaw=HF.ry;heroHolder.position.set(p[0],HF.y,p[1]);}
  const f0=P.fr||0;await waitFor(()=>(P.fr||0)>f0+3);U.black.style.pointerEvents='none';try{await run();}catch(e){console.error('prologue',e);}}
-function stop(){if(!P.on)return;P.on=false;const U=ui();['box','ch','act','hint','quest','dream','arrow','end'].forEach(k=>U[k].style.display='none');if(MK){mapScene.remove(MK);MK=null;}U.black.style.opacity='0';U.black.style.pointerEvents='none';D.on=false;D.res=null;stopAud();P.freeze=false;P.shot=null;P.lying=false;
+function stop(){if(!P.on)return;try{m1Stop();}catch(e){}P.on=false;const U=ui();['box','ch','act','hint','quest','dream','arrow','end'].forEach(k=>U[k].style.display='none');if(MK){mapScene.remove(MK);MK=null;}U.black.style.opacity='0';U.black.style.pointerEvents='none';D.on=false;D.res=null;stopAud();P.freeze=false;P.shot=null;P.lying=false;
  for(const k in P.npcs)mapScene.remove(P.npcs[k].g);P.npcs={};if(FUR){mapScene.remove(FUR);FUR=null;}if(BREAD&&BREAD.parent)BREAD.parent.remove(BREAD);BREAD=null;P.bread=false;P.stage='';P.acts=[];heroHolder.quaternion.set(0,0,0,1);
  ENV.run=true;ENV.auto=true;STORY.great.forEach(G=>{G.m.visible=true;if(G.sw)G.sw.visible=true;});P.hid.forEach(e=>e.style.display='');P.hid=[];hud.style.display='block';labelsEl.style.display='';}
+/* ===================== MISSION 1 — The Last Delivery ===================== */
+Object.assign(L,{
+'M1-001':['Elin',"Nice bag."],'M1-002':['Corin',"Thanks."],'M1-003':['Elin',"Strap's been on fire."],'M1-004':['Corin',"It was my dad's."],'M1-005':['Elin',"Oh. Sorry. ...It's still a nice bag."],'M1-006':['Elin',"Where are you off to?"],
+'M1-007a':['Elin',"The old shrine? Nobody goes there."],'M1-007b':['Elin',"Because I'm bored, and you're the first person on this road in a week."],'M1-007c':['Elin',"Rude. I'm coming anyway."],
+'M1-008':['Elin',"I'm Elin."],'M1-009':['Corin',"Corin."],'M1-010':['Elin',"Vale, it says. Stitched inside the strap."],'M1-011':['Corin',"That's my dad's name."],'M1-012':['Elin',"Then it's yours too, isn't it?"],
+'M1-013':['Elin',"Animals never like me."],'M1-014':['Elin',"That's new."],'M1-015':['Corin',"Get back!"],'M1-016':['Elin',"Is that a sword or a stick?"],'M1-017':['Corin',"Why does everyone—"],
+'M1-018':['Elin',"You're actually quite good at that."],'M1-019':['Corin',"Don't sound so surprised."],
+'M1-020':['Corin',"Want some? Nell always gives me too much."],'M1-021':['Elin',"Not hungry."],'M1-022':['Corin',"You haven't eaten all day."],'M1-023':['Elin',"Haven't I? ...I'm fine."],
+'M1-024':['Maud',"If you're selling something, I don't want it. If you're here to pray, the roof's gone, so they'll hear you fine."],'M1-025':['Corin',"Letter from Hollis. Mirrorholm."],'M1-026':['Maud',"Hollis. Still alive, then."],
+'M1-027':['Elin',"Is that—"],'M1-028':['Maud',"Seren's lantern. Don't touch it."],'M1-029':['Corin',"I wasn't going to."],
+'M1-030':['Maud',"Everyone's going to. Kings have tried. Thieves. A great many very confident young men. It doesn't move."],
+'M1-031':['Maud',"Lot in black robes tried to burn it off the altar last month. Scorched my altar. Didn't shift the lantern."],
+'M1-032':['Corin',"Why won't it move?"],'M1-033':['Maud',"It only answers someone who keeps their word when it costs them."],'M1-034':['Elin',"That's a bit vague."],'M1-035':['Maud',"It's old. Old things are vague."],
+'M1-036':['Corin',"No. I said I'd get it to her."],'M1-037':['Corin',"I said I'd get it to her. So I'm getting it to her."],
+'M1-038':['Eldest Oathwright',"It will hold him. And it will cost you."],'M1-039':['Seren',"Tell me."],'M1-040':['Eldest Oathwright',"Every promise you leave unkept holds a soul in place. They'll wait for you. They'll die waiting."],
+'M1-041':['Seren',"And my family?"],'M1-042':['Eldest Oathwright',"A promise to your own blood is the strongest thread there is. Keep it, and the seal weakens. You can never go home."],'M1-043':['Seren',"Give it to me."],
+'M1-044':['Morvane',"You taught me to keep my word, Seren. I promised them I'd bring them back."],'M1-045':['Seren',"I know. I'm sorry."],
+'M1-046':['Seren',"Whoever keeps their word when it costs them... carry this."],
+'M1-047':['Maud',"Well. That's never happened before."],'M1-048':['Corin',"Elin?"],'M1-049':['Elin',"Hm? Nothing. It's... pretty."],'M1-050':['Corin',"Your letter."],
+'M1-051':['Maud',"You held on to that? With a Hound on top of you?"],'M1-052':['Corin',"I said I would."],'M1-053':['Maud',"...Hollis always did pick them well."],
+'M1-054':['Maud',"My sister. In Kingsfall. Rifts opening in the streets."],
+'M1-055':['Maud',"Seren made five promises before that fight. You just saw him do it. He never kept them. Keep them for him, and whatever's in them comes to you."],
+'M1-056':['Corin',"How do I find them?"],'M1-057':['Maud',"You're holding it. The lantern shows you where they were made."],
+'M1-058':['Maud',"And the old gate to the Undervault was smashed into five stones, one at each place. The fifth went to the royal vault in Kingsfall, centuries back."],
+'M1-059':['Corin',"You're not telling me something."],'M1-060':['Maud',"I'm not telling you lots of things. You've known me ten minutes."],
+'M1-061':['Elin',"Did you just— you moved really fast."],'M1-062':['Corin',"I know."],'M1-063':['Elin',"Do it again."],
+'M1-064':['Maud',"Four big ones out there. The bell tower at Saltmarsh, the quarries, the forest, the mountain. Start wherever you like. Just start."]});
+Object.assign(OBJ,{letter:"Take Hollis's letter to the shrine.",region:'Choose a region.'});
+Object.assign(HINT,{dash:touch?'Tap Step to dash':'Press C to dash',attack:touch?'Tap Attack to swing your sword':'Press F to attack'});
+TOD.day=0.42;
+
+/* ---------- the Wayfarer's Shrine (built with the world; real stones, half a roof, a weak wall) ---------- */
+const SHR={};const VCM=new THREE.MeshLambertMaterial({vertexColors:true});
+const sw=(g,w,h,d,x,y,z,ry,seed)=>{const m=new THREE.Mesh(WFLIB.geo.stoneWall(w,h,d,seed),VCM);m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m;};
+const lb=(g,w,h,d,col,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);g.add(m);return m;};
+const bake=(grp,parent)=>{const geo=bakeGroup(grp);const m=new THREE.Mesh(geo,vMat);m.castShadow=m.receiveShadow=true;parent.add(m);return m;};
+function makeLantern(){const L=new THREE.Group();const ir=new THREE.MeshLambertMaterial({color:0x2a2a2e});const mk=(geo,p,r)=>{const m=new THREE.Mesh(geo,ir);m.position.set(...p);if(r)m.rotation.set(...r);m.castShadow=true;L.add(m);return m;};
+ mk(new THREE.CylinderGeometry(0.16,0.19,0.06,10),[0,0,0]);mk(new THREE.ConeGeometry(0.19,0.16,10),[0,0.58,0]);mk(new THREE.CylinderGeometry(0.2,0.2,0.04,10),[0,0.48,0]);
+ for(let i=0;i<4;i++)mk(new THREE.BoxGeometry(0.025,0.46,0.025),[Math.cos(i*1.571+0.785)*0.15,0.25,Math.sin(i*1.571+0.785)*0.15]);mk(new THREE.TorusGeometry(0.08,0.015,6,14,Math.PI),[0,0.68,0]);
+ const glass=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,0.42,10),new THREE.MeshLambertMaterial({color:0x8aa086,transparent:true,opacity:0.45,emissive:0}));glass.position.y=0.25;L.add(glass);
+ const core=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8),new THREE.MeshBasicMaterial({color:0xffd27a}));core.position.y=0.22;core.visible=false;L.add(core);
+ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffcf70,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.set(1.4,1.4,1);halo.position.y=0.25;L.add(halo);
+ L.userData={glass,core,halo,lit:0};return L;}
+let _gt=null;function glowTex(){if(_gt)return _gt;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);_gt=new THREE.CanvasTexture(c);return _gt;}
+function lanternLit(Lt,k,col){const u=Lt.userData;u.lit=k;u.core.visible=k>0.05;u.core.material.color.set(col||0xffd27a);u.halo.material.color.set(col||0xffcf70);u.halo.material.opacity=0.75*k;u.glass.material.emissive.set(col||0xffb040).multiplyScalar(0.55*k);}
+function shrineBuild(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;mapScene.add(g);Object.assign(SHR,{g,x,y,z,ry,c:Math.cos(ry),s:Math.sin(ry)});
+ const W=6,D=4.5,T=0.7,H=4.2,F=0.3;SHR.F=F;SHR.H=H;
+ const st=new THREE.Group();
+ /* platform: stone sides, flagstone top */
+ sw(st,14.6,3.6,0.5,0,F-3.6,5.7+0.25,0,11);sw(st,14.6,3.6,0.5,0,F-3.6,-5.7-0.25,Math.PI,12);sw(st,11.4,3.6,0.5,7.3,F-3.6,0,Math.PI/2,13);sw(st,11.4,3.6,0.5,-7.3,F-3.6,0,-Math.PI/2,14);
+ const R=mulberry(91);for(let i=-6;i<=6;i++)for(let j=-5;j<=5;j++){const sh=0.4+R()*0.1;lb(st,1.06,0.18,1.06,new THREE.Color(sh,sh*0.97,sh*0.92).getHex(),i*1.1,F-0.09+(R()-0.5)*0.02,j*1.04,0,(R()-0.5)*0.03,0);}
+ lb(st,14.4,0.2,11.2,0x4a4640,0,F-0.3,0);
+ /* walls */
+ sw(st,2*W+2*T,H,T,0,F,-D-T/2,Math.PI,21);
+ sw(st,W-1.0+T,H,T,-(W+T+1.0)/2,F,D+T/2,0,22);sw(st,W-1.0+T,H,T,(W+T+1.0)/2,F,D+T/2,0,23);sw(st,2.0,H-3.0,T,0,F+3.0,D+T/2,0,24);
+ for(let i=0;i<9;i++){const a=Math.PI*(i+0.5)/9;lb(st,0.32,0.42,T+0.06,0x8a8478,Math.cos(a)*1.05,F+2.9+Math.sin(a)*0.35,D+T/2,0,0,a-Math.PI/2);}
+ sw(st,4.5,H,T,W+T/2,F,-D+2.25,Math.PI/2,25);sw(st,4.5,2.4,T,W+T/2,F,2.25,Math.PI/2,26);for(let i=0;i<6;i++)lb(st,T,0.3+R()*0.9,0.5+R()*0.4,0x7e786e,W+T/2,F+2.4+0.2,0.2+i*0.72,R()*0.2,0,R()*0.3);
+ sw(st,3.0,H,T,-W-T/2,F,-D+1.5,-Math.PI/2,27);sw(st,2.5,H,T,-W-T/2,F,D-1.25,-Math.PI/2,28);sw(st,3.5,H-3.2,T,-W-T/2,F+3.2,0.25,-Math.PI/2,29);
+ /* back gable (stepped stones) */
+ for(let r=0;r<6;r++){const w=2*W+2*T-r*2.3;if(w<0.6)break;sw(st,w,0.38,T,0,F+H+r*0.38,-D-T/2,Math.PI,40+r);}
+ /* altar with carved grooves */
+ const ax=0,az=-3.0;lb(st,2.6,0.16,1.3,0x8a8478,ax,F+0.08,az);lb(st,2.3,1.0,1.0,0x9a9488,ax,F+0.66,az);lb(st,2.6,0.16,1.25,0x8e887c,ax,F+1.24,az);for(let i=-2;i<=2;i++)lb(st,0.05,0.62,0.04,0x6a665e,ax+i*0.42,F+0.66,az+0.5);
+ /* iron hook post on the altar */
+ lb(st,0.07,1.25,0.07,0x26262a,ax,F+1.9,az-0.45);lb(st,0.6,0.06,0.06,0x26262a,ax,F+2.5,az-0.2,0,Math.PI/2,0);
+ /* rafters: rear half intact, front half broken */
+ const wood=0x5a4028,woodD=0x3e2c1c;const rise=2.2,half=W+T+0.3,ang=Math.atan2(rise,half),len=Math.hypot(rise,half);
+ for(const zz of [-4.6,-3.2,-1.8,-0.4,1.0,2.4,3.8]){const broken=zz>0.5;for(const sd of [-1,1]){if(broken&&((zz===1.0&&sd<0)||(zz===3.8)))continue;const l=broken?len*(0.45+R()*0.3):len;const cx=sd*(half-Math.cos(ang)*l/2),cyy=F+H+Math.sin(ang)*l/2;lb(st,l,0.24,0.2,wood,cx,cyy,zz,0,0,-sd*ang+(broken?sd*0.12:0));}}
+ lb(st,0.3,0.3,4.8,woodD,0,F+H+rise,-2.4);
+ /* slate on the rear half (overlapping rows) */
+ for(const sd of [-1,1])for(let r=0;r<7;r++){const t0=(r+0.5)/7;const px=sd*(half-Math.cos(ang)*len*t0),py=F+H+Math.sin(ang)*len*t0+0.17;for(let k=0;k<6;k++)lb(st,len/7+0.08,0.05,0.82,k%2?0x4a5058:0x545a62,px,py+(k%2)*0.01,-4.85+k*0.8,0,0,-sd*ang);}
+ /* rubble, broken pews */
+ for(let i=0;i<14;i++){const s=0.25+R()*0.5;lb(st,s*1.3,s*0.7,s,0x7a746a,(R()<0.5?-1:1)*(4+R()*2.3),F+s*0.3,-4+R()*8,R(),R(),R());}
+ for(const [px,pz,rt] of [[-2.4,1.2,0.08],[2.6,0.6,-0.2]]){lb(st,2.4,0.08,0.4,wood,px,F+0.5,pz,0,rt,0);lb(st,0.08,0.45,0.36,woodD,px-1.0,F+0.25,pz,0,rt,0);lb(st,0.08,0.3,0.36,woodD,px+0.9,F+0.18,pz,0.3,rt,0.4);}
+ /* steps down to the ground in front */
+ let fh=1e9;for(let i=-3;i<=3;i++){const q=SHW(i*1.5,8.5);fh=Math.min(fh,hAt(q[0],q[1]));}const nS=Math.max(1,Math.min(9,Math.ceil((y+F-fh)/0.3)));SHR.steps=[];
+ for(let i=0;i<nS;i++){const top=F-(i+1)*(F-(fh-y))/nS;lb(st,4.0,0.3,0.55,0x8a8478,0,top-0.15,5.95+0.55*i);lb(st,4.0,Math.max(0.1,top-(fh-y)+0.3),0.55,0x6e6a62,0,(top+(fh-y)-0.3)/2-0.15,5.95+0.55*i);SHR.steps.push([5.95+0.55*i,top]);}
+ SHR.ruin=bake(st,g);
+ /* soot and scorch (hidden in the memory of the shrine) */
+ const so=new THREE.Group();for(let i=0;i<9;i++)lb(so,0.2+R()*0.5,0.02,0.15+R()*0.4,0x141210,ax+(R()-0.5)*2.2,F+1.33,az+(R()-0.5)*1.0,0,R()*3,0);for(let i=0;i<7;i++)lb(so,0.18+R()*0.3,0.8+R()*1.4,0.03,0x1a1714,ax+(R()-0.5)*2.6,F+1.6+R()*1.2,-D+0.02,0,0,(R()-0.5)*0.3);for(let i=0;i<5;i++)lb(so,0.3+R()*0.3,0.4+R()*0.3,0.03,0x161412,ax+(R()-0.5)*2,F+0.7,az+0.52,0,0,R());SHR.soot=bake(so,g);
+ /* the whole roof, for the memory */
+ const wh=new THREE.Group();for(const sd of [-1,1])for(let r=0;r<7;r++){const t0=(r+0.5)/7;const px=sd*(half-Math.cos(ang)*len*t0),py=F+H+Math.sin(ang)*len*t0+0.17;for(let k=6;k<12;k++)lb(wh,len/7+0.08,0.05,0.82,k%2?0x4a5058:0x545a62,px,py+(k%2)*0.01,-4.85+k*0.8,0,0,-sd*ang);}
+ for(const zz of [1.0,2.4,3.8])for(const sd of [-1,1]){const cx=sd*(half-Math.cos(ang)*len/2),cyy=F+H+Math.sin(ang)*len/2;lb(wh,len,0.24,0.2,wood,cx,cyy,zz,0,0,-sd*ang);}lb(wh,0.3,0.3,4.8,woodD,0,F+H+rise,2.4);
+ for(let r=0;r<6;r++){const w=2*W+2*T-r*2.3;if(w<0.6)break;sw(wh,w,0.38,T,0,F+H+r*0.38,D+T/2,0,60+r);}sw(wh,4.5,H-2.4,T,W+T/2,F+2.4,2.25,Math.PI/2,70);
+ SHR.whole=bake(wh,g);SHR.whole.visible=false;
+ /* the weak wall: single stones that can be smashed */
+ const bG=new THREE.BoxGeometry(1,1,1);const im=new THREE.InstancedMesh(bG,new THREE.MeshLambertMaterial({color:0xffffff}),40);im.castShadow=im.receiveShadow=true;SHR.blocks=[];let n=0;
+ for(let r=0;r<8&&n<40;r++){const off=(r%2)*0.35;let zz=-1.5+off*0.5;const zs=[];while(zz<2.0-0.05){const w=Math.min(2.0-zz,0.6+R()*0.3);zs.push([zz+w/2,w]);zz+=w;}for(const [cz,w] of zs){if(n>=40)break;const b={x:-W-T/2,y:F+0.2+r*0.4,z:cz,sx:T,sy:0.38,sz:w-0.03,rx:0,ry:0,rz:0,vx:0,vy:0,vz:0,live:0};SHR.blocks.push(b);const sh=0.5+R()*0.12;im.setColorAt(n,new THREE.Color(sh,sh*0.96,sh*0.9));n++;}}
+ im.count=n;g.add(im);SHR.im=im;shrineWallReset();
+ /* the lantern on its hook */
+ const Lt=makeLantern();Lt.position.set(ax,F+1.72,az-0.2);g.add(Lt);SHR.lantern=Lt;SHR.lanternHome=Lt.position.clone();
+ /* floor, door and camera room */
+ const deck={x,z,c:SHR.c,s:SHR.s,hl:5.7,hw:7.3,y:y+F};DECKS.push(deck);SHR.steps.forEach(([lz,top])=>{const q=SHW(0,lz);DECKS.push({x:q[0],z:q[1],c:SHR.c,s:SHR.s,hl:0.28,hw:2.0,y:y+top});});
+ VIN.push({x,z,c:SHR.c,s:SHR.s,hl:D+0.1,hw:W+0.1,rr:9,h:H+1.6,y:y+F,nl:1,house:{up:[]}});
+ /* wall collision (local segments: x0,z0,x1,z1,half-thickness) */
+ SHR.seg=[[-W-T,-D-T/2,W+T,-D-T/2],[-W-T,D+T/2,-1.0,D+T/2],[1.0,D+T/2,W+T,D+T/2],[W+T/2,-D-T,W+T/2,D+T],[-W-T/2,-D-T,-W-T/2,-1.5],[-W-T/2,2.0,-W-T/2,D+T]];SHR.weak=[-W-T/2,-1.5,-W-T/2,2.0];SHR.box=[[ax,az,1.3,0.65]];
+ SHR.door=[0,D+0.3];SHR.ok=true;return [x,y,z];}
+const SHW=(lx,lz)=>[SHR.x+lx*SHR.c+lz*SHR.s,SHR.z-lx*SHR.s+lz*SHR.c];
+const SHL=(x,z)=>{const dx=x-SHR.x,dz=z-SHR.z;return [dx*SHR.c-dz*SHR.s,dx*SHR.s+dz*SHR.c];};
+const _m4=new THREE.Matrix4(),_qq=new THREE.Quaternion(),_e=new THREE.Euler(),_s3=new THREE.Vector3(),_p3=new THREE.Vector3();
+function shrineWallReset(){SHR.blocks.forEach((b,i)=>{b.cx=b.x;b.cy=b.y;b.cz=b.z;b.rx=b.ry=b.rz=0;b.live=0;setBlock(i);});SHR.im.instanceMatrix.needsUpdate=true;SHR.broken=false;}
+function setBlock(i){const b=SHR.blocks[i];_e.set(b.rx,b.ry,b.rz);_qq.setFromEuler(_e);_m4.compose(_p3.set(b.cx,b.cy,b.cz),_qq,_s3.set(b.sx,b.sy,b.sz));SHR.im.setMatrixAt(i,_m4);}
+function shrineSmash(){SHR.broken=true;SHR.blocks.forEach(b=>{b.live=1;b.vx=2+Math.random()*5;b.vy=1+Math.random()*3.5;b.vz=(Math.random()-0.5)*3;b.wx=(Math.random()-0.5)*8;b.wz=(Math.random()-0.5)*8;});}
+function shrineBlocksTick(dt){if(!SHR.broken)return;let any=false;SHR.blocks.forEach((b,i)=>{if(!b.live)return;any=true;b.vy-=14*dt;b.cx+=b.vx*dt;b.cy+=b.vy*dt;b.cz+=b.vz*dt;b.rx+=b.wx*dt;b.rz+=b.wz*dt;const fl=SHR.F+b.sy/2;if(b.cy<fl){b.cy=fl;b.vy*=-0.25;b.vx*=0.5;b.vz*=0.5;b.wx*=0.5;b.wz*=0.5;if(Math.abs(b.vy)<0.6&&Math.hypot(b.vx,b.vz)<0.3){b.live=0;b.rx=Math.round(b.rx/1.571)*1.571;b.rz=Math.round(b.rz/1.571)*1.571;}}setBlock(i);});if(any)SHR.im.instanceMatrix.needsUpdate=true;}
+function shrineState(k){if(!SHR.ok)return;const whole=k==='whole';SHR.whole.visible=whole;SHR.soot.visible=!whole;if(whole||k==='reset')shrineWallReset();}
+/* keep a body out of the shrine's walls and altar; returns true if moved */
+function shrinePush(p,r){if(!SHR.ok)return false;let [lx,lz]=SHL(p.x,p.z);if(Math.abs(lx)>10||Math.abs(lz)>9)return false;let hit=false;const segs=SHR.broken?SHR.seg:SHR.seg.concat([SHR.weak]);
+ for(const [x0,z0,x1,z1] of segs){const ex=x1-x0,ez=z1-z0,l2=ex*ex+ez*ez||1;let t=((lx-x0)*ex+(lz-z0)*ez)/l2;t=t<0?0:t>1?1:t;const px=x0+ex*t,pz=z0+ez*t;const dx=lx-px,dz=lz-pz,d=Math.hypot(dx,dz),m=0.35+r;if(d<m){const k=(m-d)/(d||1);lx+=dx*k;lz+=dz*k;if(!d)lz+=m;hit=true;}}
+ for(const [cx,cz,hx,hz] of SHR.box){const dx=lx-cx,dz=lz-cz,ox=hx+r-Math.abs(dx),oz=hz+r-Math.abs(dz);if(ox>0&&oz>0){hit=true;if(ox<oz)lx+=Math.sign(dx||1)*ox;else lz+=Math.sign(dz||1)*oz;}}
+ if(hit){const q=SHW(lx,lz);p.x=q[0];p.z=q[1];}return hit;}
+P.shrineBuild=shrineBuild;
+
+/* ---------- people helpers (world space) ---------- */
+function person2(id,x,z,face,y){const it=WFLIB.LIB.cast.find(e=>e.id==='cast.'+id+'.v1');if(!it)return null;const r=it.fn();r.g.traverse(o=>{if(o.isMesh)o.castShadow=true;});r.g.rotation.order='YXZ';r.g.position.set(x,y!=null?y:groundY(x,z,99),z);r.g.rotation.y=face||0;r.g.scale.setScalar(WSC.cs);mapScene.add(r.g);r.id=id;r.ph=0;P.npcs[id]=r;return r;}
+function groundY(x,z,py){const g0=Math.max(G(x,z),wlAt(x,z));const dk=deckAt(x,z,py==null?g0+1:py);return dk!=null&&dk>g0-0.2?Math.max(dk,g0):g0;}
+function walkAnim(r,dt,spd){const n=r.n;if(!n)return;const k=Math.min(1,spd/3);r.ph=(r.ph||0)+dt*(4+spd*2.2);const s=Math.sin(r.ph);
+ if(n.legs)n.legs.forEach((Lg,i)=>{Lg.rotation.x=(i?-1:1)*s*0.55*k;});if(n.arms)n.arms.forEach((a,i)=>{if(!a.locked)a.sh.rotation.x=(i?1:-1)*s*0.45*k;});if(n.T)n.T.position.y=(n.T.userData.y0!=null?n.T.userData.y0:(n.T.userData.y0=n.T.position.y))+Math.abs(Math.cos(r.ph))*0.02*k;}
+function sitPose(r,on){const n=r.n;if(!n||!n.legs)return;n.legs.forEach(Lg=>{Lg.rotation.x=on?-1.45:0;const kn=Lg.children.find(c=>c.isGroup);if(kn)kn.rotation.x=on?1.35:0;});}
+function moveTo(r,x,z,spd,dt){const p=r.g.position;const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<0.05){walkAnim(r,dt,0);return true;}const st=Math.min(d,spd*dt);p.x+=dx/d*st;p.z+=dz/d*st;p.y=groundY(p.x,p.z,p.y+1);r.g.rotation.y=Math.atan2(dx,dz);walkAnim(r,dt,spd);return d<0.1;}
+async function walkTo(r,x,z,spd){await new Promise(res=>{r.goal={x,z,spd:spd||1.6,res};});}
+
+/* ---------- belt lantern, satchel, letter ---------- */
+let BELT=null,SATCH=null,LETTER=null;
+function makeSatchel(){const S=new THREE.Group();const lea=0x6a4428;bx(S,0.3,0.24,0.09,lea,0,0,0);bx(S,0.31,0.14,0.02,0x5a3820,0,0.06,0.05);bx(S,0.05,0.05,0.02,0xb08a40,0,0.0,0.065);
+ const pts=[[-0.15,0.1],[-0.12,0.4],[0.05,0.75],[0.2,0.9]].map(([a,b])=>new THREE.Vector3(a,b,0));const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,0.014,5,false),toon(0x2a1c14));S.add(tb);sp(S,0.02,0x14100c,0.0,0.68,0,1,1.6,0.7);return S;}
+function makeLetter(){const g=new THREE.Group();bx(g,0.26,0.012,0.18,0xe8dcc0,0,0,0);bx(g,0.26,0.004,0.09,0xd8ccb0,0,0.008,-0.045,0.35,0,0);sp(g,0.025,0x9a2a22,0,0.012,0.01,1,0.4,1);return g;}
+function gearOn(lantern){if(!SATCH){SATCH=makeSatchel();SATCH.position.set(-0.24,0.92,0.02);SATCH.rotation.y=-0.2;heroHolder.add(SATCH);}
+ if(lantern&&!BELT){BELT=makeLantern();BELT.scale.setScalar(0.42);BELT.position.set(0.25,0.82,0.06);heroHolder.add(BELT);lanternLit(BELT,1);}}
+function gearOff(){[SATCH,BELT].forEach(o=>{if(o&&o.parent)o.parent.remove(o);});SATCH=BELT=null;}
+
+/* ---------- Wayfarer's Step ---------- */
+let stepBtn=null;P.dashT=0;P.dashV=0;P.dashCd=0;P.canDash=false;
+function dashBtn(){if(stepBtn)return stepBtn;stepBtn=document.createElement('button');stepBtn.textContent='Step';stepBtn.style.cssText='width:64px;height:44px;border-radius:22px;border:1px solid rgba(232,194,106,.8);background:rgba(40,32,12,.6);color:#fff;font-size:12px;touch-action:none;display:none';stepBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();dash();});pBtns.insertBefore(stepBtn,pBtns.firstChild);return stepBtn;}
+function dash(){if(!P.on||!P.canDash||P.freeze||P.dashCd>0||!play)return;let ix=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),iy=joy.y+((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0);
+ if(Math.hypot(ix,iy)>0.2){const cy2=Math.atan2(mapCam.position.x-mapCtl.target.x,mapCam.position.z-mapCtl.target.z);const fx=-Math.sin(cy2),fz=-Math.cos(cy2);PL.yaw=Math.atan2(fx*iy-fz*ix,fz*iy+fx*ix);}
+ P.dashT=0.2;P.dashV=17*WSC.cs;P.dashCd=0.9;P.inv=Math.max(P.inv||0,0.25);P.dashed=(P.dashed||0)+1;hideHint('dash');puff(PL.pos.x,PL.y,PL.pos.z,0xd8d0c0,6);if(BELT)BELT.userData.halo.material.opacity=1;}
+window.addEventListener('keydown',e=>{if(P.on&&(e.key==='c'||e.key==='C'))dash();});
+/* little dust/smoke puffs */
+const PUFF=[];function puff(x,y,z,col,n,big){for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:col,transparent:true,opacity:0.5,depthWrite:false}));s.position.set(x+(Math.random()-0.5)*0.6,y+0.3+Math.random()*0.4,z+(Math.random()-0.5)*0.6);const sc=(big?1.6:0.5)+Math.random()*0.4;s.scale.set(sc,sc,1);mapScene.add(s);PUFF.push({s,v:new THREE.Vector3((Math.random()-0.5)*1.5,0.6+Math.random()*(big?2:0.8),(Math.random()-0.5)*1.5),t:0,d:big?2.2:0.7,sc});}}
+function puffTick(dt){for(let i=PUFF.length-1;i>=0;i--){const p=PUFF[i];p.t+=dt;p.s.position.addScaledVector(p.v,dt);const k=p.t/p.d;p.s.material.opacity=0.5*(1-k);const sc=p.sc*(1+k*1.5);p.s.scale.set(sc,sc,1);if(k>=1){mapScene.remove(p.s);p.s.material.dispose();PUFF.splice(i,1);}}}
+
+/* ---------- small hearts for Corin / Seren in fights ---------- */
+function hpShow(on,name){const U=ui();if(!U.php){U.php=document.createElement('div');U.php.style.cssText='position:absolute;left:12px;top:44px;z-index:3;font-size:13px;color:#ff7a7a;text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:1px';menu.parentNode.appendChild(U.php);}U.php.style.display=on?'block':'none';P.hpName=name||'';}
+function hpDraw(){const U=ui();if(!U.php||U.php.style.display==='none')return;const n=Math.max(0,Math.ceil(PL.hp/10));U.php.textContent=(P.hpName?P.hpName+'  ':'')+'♥'.repeat(n)+'♡'.repeat(10-n);}
+function bossBar(name,k){const U=ui();if(!U.boss){U.boss=document.createElement('div');U.boss.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:5;width:min(360px,60%);display:none;pointer-events:none;text-align:center';U.boss.innerHTML='<div style="font-size:12px;color:#fff;text-shadow:0 1px 2px #000;margin-bottom:3px;letter-spacing:.5px"></div><div style="height:9px;border-radius:5px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);overflow:hidden"><div style="height:100%;width:100%;background:linear-gradient(90deg,#7a2ad8,#c04ad8);transition:width .15s"></div></div>';menu.parentNode.appendChild(U.boss);}
+ if(name==null){U.boss.style.display='none';return;}U.boss.style.display='block';U.boss.children[0].textContent=name;U.boss.children[1].children[0].style.width=Math.max(0,k*100)+'%';}
+function hurt(n,kx,kz){if(P.inv>0)return;P.inv=0.7;PL.hp=Math.max(0,PL.hp-n);PL.hurt=1;PL.hurtT=0;if(kx!=null){const d=Math.hypot(kx,kz)||1;P.knock={x:kx/d*7,z:kz/d*7,t:0.18};}P.shake=Math.max(P.shake,0.35);}
+
+/* ---------- shore road (built on first play) ---------- */
+let ROAD=null;
+function shoreR(a){for(let r=LKR*0.6;r<LKR*1.9;r+=4){const x=LK[0]+Math.sin(a)*r,z=LK[1]+Math.cos(a)*r;if(hAt(x,z)>2.2&&wlAt(x,z)<0.3)return r;}return LKR;}
+function buildRoad(){if(ROAD)return ROAD;const isl=VIL.find(q=>q.id==='lake');const B=isl.bridge;const aB=Math.atan2(B[0]-LK[0],B[1]-LK[1]);const door=SHW(0,6.6+SHR.steps.length*0.55);let aS=Math.atan2(door[0]-LK[0],door[1]-LK[1]);while(aS-aB>Math.PI)aS-=6.2832;while(aS-aB<-Math.PI)aS+=6.2832;
+ const pts=[[B[0],B[1]]];const N=14;for(let i=1;i<N;i++){const a=aB+(aS-aB)*i/N;const r=shoreR(a)+14;pts.push([LK[0]+Math.sin(a)*r,LK[1]+Math.cos(a)*r]);}pts.push(door);
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],0,p[1])));const len=curve.getLength();const S=Math.max(40,Math.ceil(len/1.5));const P3=curve.getSpacedPoints(S);
+ const pos=[],col=[],idx=[];const hw0=1.5;const R=mulberry(17);const gh=(x,z)=>{const a=typeof GM==='function'?GM(x,z):null;return (a!=null&&isFinite(a))?a:G(x,z);};
+ for(let i=0;i<=S;i++){const p=P3[i],q=P3[Math.min(S,i+1)],o=P3[Math.max(0,i-1)];let tx=q.x-o.x,tz=q.z-o.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;for(let j=0;j<5;j++){const u=-1+j/2;const x=p.x-tz*u*hw0,z=p.z+tx*u*hw0;const rut=(j===1||j===3)?-0.03:0;pos.push(x,gh(x,z)+0.07+rut,z);const k=0.4+R()*0.06-(j===1||j===3?0.06:0);col.push(k*1.12,k*0.95,k*0.7);}
+  if(i<S)for(let j=0;j<4;j++){const a=i*5+j,b=a+5;idx.push(a,b,a+1,a+1,b,b+1);}}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));m.receiveShadow=true;mapScene.add(m);
+ /* edge stones */
+ const st=new THREE.Group();for(let i=2;i<S-2;i+=2){const p=P3[i],q=P3[i+1];let tx=q.x-p.x,tz=q.z-p.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const sd=i%4?1:-1;const x=p.x-tz*sd*(hw0+0.15),z=p.z+tx*sd*(hw0+0.15);const s=0.18+R()*0.2;const sm=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),new THREE.MeshLambertMaterial({color:0x8a857a}));sm.position.set(x,gh(x,z)+s*0.4,z);sm.rotation.set(R(),R(),R());sm.scale.y=0.6;st.add(sm);}
+ const sm2=new THREE.Mesh(bakeGroup(st),vMat);sm2.castShadow=true;mapScene.add(sm2);
+ /* the fence Elin sits on */
+ const fi=Math.round(S*0.08);const fp=P3[fi],fq=P3[fi+1];let tx=fq.x-fp.x,tz=fq.z-fp.z;const fl=Math.hypot(tx,tz)||1;tx/=fl;tz/=fl;const fg=new THREE.Group();const fx0=fp.x+tz*2.6,fz0=fp.z-tx*2.6;
+ for(let k=-3;k<=3;k++){const x=fx0+tx*k*1.4,z=fz0+tz*k*1.4;const h=gh(x,z);const pm=new THREE.Mesh(new THREE.BoxGeometry(0.14,1.25,0.14),new THREE.MeshLambertMaterial({color:0x6a5034}));pm.position.set(x,h+0.55,z);pm.rotation.y=Math.atan2(tx,tz)+(R()-0.5)*0.1;fg.add(pm);}
+ for(const yy of [0.55,1.0]){const h=gh(fx0,fz0);const rl=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.12,8.6),new THREE.MeshLambertMaterial({color:0x7a5c3a}));rl.position.set(fx0,h+yy,fz0);rl.rotation.y=Math.atan2(tx,tz);fg.add(rl);}
+ const fm=new THREE.Mesh(bakeGroup(fg),vMat);fm.castShadow=fm.receiveShadow=true;mapScene.add(fm);
+ ROAD={curve,len,P3,S,mesh:m,fence:[fx0,gh(fx0,fz0)+1.06,fz0,Math.atan2(tx,tz)],tan:[tx,tz],at:u=>{const p=curve.getPointAt(Math.min(1,Math.max(0,u)));return [p.x,p.z];}};return ROAD;}
+/* how far along the road the player is (0..1) */
+function roadU(x,z){if(!ROAD)return 0;let best=0,bd=1e9;for(let i=0;i<=ROAD.S;i+=2){const p=ROAD.P3[i];const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;best=i;}}return best/ROAD.S;}
+
+/* ---------- Elin, the companion ---------- */
+const EL={on:false,r:null,mode:'follow',safe:null};
+function elinTick(dt){const r=EL.r;if(!r)return;const p=r.g.position;
+ if(r.goal){if(moveTo(r,r.goal.x,r.goal.z,r.goal.spd,dt)){const g=r.goal;r.goal=null;g.res();}return;}if(!EL.on)return;
+ if(EL.mode==='stay'){walkAnim(r,dt,0);return;}
+ let tx,tz;if(EL.mode==='dodge'&&EL.safe){[tx,tz]=EL.safe;}else{const yw=PL.yaw;const bx2=-Math.sin(yw),bz=-Math.cos(yw),rx=Math.cos(yw),rz=-Math.sin(yw);tx=PL.pos.x+bx2*1.7-rx*1.3;tz=PL.pos.z+bz*1.7-rz*1.3;}
+ const d=Math.hypot(tx-p.x,tz-p.z);const dp=Math.hypot(PL.pos.x-p.x,PL.pos.z-p.z);
+ if(dp>32&&EL.mode==='follow'){const q=[PL.pos.x-Math.sin(PL.yaw)*6,PL.pos.z-Math.cos(PL.yaw)*6];p.x=q[0];p.z=q[1];p.y=groundY(q[0],q[1],PL.y+1);return;}
+ if(d>0.4){const spd=Math.min(9*WSC.cs,(d>4?6.5:d>1.5?3.2:1.6)*WSC.cs*(EL.mode==='dodge'?1.6:1));moveTo(r,tx,tz,spd,dt);}else{walkAnim(r,dt,0);r.g.rotation.y+=(Math.atan2(PL.pos.x-p.x,PL.pos.z-p.z)-r.g.rotation.y)*0.0;}
+ /* stay out of the camera's line to Corin */
+ const C=mapCam.position,T=mapCtl.target;const ex=T.x-C.x,ez=T.z-C.z,l2=ex*ex+ez*ez||1;const u=((p.x-C.x)*ex+(p.z-C.z)*ez)/l2;if(u>0.05&&u<0.95){const qx=C.x+ex*u,qz=C.z+ez*u;const ox=p.x-qx,oz=p.z-qz,od=Math.hypot(ox,oz);if(od<0.9){const k=(0.9-od)/(od||1)*0.25;p.x+=(od?ox:ez)*k;p.z+=(od?oz:-ex)*k;}}
+ /* never stand in the shrine doorway */
+ if(SHR.ok){const [lx,lz]=SHL(p.x,p.z);if(Math.abs(lx)<1.4&&lz>3.6&&lz<6.2&&Math.hypot(PL.pos.x-p.x,PL.pos.z-p.z)<5){const q=SHW(lx<0?-2.2:2.2,lz);p.x+=(q[0]-p.x)*0.15;p.z+=(q[1]-p.z)*0.15;}shrinePush(p,0.25);}
+ p.y=groundY(p.x,p.z,p.y+1);}
+
+/* ---------- the Rift Hound ---------- */
+const HD={r:null};
+function makeRiftHound(){const h=makeHound();const g=h.g;g.scale.setScalar(2.5*WSC.cs);const ring=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.035,8,24),new THREE.MeshBasicMaterial({color:0xc8a0ff}));ring.position.set(0,0.82,0.42);h.b.add(ring);
+ const core=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xa070ff,transparent:true,opacity:0.8,depthWrite:false,blending:THREE.AdditiveBlending}));core.scale.set(0.6,0.6,1);core.position.copy(ring.position);h.b.add(core);
+ const sm=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x1a1020,transparent:true,opacity:0.55,depthWrite:false}));sm.scale.set(2.4,1.6,1);sm.position.set(0,0.85,0);h.b.add(sm);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return Object.assign(h,{ring,core,sm});}
+function hdReset(){const h=HD.r;const q=SHW(-3.6,0.3);h.pos=new THREE.Vector3(q[0],0,q[1]);h.y=SHR.y+SHR.F;h.hp=h.max=14;h.st='prowl';h.t=0;h.cd=1.2;h.howls=0;h.dead=false;h.g.visible=true;h.g.scale.setScalar(2.5*WSC.cs);h.b.rotation.set(0,0,0);bossBar(null);}
+function hdTick(dt,t){const h=HD.r;if(!h||!h.g.visible)return;const dx=PL.pos.x-h.pos.x,dz=PL.pos.z-h.pos.z,d=Math.hypot(dx,dz)||1;h.t+=dt;h.cd-=dt;let mv=0;const sp=WSC.cs;
+ const faceP=()=>{h.yaw=Math.atan2(dx,dz);};const goSt=(s)=>{h.st=s;h.t=0;};
+ if(h.st==='prowl'){faceP();const want=6;if(d<want-1){h.pos.x-=dx/d*1.2*dt;h.pos.z-=dz/d*1.2*dt;mv=0.5;}h.b.position.y=0.03*Math.sin(t*0.01);}
+ else if(h.st==='fight'){faceP();if(h.hp<=h.max*0.5&&h.howls<1||h.hp<=h.max*0.25&&h.howls<2){goSt('howl');}else if(h.cd<=0){if(d<5.5*sp&&Math.random()<0.65){goSt('wind');h.next='lunge';}else{goSt('wind');h.next='charge';}}else{const tgt=d>3.2*sp?1:-0.4;h.pos.x+=dx/d*tgt*2.6*sp*dt;h.pos.z+=dz/d*tgt*2.6*sp*dt;mv=Math.abs(tgt);}}
+ else if(h.st==='wind'){const wt=h.next==='charge'?0.85:0.45;if(h.t<0.1)faceP();h.b.rotation.x=-0.25*Math.min(1,h.t/wt);h.b.position.y=-0.05;if(h.next==='charge')h.core.material.color.set(0xff5050);if(h.t>=wt){h.b.rotation.x=0;h.dir=[Math.sin(h.yaw),Math.cos(h.yaw)];goSt(h.next);h.hit=false;}}
+ else if(h.st==='lunge'){const v=12*sp;h.pos.x+=h.dir[0]*v*dt;h.pos.z+=h.dir[1]*v*dt;mv=2;if(!h.hit&&d<1.9*sp){h.hit=true;hurt(14,dx,dz);}if(h.t>0.32){goSt('fight');h.cd=1.3+Math.random()*0.6;h.core.material.color.set(0xa070ff);}}
+ else if(h.st==='charge'){const v=15*sp;h.pos.x+=h.dir[0]*v*dt;h.pos.z+=h.dir[1]*v*dt;mv=2.5;if(!h.hit&&d<2.0*sp){h.hit=true;hurt(20,dx,dz);}const [lx,lz]=SHL(h.pos.x,h.pos.z);if(Math.abs(lx)>5.0||lz<-3.6||lz>3.8||h.t>2.2){P.shake=0.6;thud();goSt('stun');h.core.material.color.set(0xa070ff);puff(h.pos.x,h.y,h.pos.z,0x9a948a,8);const q=SHW(Math.max(-4.9,Math.min(4.9,lx)),Math.max(-3.5,Math.min(3.7,lz)));h.pos.x=q[0];h.pos.z=q[1];}}
+ else if(h.st==='stun'){h.b.rotation.z=0.25*Math.sin(h.t*12)*(1-h.t/2);if(h.t>=2){h.b.rotation.z=0;goSt('fight');h.cd=0.8;}}
+ else if(h.st==='howl'){h.b.rotation.x=-0.5*Math.sin(Math.min(1,h.t/1.2)*Math.PI);if(h.t<0.05){h.howls++;howl();}if(h.t>1.3){h.b.rotation.x=0;spawnRift(SHW(1.5,-0.5),2,1.6);goSt('fight');h.cd=1.5;}}
+ else if(h.st==='die'){const k=Math.min(1,h.t/1.6);h.g.scale.setScalar(2.5*sp*(1-k*0.9));h.b.rotation.z=k*1.4;h.sm.material.opacity=0.55+k*0.4;h.sm.scale.set(2.4+k*3,1.6+k*3,1);if(k>=1){h.g.visible=false;h.dead=true;}}
+ if(h.st!=='die'&&!h.free){const [lx,lz]=SHL(h.pos.x,h.pos.z);const q=SHW(Math.max(-5.1,Math.min(5.1,lx)),Math.max(-3.7,Math.min(4.0,lz)));h.pos.x=q[0];h.pos.z=q[1];if(Math.hypot(lx-0,lz+3.0)<1.7){const q2=SHW(lx,-1.3);h.pos.x=q2[0];h.pos.z=q2[1];}}
+ h.yaw0=h.yaw0==null?h.yaw:h.yaw0+Math.atan2(Math.sin(h.yaw-h.yaw0),Math.cos(h.yaw-h.yaw0))*Math.min(1,dt*8);h.g.rotation.y=h.yaw0;h.g.position.set(h.pos.x,h.y,h.pos.z);h.ph=(h.ph||0)+dt*(mv?10:2);
+ h.legs.forEach((Lg,k)=>{Lg.rotation.x=mv?0.7*Math.sin(h.ph+(k%2?Math.PI:0)+(k>1?Math.PI/2:0)):0;});h.ring.rotation.z+=dt*2;h.core.material.opacity=0.6+0.3*Math.sin(t*0.006);
+ if(h.flash>0){h.flash-=dt;h.b.position.x=(Math.random()-0.5)*0.05;}else h.b.position.x=0;
+ if(h.st!=='prowl'&&h.st!=='die')bossBar('Rift Hound',h.hp/h.max);}
+function hdHit(fx,fz){const h=HD.r;if(!h||h.dead||h.st==='die'||h.st==='prowl')return;const dx=h.pos.x-PL.pos.x,dz=h.pos.z-PL.pos.z,d=Math.hypot(dx,dz)||1;if(d<2.6*WSC.cs+1.9&&(dx*fx+dz*fz)/d>0.05){h.hp-=h.st==='stun'?2:1;h.flash=0.18;if(h.hp<=0){h.hp=0;h.st='die';h.t=0;bossBar(null);sigh();puff(h.pos.x,h.y,h.pos.z,0x1a1424,14,true);}}}
+/* sounds (synthesised, no files) */
+function tone(f0,f1,dur,type,vol,filt){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sawtooth';const T=AC.currentTime;o.frequency.setValueAtTime(f0,T);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),T+dur);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(vol||0.12,T+0.05);g.gain.exponentialRampToValueAtTime(0.001,T+dur);let n=o;if(filt){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=filt;o.connect(f);n=f;}n.connect(g);g.connect(AC.destination);o.start(T);o.stop(T+dur+0.05);}
+const howl=()=>{tone(220,520,0.5,'sawtooth',0.08,900);setTimeout(()=>tone(520,300,0.9,'sawtooth',0.07,800),450);};
+const thud=()=>tone(90,40,0.35,'sine',0.25);
+const sigh=()=>{breath(0,false,1.8,0.22);tone(260,150,1.6,'triangle',0.05,500);};
+
+/* ---------- rifts placed by the mission ---------- */
+function spawnRift(p,n,scale){const x=p[0],z=p[1];const y=groundY(x,z,99);const rad=(scale||2.6)*WSC.cs+0.8;const m=riftMesh(rad);m.position.set(x,y+rad+0.4,z);m.scale.setScalar(0.01);mapScene.add(m);const r={m,x,z,y,st:'open',t:0,toSpawn:n,spT:0.8,rad,mons:[]};SR.list.push(r);return r;}
+
+/* ---------- the memory: Oathwrights, the black field, Morvane ---------- */
+const VS={g:null,mor:null,threads:[],crack:null};
+function grade(on){renderer.domElement.style.filter=on==='field'?'saturate(0.22) sepia(0.2) contrast(1.05) brightness(1.25)':on?'saturate(0.18) sepia(0.22) contrast(1.06) brightness(1.04)':'';}
+function heroShow(on){heroHolder.children.forEach(c=>{if(c.userData.seren)return;c.visible=on;});}
+let SEREN=null;
+function serenOn(on){if(on){if(!SEREN){const it=WFLIB.LIB.cast.find(e=>e.id==='cast.seren.v1');SEREN=it.fn();SEREN.g.userData.seren=1;SEREN.g.traverse(o=>{if(o.isMesh)o.castShadow=true;});SEREN.g.scale.setScalar(1);}heroShow(false);heroHolder.add(SEREN.g);SEREN.g.visible=true;P.spdK=1.3;}
+ else{if(SEREN&&SEREN.g.parent)SEREN.g.parent.remove(SEREN.g);heroShow(true);P.spdK=0;}}
+function serenAnim(dt){if(!SEREN||!SEREN.g.parent)return;const v=Math.hypot(PL.pos.x-(P.lx||PL.pos.x),PL.pos.z-(P.lz||PL.pos.z))/Math.max(dt,1e-3);P.lx=PL.pos.x;P.lz=PL.pos.z;SEREN.upd&&SEREN.upd(performance.now());walkAnim(SEREN,dt,Math.min(8,v));
+ const a=SEREN.n&&SEREN.n.arms&&SEREN.n.arms[1];if(a){if(PL.atkT>0){const k=1-PL.atkT/0.45;a.sh.rotation.x=-2.4+k*3.2;a.sh.rotation.z=-0.3;}else a.sh.rotation.z=0;}}
+function fieldSpot(){let best=null;for(let i=0;i<40;i++){const a=i/40*6.283,r=1700+(i%3)*250;const x=LK[0]+Math.sin(a)*r,z=LK[1]+Math.cos(a)*r;if(Math.abs(x)>LIM-200||Math.abs(z)>LIM-200)continue;const h=hAt(x,z);if(h<4||wlAt(x,z)>0.2)continue;let sl=0;for(let k=0;k<8;k++){const b=k/8*6.283;sl+=Math.abs(hAt(x+Math.sin(b)*30,z+Math.cos(b)*30)-h);}if(VIL.some(v=>v.x!=null&&Math.hypot(v.x-x,v.z-z)<320))continue;if(!best||sl<best[2])best=[x,z,sl];}return best||[LK[0]+900,LK[1],0];}
+function buildField(){const [x,z]=fieldSpot();const g=new THREE.Group();mapScene.add(g);const R=mulberry(5);const st=new THREE.Group();
+ for(let i=0;i<70;i++){const a=R()*6.283,r=4+R()*38;const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;const s=0.4+R()*1.6;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),new THREE.MeshLambertMaterial({color:R()<0.5?0x26262c:0x32323a}));m.position.set(px,G(px,pz)+s*0.35,pz);m.rotation.set(R(),R(),R());m.scale.set(1,0.5+R()*0.9,1);st.add(m);}
+ for(let i=0;i<14;i++){const a=R()*6.283,r=10+R()*30;const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;const h=2+R()*4;const m=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.7,h,5),new THREE.MeshLambertMaterial({color:0x101012}));m.position.set(px,G(px,pz)+h/2-0.2,pz);m.rotation.set((R()-0.5)*0.4,R()*3,(R()-0.5)*0.4);st.add(m);}
+ const gr=new THREE.Mesh(bakeGroup(st),vMat);gr.castShadow=gr.receiveShadow=true;g.add(gr);
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(48,40),new THREE.MeshLambertMaterial({color:0x1a1a1c,transparent:true,opacity:0.78,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.set(x,G(x,z)+0.12,z);const dg=disc.geometry.attributes.position;for(let i=0;i<dg.count;i++){const px=x+dg.getX(i),pz=z-dg.getY(i);dg.setZ(i,G(px,pz)-G(x,z)+0.12-0.0);}dg.needsUpdate=true;disc.position.y=G(x,z);g.add(disc);
+ const cr=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xd8c0ff,transparent:true,opacity:0.9,fog:false,depthWrite:false,side:THREE.DoubleSide}));const cg=new THREE.BufferGeometry();const cp=[];let cx2=-1,cy2=0.95;for(let i=0;i<14;i++){const nx=-1+(i+1)/14*2,ny=0.95-(i+1)/14*0.5+(R()-0.5)*0.12;const w=0.012+0.03*Math.sin(i/13*Math.PI);cp.push(cx2,cy2-w,0,nx,ny-w,0,nx,ny+w,0,cx2,cy2-w,0,nx,ny+w,0,cx2,cy2+w,0);cx2=nx;cy2=ny;}cg.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));cr.geometry=cg;cr.scale.set(520,320,1);g.add(cr);
+ VS.field={g,x,z,y:G(x,z),crack:cr};return VS.field;}
+function morvaneMake(f){const g=new THREE.Group();const st={mix:null,A:{},cur:null,glb:false};g.position.set(f.x,f.y,f.z+9);mapScene.add(g);
+ const fb=()=>{const it=WFLIB.LIB.cast.find(e=>e.id==='cast.morvane.v1');if(!it)return;const r=it.fn();r.g.scale.setScalar(1.7);g.add(r.g);st.cast=r;};
+ if(window.WFDKL){window.WFDKL().then(gl=>{const root=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(gl.scene):gl.scene;const bb=new THREE.Box3().setFromObject(root);const h=bb.max.y-bb.min.y||1;root.scale.setScalar(3.2/h);root.traverse(o=>{if(o.isMesh)o.castShadow=true;});g.add(root);st.mix=new THREE.AnimationMixer(root);gl.animations.forEach(c=>{st.A[c.name.toLowerCase()]=st.mix.clipAction(c);});st.glb=true;play2('idle');}).catch(fb);}else fb();
+ function play2(n,once){const a=Object.keys(st.A).find(k=>k.includes(n));if(!a)return 0;const act=st.A[a];if(st.cur&&st.cur!==act)st.cur.fadeOut(0.2);act.reset();act.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat);act.clampWhenFinished=!!once;act.fadeIn(0.2).play();st.cur=act;return act.getClip().duration;}
+ return {g,st,play:play2,hp:1,t:0,state:'walk',cd:1.5};}
+function morTick(M,dt){if(!M)return;if(M.st.mix)M.st.mix.update(dt);if(M.st.cast&&M.st.cast.upd)M.st.cast.upd(performance.now());if(!VS.fight)return;const p=M.g.position;const dx=PL.pos.x-p.x,dz=PL.pos.z-p.z,d=Math.hypot(dx,dz)||1;M.t+=dt;M.cd-=dt;M.g.rotation.y=Math.atan2(dx,dz);
+ if(M.state==='walk'){if(d>3.4){p.x+=dx/d*2.1*dt;p.z+=dz/d*2.1*dt;p.y=G(p.x,p.z);}else if(M.cd<=0){M.state='atk';M.t=0;M.kind=Math.random()<0.5?'slam':'sweep';M.dur=M.play(M.kind,true)||1.4;M.hit=false;}}
+ else if(M.state==='atk'){if(!M.hit&&M.t>M.dur*0.5){M.hit=true;if(d<4.2)hurt(M.kind==='slam'?16:12,dx,dz);P.shake=Math.max(P.shake,0.4);}if(M.t>=M.dur){M.state='walk';M.cd=1.2+Math.random()*0.8;M.play('idle');}}
+ if(M.flash>0)M.flash-=dt;M.hp=Math.min(1,M.hp+dt*0.35);bossBar('Morvane',M.hp);}
+function morHit(fx,fz){const M=VS.mor;if(!M||!VS.fight)return;const p=M.g.position;const dx=p.x-PL.pos.x,dz=p.z-PL.pos.z,d=Math.hypot(dx,dz)||1;if(d<2.6*WSC.cs+2.0&&(dx*fx+dz*fz)/d>0.1){M.hp=Math.max(0.15,M.hp-0.22);M.flash=0.2;if(M.state==='walk'&&Math.random()<0.4){M.play('stagger',true);M.cd=0.9;}}}
+function threadsGo(from,to){const pts=[];for(let i=0;i<5;i++){const a=i/5*6.283+0.3;pts.push(new THREE.Vector3(from.x+Math.sin(a)*70,from.y+22+i*3,from.z+Math.cos(a)*70));}
+ const mat=new THREE.LineBasicMaterial({color:0xffe0a0,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false});VS.threads=pts.map(q=>{const geo=new THREE.BufferGeometry().setFromPoints([from.clone(),from.clone()]);const l=new THREE.Line(geo,mat);mapScene.add(l);return {l,q};});
+ VS.net=[];for(let i=0;i<5;i++){const a=pts[i],b=to.clone().add(new THREE.Vector3(Math.sin(i*1.257)*2.4,1.5+i*0.3,Math.cos(i*1.257)*2.4));const geo=new THREE.BufferGeometry().setFromPoints([a,a.clone()]);const l=new THREE.Line(geo,mat);mapScene.add(l);VS.net.push({l,a,b});}
+ return {from,to};}
+function threadsTick(k1,k2){VS.threads.forEach(({l,q},i)=>{const P0=l.geometry.attributes.position;const f=new THREE.Vector3(P0.getX(0),P0.getY(0),P0.getZ(0));const e=f.clone().lerp(q,Math.min(1,k1));P0.setXYZ(1,e.x,e.y,e.z);P0.needsUpdate=true;});VS.net.forEach(({l,a,b})=>{const P0=l.geometry.attributes.position;const e=a.clone().lerp(b,Math.min(1,k2));P0.setXYZ(1,e.x,e.y,e.z);P0.needsUpdate=true;});}
+function threadsOff(){VS.threads.concat(VS.net||[]).forEach(o=>{mapScene.remove(o.l);o.l.geometry.dispose();});VS.threads=[];VS.net=[];}
+
+/* ---------- mission state ---------- */
+const M1={on:false};
+function m1Goal(){if(D.on||P.freeze)return null;const s=M1.st;const n=P.npcs;
+ if(s==='meet'&&n.elin){const g=n.elin.g.position;return [g.x,g.y+1.9*WSC.cs,g.z];}
+ if((s==='road'||s==='bread')&&ROAD){const u=Math.min(1,roadU(PL.pos.x,PL.pos.z)+0.12);const q=ROAD.at(u);return [q[0],groundY(q[0],q[1])+2.2,q[1]];}
+ if(s==='shrine'){const q=SHW(0,2);return [q[0],SHR.y+SHR.F+2.4,q[1]];}
+ if(s==='test'&&LETTER){const p=LETTER.position;return [p.x,p.y+1.2,p.z];}
+ return null;}
+function m1Tick(dt,t){if(!M1.on)return;puffTick(dt);shrineBlocksTick(dt);hpDraw();if(P.inv>0)P.inv-=dt;if(P.dashCd>0)P.dashCd-=dt;if(P.dashT>0)P.dashT-=dt;
+ if(P.knock&&P.knock.t>0){P.knock.t-=dt;PL.pos.x+=P.knock.x*dt;PL.pos.z+=P.knock.z*dt;}
+ if(stepBtn)stepBtn.style.display=P.canDash&&play?'block':'none';
+ shrinePush(PL.pos,0.25);elinTick(dt);if(HD.r)hdTick(dt,t);morTick(VS.mor,dt);serenAnim(dt);
+ for(const k in P.npcs){const r=P.npcs[k];if(r!==EL.r&&r.goal){if(moveTo(r,r.goal.x,r.goal.z,r.goal.spd,dt)){const g=r.goal;r.goal=null;g.res();}}}
+ if(BELT){const u=BELT.userData;let k=0.75;if(EL.r&&EL.on&&Math.hypot(EL.r.g.position.x-PL.pos.x,EL.r.g.position.z-PL.pos.z)<4)k*=0.78+0.22*Math.abs(Math.sin(t*0.013)*Math.sin(t*0.0071));u.halo.material.opacity+=(k-u.halo.material.opacity)*Math.min(1,dt*10);BELT.rotation.z=Math.sin(t*0.004)*0.08*(PL.vis?1:0);}
+ if(M1.horse)horseTick(dt);if(M1.gTick)M1.gTick(dt,t);}
+function horseTick(dt){const h=M1.horse;if(!EL.r)return;const e=EL.r.g.position,p=h.g.position;const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<7&&!h.shy){h.shy=0.0;}
+ if(h.shy!=null&&h.shy<1.6){h.shy+=dt;const ax=p.x-e.x,az=p.z-e.z,l=Math.hypot(ax,az)||1;p.x+=ax/l*2.4*dt;p.z+=az/l*2.4*dt;p.y=groundY(p.x,p.z);h.g.rotation.y=Math.atan2(-ax,-az);h.g.rotation.x=-0.12*Math.sin(Math.min(1,h.shy)*Math.PI);if(!M1.shyLine){M1.shyLine=true;setTimeout(async()=>{if(M1.on&&!D.on)await say(['M1-013']);},700);}}}
+/* the interaction list for mission 1 */
+function m1Setup(){P.npcs={};const f=buildRoad();
+ const el=person2('elin',f.fence[0],f.fence[2],f.fence[3]-Math.PI/2,f.fence[1]-0.85*WSC.cs);el.n=el.n||null;sitPose(el,true);EL.r=el;EL.on=false;EL.mode='stay';
+ const hp=ROAD.at(0.3);const al=WFLIB.LIB.animal.find(e=>/horse/.test(e.id));if(al){const r=al.fn();const sd=[ROAD.tan[1]*4,-ROAD.tan[0]*4];r.g.position.set(hp[0]+sd[0],groundY(hp[0]+sd[0],hp[1]+sd[1]),hp[1]+sd[1]);r.g.scale.setScalar(WSC.cs);r.g.rotation.order='YXZ';r.g.rotation.y=Math.random()*6;mapScene.add(r.g);M1.horse={g:r.g,shy:null};}
+ const ma=person2('maud',...SHW(1.8,-2.2),Math.PI+SHR.ry+0.4,SHR.y+SHR.F);if(ma)ma.g.rotation.y=SHR.ry+Math.PI*0.85;
+ shrineState('reset');SHR.lantern.visible=true;SHR.lantern.position.copy(SHR.lanternHome);SHR.lantern.rotation.set(0,0,0);SHR.lantern.scale.setScalar(1);lanternLit(SHR.lantern,0);if(SHR.lantern.parent!==SHR.g)SHR.g.add(SHR.lantern);
+ gearOn(false);P.canDash=false;dashBtn();P.g1=m1Goal;}
+async function m1Run(){const U=ui();const n=P.npcs;
+ M1.st='meet';quest('');await fade(0,900);hint('move');
+ await waitFor(()=>!D.on&&Math.hypot(n.elin.g.position.x-PL.pos.x,n.elin.g.position.z-PL.pos.z)<4.2*WSC.cs+1);
+ P.shot=twoShot('elin');await say(['M1-001','M1-002','M1-003','M1-004','M1-005','M1-006'],{face:['elin'],keepShot:true,choice:[['"The shrine. Got a delivery."','M1-007a'],['"Why?"','M1-007b'],['"Away from you, hopefully."','M1-007c']]});
+ sitPose(n.elin,false);{const p=n.elin.g.position;const q=[PL.pos.x+Math.sin(PL.yaw+1.2)*1.6,PL.pos.z+Math.cos(PL.yaw+1.2)*1.6];p.y=groundY(p.x,p.z);await walkTo(n.elin,q[0],q[1],2.2);}
+ P.shot=twoShot('elin');await say(['M1-008','M1-009','M1-010','M1-011','M1-012'],{face:['elin']});EL.on=true;EL.mode='follow';quest(OBJ.letter);M1.st='road';hint('run');
+ /* the road rift */
+ await waitFor(()=>roadU(PL.pos.x,PL.pos.z)>0.52&&!D.on);
+ const rp=ROAD.at(Math.min(0.66,roadU(PL.pos.x,PL.pos.z)+0.1));const rift=spawnRift(rp,4);PL.yaw=Math.atan2(rp[0]-PL.pos.x,rp[1]-PL.pos.z);
+ EL.mode='dodge';EL.safe=[PL.pos.x-Math.sin(PL.yaw)*7,PL.pos.z-Math.cos(PL.yaw)*7];
+ P.shot={p:new THREE.Vector3(PL.pos.x-Math.sin(PL.yaw)*5+Math.cos(PL.yaw)*2,PL.y+3,PL.pos.z-Math.cos(PL.yaw)*5-Math.sin(PL.yaw)*2),t:new THREE.Vector3(rp[0],PL.y+2.5,rp[1])};
+ await sleep(900);await say(['M1-014','M1-015','M1-016','M1-017']);hpShow(true);hint('attack');if(!armed)startSword(true);
+ await waitFor(()=>rift.st==='close'||!SR.list.includes(rift));hideHint('attack');hpShow(false);EL.mode='follow';await sleep(600);
+ await say(['M1-018','M1-019'],{face:['elin']});
+ M1.st='bread';const u0=roadU(PL.pos.x,PL.pos.z);await waitFor(()=>roadU(PL.pos.x,PL.pos.z)>u0+0.12&&!D.on);await say(['M1-020','M1-021','M1-022','M1-023'],{face:['elin']});
+ /* the shrine */
+ M1.st='shrine';await waitFor(()=>{const [lx,lz]=SHL(PL.pos.x,PL.pos.z);return Math.abs(lx)<6&&lz<4.6&&lz>-4.5&&!D.on;});
+ EL.mode='stay';{const q=SHW(2.6,1.6);n.elin.goal=null;walkTo(n.elin,q[0],q[1],2);}
+ PL.yaw=Math.atan2(n.maud.g.position.x-PL.pos.x,n.maud.g.position.z-PL.pos.z);P.shot=twoShot('maud');
+ await say(['M1-024','M1-025','M1-026'],{face:['maud'],keepShot:true});
+ {const lp=SHR.lantern.getWorldPosition(new THREE.Vector3());P.shot={p:SHR_V(1.6,2.4,0.2),t:lp};}
+ await say(['M1-027','M1-028','M1-029','M1-030','M1-031','M1-032','M1-033','M1-034','M1-035'],{keepShot:true});P.shot=null;
+ /* the test */
+ await theTest();
+ /* the boss */
+ await bossFight();
+ await sleep(1400);
+ await vision();
+ await waking();
+}
+const cut=(sh)=>{P.shot=sh;mapCam.position.copy(sh.p);mapCtl.target.copy(sh.t);fly=null;};
+const SHR_V=(lx,y,lz)=>{const q=SHW(lx,lz);return new THREE.Vector3(q[0],SHR.y+SHR.F+y,q[1]);};
+async function theTest(){const n=P.npcs;M1.st='cut';P.freeze=true;
+ HD.r=HD.r||makeRiftHound();mapScene.add(HD.r.g);hdReset();HD.r.g.visible=false;
+ P.shot={p:SHR_V(2.5,2.4,2.5),t:SHR_V(-6,1.6,0.2)};await sleep(900);
+ thud();P.shake=0.9;shrineSmash();puff(...SHW(-6.6,0.3).flatMap((v,i)=>i?[SHR.y+SHR.F+0.5,v]:[v]),0x9a948a,14,true);howl();
+ HD.r.g.visible=true;HD.r.free=true;{const q=SHW(-7.5,0.3);HD.r.pos.set(q[0],0,q[1]);}
+ const t0=performance.now();await new Promise(res=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/700);const a=SHW(-7.5+k*4.5,0.3);HD.r.pos.x=a[0];HD.r.pos.z=a[1];HD.r.y=SHR.y+SHR.F+Math.sin(k*Math.PI)*1.2;if(k<1)requestAnimationFrame(f);else res();};f();});
+ /* Maud knocked down; the letter falls */
+ const ma=n.maud;ma.frozen=true;ma.tw={a:0,b:-1.45,t:0,d:0.45};{const q=SHW(2.6,-2.0);ma.g.position.set(q[0],SHR.y+SHR.F+0.15,q[1]);}
+ LETTER=makeLetter();{const q=SHW(1.7,-1.1);LETTER.position.set(q[0],SHR.y+SHR.F+0.02,q[1]);LETTER.rotation.y=0.6;LETTER.scale.setScalar(WSC.cs*1.3);mapScene.add(LETTER);}
+ HD.r.free=false;HD.r.st='prowl';{const q=SHW(0,2.4);HD.r.pos.set(q[0],0,q[1]);HD.r.y=SHR.y+SHR.F;}
+ {const q=SHW(0.6,-0.8);PL.pos.x=q[0];PL.pos.z=q[1];PL.vis.x=q[0];PL.vis.z=q[1];PL.yaw=SHR.ry;}
+ P.shot={p:SHR_V(-3.0,2.8,-3.6),t:SHR_V(0.6,1.0,0.4)};await sleep(1200);P.shot=null;P.freeze=false;M1.st='test';
+ /* the door is open behind him: he won't take it */
+ let refused=0;M1.gTick=()=>{if(D.on||!M1.doorWatch)return;const [lx,lz]=SHL(PL.pos.x,PL.pos.z);if(lz>2.6&&Math.abs(lx)<3){const q=SHW(lx,2.3);PL.pos.x=q[0];PL.pos.z=q[1];if(!M1.doorBusy&&refused<3){M1.doorBusy=true;refused++;say(['M1-036']).then(()=>{M1.doorBusy=false;});}}};M1.doorWatch=true;
+ await new Promise(res=>{P.acts.push({label:'Pick up',r:1.5,pos:()=>[LETTER.position.x,LETTER.position.z],when:()=>Math.hypot(PL.pos.x-n.maud.g.position.x,PL.pos.z-n.maud.g.position.z)<3.2,act:async()=>{P.acts.length=0;M1.doorWatch=false;mapScene.remove(LETTER);await say(['M1-037']);res();}});});
+ /* the lantern answers */
+ P.freeze=true;M1.st='cut';const Lt=SHR.lantern;const from=Lt.getWorldPosition(new THREE.Vector3());SHR.g.remove(Lt);mapScene.add(Lt);Lt.position.copy(from);Lt.scale.setScalar(1);
+ P.shot={p:SHR_V(1.8,2.0,1.6),t:SHR_V(0,1.4,-1.6)};lanternLit(Lt,0.6,0x120818);Lt.userData.halo.material.color.set(0x7a3ad8);
+ const t1=performance.now();await new Promise(res=>{const f=()=>{const k=Math.min(1,(performance.now()-t1)/650);const to=PL.vis.clone().add(new THREE.Vector3(Math.sin(PL.yaw)*0.35,1.0*WSC.cs,Math.cos(PL.yaw)*0.35));Lt.position.lerpVectors(from,to,1-Math.pow(1-k,3));Lt.position.y+=Math.sin(k*Math.PI)*0.6;Lt.rotation.y+=0.3;if(k<1)requestAnimationFrame(f);else res();};f();});
+ await sleep(500);lanternLit(Lt,1);P.shake=0.3;tone(330,660,0.6,'sine',0.08);
+ /* Maud sees it */
+ {const mp=n.maud.g.position;P.shot={p:new THREE.Vector3(mp.x+Math.sin(SHR.ry)*1.6,mp.y+0.9,mp.z+Math.cos(SHR.ry)*1.6),t:new THREE.Vector3(mp.x,mp.y+0.35,mp.z)};n.maud.tw={a:-1.45,b:-1.1,t:0,d:0.5};}
+ await sleep(1300);mapScene.remove(Lt);gearOn(true);P.shot=null;}
+async function bossFight(){M1.st='boss';const h=HD.r;h.st='fight';h.t=0;h.cd=1.2;P.freeze=false;hpShow(true);PL.hp=100;if(!armed)startSword(true);
+ EL.mode='stay';EL.on=true;{const q=SHW(4.4,2.8);EL.r.goal=null;EL.r.g.position.set(q[0],SHR.y+SHR.F,q[1]);}
+ while(true){await waitFor(()=>h.dead||PL.hp<=0);if(h.dead)break;
+  P.freeze=true;await fade(1,500);SR.list.forEach(r=>{if(r.st!=='close'){r.mons.forEach(q=>{q.dead=true;q.die=0.01;});r.st='close';}});hdReset();h.st='fight';PL.hp=100;{const q=SHW(0.6,-0.8);PL.pos.x=q[0];PL.pos.z=q[1];PL.vis.x=q[0];PL.vis.z=q[1];}await fade(0,500);P.freeze=false;}
+ bossBar(null);hpShow(false);SR.list.forEach(r=>{r.mons.forEach(q=>{if(!q.dead){q.dead=true;q.die=0.01;}});r.st='close';});}
+async function vision(){const n=P.npcs;M1.st='vision';P.freeze=true;await fade(1,900);grade(true);
+ /* scene 1: the shrine whole, full of Oathwrights */
+ shrineState('whole');[EL.r,n.maud].forEach(r=>{if(r)r.g.visible=false;});heroShow(false);if(BELT)BELT.visible=false;if(SATCH)SATCH.visible=false;
+ const mages=[];const spots=[[-3.2,-1.2],[-1.8,-0.2],[1.8,-0.2],[3.2,-1.2],[-3.6,1.2],[3.6,1.2]];spots.forEach(([lx,lz],i)=>{const r=person2(i===0?'oathelder':'oathwright'+(i%3+1),...SHW(lx,lz),0,SHR.y+SHR.F);if(r){faceTo(r,...SHW(0,0.8));mages.push(r);}});
+ const eld=mages[0];{const q=SHW(0,-2.0);eld.g.position.set(q[0],SHR.y+SHR.F,q[1]);faceTo(eld,...SHW(0,2));}
+ const lt2=makeLantern();{const q=SHW(0,-3.0);lt2.position.set(q[0],SHR.y+SHR.F+1.32,q[1]);}lanternLit(lt2,0.4);mapScene.add(lt2);
+ const se=person2('seren',...SHW(0,7),SHR.ry+Math.PI,null);
+ cut({p:SHR_V(3.4,2.2,-3.4),t:SHR_V(0,1.4,2.4)});await sleep(300);await fade(0,900);
+ const sq=SHW(0,0.6);await walkTo(se,sq[0],sq[1],1.3);faceTo(se,...SHW(0,-2));faceTo(eld,se.g.position.x,se.g.position.z);
+ P.shot={p:SHR_V(2.4,1.7,3.6),t:SHR_V(-0.6,1.1,-1.2)};
+ await say(['M1-038','M1-039','M1-040','M1-041','M1-042'],{keepShot:true});await sleep(2200);await say(['M1-043'],{keepShot:true});
+ await fade(1,800);mages.forEach(r=>{mapScene.remove(r.g);delete P.npcs[r.id];});
+ /* scene 2: playable as Seren against Morvane */
+ const f=VS.field||buildField();f.g.visible=true;const keepT=ENV.t;ENV.t=0.7;setWeather('cloudy',true);grade('field');
+ P.shot=null;serenOn(true);{PL.pos.x=f.x;PL.pos.z=f.z-6;PL.y=G(PL.pos.x,PL.pos.z);PL.vis.set(PL.pos.x,PL.y,PL.pos.z);PL.yaw=0;heroHolder.position.copy(PL.vis);}
+ VS.mor=morvaneMake(f);await waitFor(()=>VS.mor&&(VS.mor.st.glb||VS.mor.st.cast));await sleep(1200);mapCam.position.set(PL.pos.x,PL.y+3.5,PL.pos.z-7);mapCtl.target.set(PL.pos.x,PL.y+1,PL.pos.z);fly=null;
+ se.g.visible=false;PL.hp=100;hpShow(true,'Seren');await sleep(400);await fade(0,800);P.freeze=false;VS.fight=true;const tf=performance.now();
+ await waitFor(()=>performance.now()-tf>38000||PL.hp<35);VS.fight=false;P.freeze=true;hpShow(false);bossBar(null);
+ const M=VS.mor;M.play('idle');faceTo({g:M.g},PL.pos.x,PL.pos.z);PL.yaw=Math.atan2(M.g.position.x-PL.pos.x,M.g.position.z-PL.pos.z);
+ {const a=PL.pos,b=M.g.position;const mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;P.shot={p:new THREE.Vector3(mx+(b.z-a.z)*0.6,PL.y+2.6,mz-(b.x-a.x)*0.6),t:new THREE.Vector3(mx,PL.y+1.8,mz)};}
+ await say(['M1-044','M1-045'],{keepShot:true});
+ /* the lantern: five threads, a net, the sky closes */
+ const from=PL.vis.clone().add(new THREE.Vector3(0,2.2*WSC.cs,0));P.shot={p:new THREE.Vector3(PL.pos.x-Math.sin(PL.yaw)*9,PL.y+5,PL.pos.z-Math.cos(PL.yaw)*9),t:M.g.position.clone().add(new THREE.Vector3(0,2,0))};
+ threadsGo(from,M.g.position.clone());tone(440,880,1.2,'sine',0.07);const t2=performance.now();
+ await new Promise(res=>{const fr=()=>{const s=(performance.now()-t2)/1000;threadsTick(s/1.1,(s-1.2)/1.2);if(s>2.6){const k=Math.min(1,(s-2.6)/2.2);M.g.position.y=f.y-k*4;if(f.crack)f.crack.material.opacity=0.9*(1-k);}if(s<5.2)requestAnimationFrame(fr);else res();};fr();});
+ P.shake=0.6;thud();await sleep(700);await fade(1,900);threadsOff();mapScene.remove(M.g);VS.mor=null;f.g.visible=false;serenOn(false);heroShow(false);setWeather('clear',true);ENV.t=keepT;grade(true);{const q=SHW(0.4,-0.4);PL.pos.x=q[0];PL.pos.z=q[1];PL.y=SHR.y+SHR.F;PL.vis.set(q[0],PL.y,q[1]);heroHolder.position.copy(PL.vis);}await sleep(1500);
+ /* scene 3: Seren hangs the lantern and walks away */
+ se.g.visible=true;{const q=SHW(0,-1.6);se.g.position.set(q[0],SHR.y+SHR.F,q[1]);faceTo(se,...SHW(0,-3));}lt2.position.copy(SHR_V(0,1.32,-3.0));lanternLit(lt2,0.15);
+ cut({p:SHR_V(2.2,1.9,0.6),t:SHR_V(0,1.4,-2.6)});await sleep(300);await fade(0,800);
+ const t3=performance.now();await new Promise(res=>{const fr=()=>{const k=Math.min(1,(performance.now()-t3)/900);lt2.position.copy(SHR_V(0,1.32+k*0.4,-3.0-k*0.2));if(k<1)requestAnimationFrame(fr);else res();};fr();});
+ await say(['M1-046'],{keepShot:true});
+ const out=ROAD?ROAD.at(0.9):SHW(0,20);P.shot={p:SHR_V(0,2.4,-2.6),t:SHR_V(0,1.4,6)};await walkTo(se,...SHW(0,7.5),1.5);await walkTo(se,out[0],out[1],1.5);
+ /* a girl at a cottage door, far away down the road */
+ const far=ROAD?ROAD.at(0.62):SHW(0,60);const H=bakeHouse('lake.cottage.v1');let cot=null,girl=null;if(H){cot=new THREE.Group();[H.geo,H.geoU].forEach(gq=>{if(gq){const m=new THREE.Mesh(gq,vMat);cot.add(m);}});const sd=[ROAD.tan[1]*9,-ROAD.tan[0]*9];cot.position.set(far[0]+sd[0],groundY(far[0]+sd[0],far[1]+sd[1])+0.2,far[1]+sd[1]);cot.rotation.y=Math.atan2(se.g.position.x-cot.position.x,se.g.position.z-cot.position.z);mapScene.add(cot);
+  const dq=[cot.position.x+Math.sin(cot.rotation.y)*3.2,cot.position.z+Math.cos(cot.rotation.y)*3.2];girl=person2('elin',dq[0],dq[1],cot.rotation.y,groundY(dq[0],dq[1]));if(girl){girl.g.scale.setScalar(WSC.cs*0.85);P.npcs.girl=girl;}}
+ faceTo(se,far[0],far[1]);const sp2=se.g.position;P.shot={p:new THREE.Vector3(sp2.x-(far[0]-sp2.x)*0.04+1.2,sp2.y+2.0,sp2.z-(far[1]-sp2.z)*0.04),t:new THREE.Vector3(far[0],sp2.y+1.2,far[1])};
+ await sleep(4200);await fade(1,1400);
+ if(cot)mapScene.remove(cot);if(girl){mapScene.remove(girl.g);delete P.npcs.girl;}mapScene.remove(lt2);mapScene.remove(se.g);delete P.npcs.seren;grade(false);shrineState('ruin');}
+async function waking(){const n=P.npcs;M1.st='wake';P.freeze=true;heroShow(true);if(SATCH)SATCH.visible=true;if(BELT)BELT.visible=true;
+ [EL.r,n.maud].forEach(r=>{if(r)r.g.visible=true;});SHR.whole.visible=false;SHR.soot.visible=true;
+ {const q=SHW(0.4,-0.4);PL.pos.x=q[0];PL.pos.z=q[1];PL.y=SHR.y+SHR.F;PL.vis.set(q[0],PL.y,q[1]);PL.yaw=SHR.ry+Math.PI;heroHolder.position.copy(PL.vis);}
+ {const q=SHW(1.4,0.6);EL.r.g.position.set(q[0],SHR.y+SHR.F,q[1]);faceTo(EL.r,PL.pos.x,PL.pos.z);EL.mode='stay';}
+ const ma=n.maud;ma.tw=null;ma.g.rotation.x=-1.4;P.lyingC=true;
+ cut({p:SHR_V(-1.8,2.0,1.6),t:SHR_V(0.8,0.6,-1.0)});await fade(0,1200);
+ ma.tw={a:-1.4,b:-0.45,t:0,d:1.2};await sleep(900);await say(['M1-047'],{keepShot:true});P.lyingC=false;
+ ma.tw={a:-0.45,b:0,t:0,d:0.8};await say(['M1-048'],{keepShot:true});P.shot=twoShot('elin');faceTo(EL.r,...SHW(0.4,-0.4));
+ await say(['M1-049'],{keepShot:true});faceTo(EL.r,PL.pos.x,PL.pos.z);P.shot=twoShot('maud');
+ await say(['M1-050','M1-051','M1-052','M1-053'],{face:['maud'],keepShot:true});
+ const lt=makeLetter();ma.g.add(lt);lt.position.set(0.1,1.05,0.25);lt.rotation.x=-1.2;lt.scale.setScalar(1/WSC.cs*0.8);await sleep(1400);
+ await say(['M1-054','M1-055','M1-056','M1-057','M1-058','M1-059','M1-060'],{face:['maud'],keepShot:true});ma.g.remove(lt);P.shot=null;
+ /* reward: Wayfarer's Step */
+ await armThread();P.canDash=true;dashBtn();P.freeze=false;EL.on=true;EL.mode='follow';hint('dash',14000);const d0=P.dashed||0;await waitFor(()=>(P.dashed||0)>d0&&!D.on);await sleep(500);
+ await say(['M1-061','M1-062','M1-063'],{face:['elin']});
+ /* the map: four great rifts */
+ STORY.great.forEach(G=>{G.m.visible=true;if(G.sw)G.sw.visible=true;});MM.rifts=STORY.great.filter(G=>G.key!=='lake').map(G=>({x:G.x,z:G.z,n:G.name}));if(!MM.big){MM.big=true;mmSize();}
+ await say(['M1-064']);quest(OBJ.region);M1.st='done';
+ await waitFor(()=>!MM.big);await sleep(800);if(P.on)endCard(true);}
+P.onHit=(fx,fz)=>{hdHit(fx,fz);morHit(fx,fz);};P.dbg={HD,SHR,M1,VS,EL,get ROAD(){return ROAD;},SHW,roadU};P.closeMap=()=>{if(MM.big){MM.big=false;mmSize();}};
+async function armThread(){if(!BELT)return;const pts=[];const mat=new THREE.LineBasicMaterial({color:0xffe0a0,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});const geo=new THREE.BufferGeometry();const N=30;const arr=new Float32Array(N*3);geo.setAttribute('position',new THREE.BufferAttribute(arr,3));const ln=new THREE.Line(geo,mat);heroHolder.add(ln);
+ lanternLit(BELT,1);BELT.userData.halo.scale.set(3,3,1);tone(520,1040,0.9,'sine',0.06);const t0=performance.now();
+ await new Promise(res=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/1400);for(let i=0;i<N;i++){const u=Math.min(k*1.2,1)*i/(N-1);const a=u*9;arr[i*3]=0.25-0.05*u+Math.cos(a)*0.06;arr[i*3+1]=0.85+u*0.6;arr[i*3+2]=0.06+Math.sin(a)*0.06;}geo.attributes.position.needsUpdate=true;mat.opacity=k<0.8?1:(1-k)*5;BELT.userData.halo.scale.setScalar(3-k*1.6);if(k<1)requestAnimationFrame(f);else res();};f();});
+ heroHolder.remove(ln);geo.dispose();BELT.userData.halo.scale.set(1.4,1.4,1);}
+async function startM1(){if(P.on&&M1.on)return;const fresh=!P.on;if(P.on)stop();P.on=true;M1.on=true;P.m1=true;audio();const U=ui();U.black.style.transition='none';U.black.style.opacity='1';U.black.style.pointerEvents='auto';
+ if(mode!=='map')enterMap();await waitFor(()=>mode==='map'&&mapBuilt&&window.__w2t&&window.WFLIB&&SHR.ok&&VIL.find(v=>v.id==='lake').bridge);await sleep(300);if(!P.on)return;
+ tod('day');STORY.great.forEach(G=>{const on=G.key==='lake';G.m.visible=on;if(G.sw)G.sw.visible=on;});
+ P.hid=[...rowMap.children].filter(e=>!e.classList.contains('bMenu')&&e.id!=='bSnd'&&e.id!=='bPerf'&&e.style.display!=='none');P.hid.forEach(e=>e.style.display='none');hud.style.display='none';labelsEl.style.display='none';
+ try{m1Setup();}catch(e){console.error('mission1',e);stop();return;}
+ {const B=VIL.find(v=>v.id==='lake').bridge;const q=ROAD.at(0.012);PL.pos.set(q[0],0,q[1]);PL.y=groundY(q[0],q[1]);PL.vy=0;PL.air=false;PL.glide=false;PL.vis.set(q[0],PL.y,q[1]);const q2=ROAD.at(0.05);PL.yaw=Math.atan2(q2[0]-q[0],q2[1]-q[1]);heroHolder.position.copy(PL.vis);PL.hp=100;}
+ setPlay(true);fly=null;camBehind(0.2);const f0=P.fr||0;await waitFor(()=>(P.fr||0)>f0+3);U.black.style.pointerEvents='none';
+ try{await m1Run();}catch(e){console.error('mission1',e);}}
+function m1Stop(){if(!M1.on)return;M1.on=false;P.m1=false;P.g1=null;EL.r=null;EL.on=false;gearOff();serenOn(false);grade(false);threadsOff();if(VS.mor){mapScene.remove(VS.mor.g);VS.mor=null;}if(VS.field)VS.field.g.visible=false;VS.fight=false;
+ if(HD.r){mapScene.remove(HD.r.g);}bossBar(null);hpShow(false);if(LETTER&&LETTER.parent)LETTER.parent.remove(LETTER);if(M1.horse){mapScene.remove(M1.horse.g);M1.horse=null;}M1.shyLine=false;M1.gTick=null;M1.doorWatch=false;
+ if(SHR.ok){shrineState('reset');SHR.whole.visible=false;SHR.soot.visible=true;const Lt=SHR.lantern;if(Lt.parent!==SHR.g){if(Lt.parent)Lt.parent.remove(Lt);SHR.g.add(Lt);}Lt.position.copy(SHR.lanternHome);lanternLit(Lt,0);}
+ P.canDash=false;if(stepBtn)stepBtn.style.display='none';MM.rifts=null;}
+P.startM1=startM1;
+
 P.start=start;P.stop=stop;P.tick=tick;P.say=say;P.quest=quest;P.hint=hint;P.tod=tod;P.L=L;P.D=D;P.inHouse=()=>inHouse();P.HF=()=>HF;
 return P;})();
 window.__PRO=PRO;
@@ -2124,8 +2528,8 @@ function playUpdate(dt){let ix=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||k
 const cy=Math.atan2(mapCam.position.x-mapCtl.target.x,mapCam.position.z-mapCtl.target.z);const fx=-Math.sin(cy),fz=-Math.cos(cy);const dx=fx*iy+(-fz)*ix,dz=fz*iy+fx*ix;
 const running=sprint||keys.shift||(joy.on&&m>0.9);const gH=SH(PL.pos.x,PL.pos.z);
 if(PL.climb){climbUpdate(dt,dx,dz,m);playTail(dt,PL.climb?'climb':'idle',m);return;}
-let spd=PL.glide?13:PL.water?(running?7:4.6):running?8:2.8;if(!PL.glide)spd*=m>0.05?Math.max(m,0.35):0;spd*=WSC.cs;
-let nx=PL.pos.x+dx*spd*dt,nz=PL.pos.z+dz*spd*dt;if(PL.glide&&m<0.05){nx=PL.pos.x+Math.sin(PL.yaw)*8*WSC.cs*dt;nz=PL.pos.z+Math.cos(PL.yaw)*8*WSC.cs*dt;}
+let spd=PL.glide?13:PL.water?(running?7:4.6):running?8:2.8;if(!PL.glide)spd*=m>0.05?Math.max(m,0.35):0;spd*=WSC.cs*(PRO.on&&PRO.spdK?PRO.spdK:1);
+let nx=PL.pos.x+dx*spd*dt,nz=PL.pos.z+dz*spd*dt;if(PRO.on&&PRO.dashT>0){nx=PL.pos.x+Math.sin(PL.yaw)*PRO.dashV*dt;nz=PL.pos.z+Math.cos(PL.yaw)*PRO.dashV*dt;}if(PL.glide&&m<0.05){nx=PL.pos.x+Math.sin(PL.yaw)*8*WSC.cs*dt;nz=PL.pos.z+Math.cos(PL.yaw)*8*WSC.cs*dt;}
 nx=Math.max(-LIM,Math.min(LIM,nx));nz=Math.max(-LIM,Math.min(LIM,nz));
 if(!PL.air&&!PL.water&&m>0.05){const ml=Math.hypot(dx,dz)||1;const lx=PL.pos.x+dx/ml*0.6,lz=PL.pos.z+dz/ml*0.6;const sl=(SH(lx,lz)-gH)/0.6;
 if(sl>CLT){nx=PL.pos.x;nz=PL.pos.z;PL.push=(PL.push||0)+dt;if(PL.push>1.1&&m>0.6){startClimb();playTail(dt,'climb',m);return;}}else PL.push=0;}
@@ -2146,14 +2550,14 @@ let hy=PL.y;let ox=0,oz=0;if(st==='climb'){const sx=Math.sin(PL.yaw),sz=Math.cos
 const off=Math.max(-0.1,Math.min(0.9,dw-0.3));ox=sx*off;oz=sz*off;const fy=SH(PL.pos.x+ox,PL.pos.z+oz);if(fy>hy)hy=Math.min(fy,hy+0.5);}if(st==='glide')hy-=1.5*WSC.cs;if(st==='swim')hy-=0.3*WSC.cs;if(st==='tread')hy+=0.15*WSC.cs;
 heroHolder.position.set(PL.pos.x+ox,hy,PL.pos.z+oz);heroHolder.rotation.set(0,PL.yaw,0);
 PL.vis.lerp(new THREE.Vector3(PL.pos.x,Math.max(PL.y,0),PL.pos.z),1-Math.exp(-dt*8));
-if(!fly){const tgt=PL.vis.clone().add(new THREE.Vector3(0,1.3*WSC.cs,0));const delta=tgt.sub(mapCtl.target);mapCtl.target.add(delta);mapCam.position.add(delta);const gc=G(mapCam.position.x,mapCam.position.z);if(mapCam.position.y<Math.max(gc,0)+1.2)mapCam.position.y=Math.max(gc,0)+1.2;
+if(!fly&&!(PRO.on&&PRO.shot)){const tgt=PL.vis.clone().add(new THREE.Vector3(0,1.3*WSC.cs,0));const delta=tgt.sub(mapCtl.target);mapCtl.target.add(delta);mapCam.position.add(delta);const gc=G(mapCam.position.x,mapCam.position.z);if(mapCam.position.y<Math.max(gc,0)+1.2)mapCam.position.y=Math.max(gc,0)+1.2;
 const cv=inCave(PL.pos.x,PL.pos.z);if(cv){const t0=mapCtl.target,v=mapCam.position.clone().sub(t0);for(let k=10;k>=1;k--){const q=t0.clone().addScaledVector(v,k/10);if(Math.hypot(q.x-cv.x,q.z-cv.z)<cv.R*0.68&&q.y<cv.y+cv.H-1.5){mapCam.position.copy(q);break;}if(k===1)mapCam.position.copy(t0.clone().addScaledVector(v,0.1));}}camRoom();}
 const cvn=inCave(PL.pos.x,PL.pos.z);stEl.textContent={idle:'Idle',walk:'Walking',run:'Sprinting',air:'Jumping',glide:'Gliding',swim:'Swimming',tread:'Treading water',climb:m>0.05?'Climbing (AI picking holds)':'Holding on'}[st]+' · '+Math.round(Math.max(PL.y,0))+' m'+(cvn?' · '+cvn.n:'');}
 let CAMIN=0,CAMS=3.2;function camRoom(){const F=vilFloorAt(PL.pos.x,PL.pos.z);const inn=F&&PL.y<F.y+F.h+0.6&&PL.y>F.y-0.9;const t=mapCtl.target,p=mapCam.position;
 if(!inn){mInL.intensity=0;if(CAMIN){CAMIN=0;labelsEl.style.visibility='';const v=p.clone().sub(t);const L=v.length()||1;if(L<5*WSC.cs)p.copy(t).addScaledVector(v,7*WSC.cs/L);}return;}if(!CAMIN){labelsEl.style.visibility='hidden';CAMS=3.2;}CAMIN=1;
 let dx=p.x-t.x,dy=p.y-t.y,dz=p.z-t.z;const L=Math.hypot(dx,dy,dz)||1;dx/=L;dy/=L;dz/=L;const tx=t.x-F.x,tz=t.z-F.z;const lx0=tx*F.c-tz*F.s,lz0=tx*F.s+tz*F.c,ux=dx*F.c-dz*F.s,uz=dx*F.s+dz*F.c;
 const hx=F.hw-0.5,hz=F.hl-0.5,y0=F.y+0.35,y1=F.y+F.h-0.3;const lim=(p0,u,a,b)=>u>1e-4?(b-p0)/u:u<-1e-4?(a-p0)/u:1e9;
-let s=Math.min(L,3.2,lim(lx0,ux,-hx,hx),lim(lz0,uz,-hz,hz),lim(t.y,dy,y0,y1));s=Math.max(0.3,s);CAMS=s<CAMS?s:Math.min(s,CAMS+0.06);p.set(t.x+dx*CAMS,t.y+dy*CAMS,t.z+dz*CAMS);mInL.position.set(F.x,F.y+F.h-0.15,F.z);mInL.intensity=0.75;}
+let s=Math.min(L,3.2,lim(lx0,ux,-hx,hx),lim(lz0,uz,-hz,hz),lim(t.y,dy,y0,y1));s=Math.max(0.3,s);CAMS=s<CAMS?s:Math.min(s,CAMS+0.06);p.set(t.x+dx*CAMS,t.y+dy*CAMS,t.z+dz*CAMS);mInL.position.set(F.x,F.y+F.h-0.15,F.z);mInL.intensity=F.nl?0:0.75;}
 const TS={walk:1.6,run:1.5};
 let mode='menu';const menu=document.getElementById('menu'),busy=document.getElementById('busy'),hud=document.getElementById('hud'),rowChar=document.getElementById('rowChar'),rowMap=document.getElementById('rowMap'),tip=document.getElementById('tip');
 let fly=null;function flyTo(tgt,pos,dur){fly={t0:now,dur:dur||1.6,ft:mapCtl.target.clone(),fp:mapCam.position.clone(),tt:tgt,tp:pos};}
@@ -2186,7 +2590,7 @@ const bShade=document.getElementById('bShade');const setShade=v=>{ENV.shaders=v;
 window.addEventListener('keydown',e=>{if((e.key==='g'||e.key==='G')&&mode==='map')setShade(!ENV.shaders);});
 const bSword=document.getElementById('bSword');bSword.onclick=()=>startSword(!armed);document.getElementById('bTreeQ').onclick=()=>{NR=NR>100?70:150;document.getElementById('bTreeQ').textContent='Tree detail: '+(NR>100?'high':'low');nearKey=-1;};
 document.getElementById('sClimb').oninput=e=>{const a=+e.target.value;CLT=Math.tan(a*Math.PI/180);document.getElementById('vClimb').textContent=a+'°';};
-document.getElementById('mChar').onclick=enterChar;document.getElementById('mPro').onclick=()=>PRO.start();document.getElementById('mMap').onclick=mapChooser;document.getElementById('mUnder').onclick=()=>realmEnter('under');document.getElementById('mInB').onclick=()=>realmEnter('inb');document.getElementById('mGal').onclick=()=>{tip.textContent='Scrolled down to the asset library.';document.getElementById('gv').scrollIntoView({behavior:'smooth'});const ab=document.getElementById('mGal');ab.style.borderColor='#e8c26a';setTimeout(()=>ab.style.borderColor='rgba(255,255,255,.35)',1800);};document.querySelectorAll('.bMenu').forEach(b=>b.onclick=toMenu);
+document.getElementById('mChar').onclick=enterChar;document.getElementById('mPro').onclick=()=>PRO.start();document.getElementById('mM1').onclick=()=>PRO.startM1();document.getElementById('mMap').onclick=mapChooser;document.getElementById('mUnder').onclick=()=>realmEnter('under');document.getElementById('mInB').onclick=()=>realmEnter('inb');document.getElementById('mGal').onclick=()=>{tip.textContent='Scrolled down to the asset library.';document.getElementById('gv').scrollIntoView({behavior:'smooth'});const ab=document.getElementById('mGal');ab.style.borderColor='#e8c26a';setTimeout(()=>ab.style.borderColor='rgba(255,255,255,.35)',1800);};document.querySelectorAll('.bMenu').forEach(b=>b.onclick=toMenu);
 bPlay.onclick=()=>setPlay(!play);document.getElementById('bOver').onclick=overview;const bLab=document.getElementById('bLab');bLab.onclick=()=>{showLabels=!showLabels;bLab.textContent='Labels: '+(showLabels?'on':'off');};{const bS=document.getElementById('bSnd');bS.textContent='Sound: '+(AMB.on?'on':'off');bS.onclick=()=>{AMB.on=!AMB.on;try{localStorage.setItem('wf_snd',AMB.on?'1':'0');}catch(e){}bS.textContent='Sound: '+(AMB.on?'on':'off');audio();try{ambInit();}catch(e){}};}
 toMenu();
 new ResizeObserver(()=>{camera.aspect=W()/H();camera.updateProjectionMatrix();mapCam.aspect=W()/H();mapCam.updateProjectionMatrix();renderer.setSize(W(),H());postResize();}).observe(vp);
@@ -2973,7 +3377,7 @@ LIB.cast=LIB.cast||[];
 function glowP(g,geo,c,p,r,s){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c}));if(p)m.position.set(p[0],p[1],p[2]);if(r)m.rotation.set(r[0],r[1],r[2]);if(s!=null){if(typeof s==='number')m.scale.setScalar(s);else m.scale.set(s[0],s[1],s[2]);}g.add(m);return m;}
 function dsP(g,geo,c,p,r,s){const m=tp(g,geo,c,p,r,s);m.material=m.material.clone();m.material.side=THREE.DoubleSide;return m;}
 function castSet(id,name,desc,base,skin,extra,ph){add('cast',id,[[name,desc]],()=>{const o=JSON.parse(JSON.stringify(base));o.pal=Object.assign({},base.pal,{skin,skinDk:new THREE.Color(skin).lerp(new THREE.Color(0,0,0),0.15).getHex()});if(base.hairC){o.pal.hair=base.hairC;o.pal.hairHi=new THREE.Color(base.hairC).lerp(new THREE.Color(1,1,1),0.18).getHex();}
-o.seed=ph*7;const n=window.WFHERO?window.WFHERO.make(o):npc(Object.assign({skin},base));extra&&extra(n);idle(n,ph,base.age>0.6?0.6:1);return{g:n.g,upd:n.upd,head:n.head||n.Hd};});}
+o.seed=ph*7;const n=window.WFHERO?window.WFHERO.make(o):npc(Object.assign({skin},base));extra&&extra(n);idle(n,ph,base.age>0.6?0.6:1);return{g:n.g,upd:n.upd,head:n.head||n.Hd,n};});}
 const plate=(g,p,s,c,r)=>tp(g,Sp(1,18,12),c,p,r||null,s);
 const cloakBack=(n,c,len,w)=>{const L=len||1.1,W=w||0.38;dsP(n.T,new THREE.CylinderGeometry(0.2,W,L,18,1,true,Math.PI*0.52,Math.PI*0.96),c,[0,0.46-L/2,-0.01]);};
 
@@ -2994,6 +3398,8 @@ add('cast','darkknight',[['The Dark Knight','Sealed in the In-Between. Blackened
 castSet('elsie','Elsie Vale (Corin\'s mum)','Corin\'s mother in Mirrorholm. Warm, tired and steady: brown work dress, flour-dusted apron, hair pinned up. Gives Corin his late father\'s courier satchel.',{sex:'f',cloth:'dress',dress:0x7a5236,dressL:0.86,dressW:0.38,apron:0xe6dcc6,apronL:0.62,pal:{jacket:0x8a5e40,trousers:0x7a5236,boot:0x3a2a1e,iris:0x5a7a5a},hairC:0x6a4428,hair:'bun',blush:0.8,age:0.42,face:{jaw:-0.4,cheek:0.5,nose:-0.2,len:0.1},s:0.93,wide:0.92,headX:0.96},0xe2b48e,n=>{const b=new THREE.Group();tp(b,Cy(0.13,0.1,0.12,14,true),0xb08a58,[0,-0.07,0]);tp(b,Sp(0.06,10,8),0xd8b070,[0.02,-0.02,0]);tp(b,Sp(0.05,10,8),0xc89a5a,[-0.04,-0.03,0.02]);n.arms[0].hand.add(b);n.arms[0].fa.rotation.x=-1.3;n.arms[0].locked=true;b.userData.arm=n.arms[0];},51);
 castSet('pip','Pip Vale (Corin\'s little sister)','Corin\'s sister, about seven. Bright yellow dress, two bunches, scraped knees and her kite. Makes Corin promise to come home.',{sex:'f',kid:1,cloth:'dress',dress:0xd8a62a,dressL:0.42,dressW:0.3,sash:0xf4ead0,pal:{jacket:0xe0b440,trousers:0xd8a62a,boot:0x7a3a2a,iris:0x5a7a5a},hairC:0x7a4a26,hair:'pony',blush:1.6,face:{jaw:-0.9,nose:-1,cheek:0.9,len:-0.7},s:0.62,headS:1.2,wide:0.84,headX:0.96},0xe8bc96,n=>{const k=new THREE.Group();tp(k,Cy(0.004,0.004,0.5,4),0xd8c8a0,[0,0.25,0],null,null,{ol:false});const kt=new THREE.Group();kt.position.set(0.02,0.62,0);kt.rotation.z=0.3;k.add(kt);dsP(kt,new THREE.CircleGeometry(0.16,4),0xc03a3a,[0,0,0],[0,0,0],[0.75,1.1,1]);tp(kt,Bx(0.006,0.34,0.006),0x6a4a2a,[0,0,0.004],null,null,{ol:false});tp(kt,Bx(0.24,0.006,0.006),0x6a4a2a,[0,0.03,0.004],null,null,{ol:false});for(let i=0;i<4;i++)tp(kt,Bx(0.04,0.02,0.004),[0xf0d040,0x3a7ac0,0xf0f0f0,0x3aa05a][i],[0.01*(i%2),-0.2-i*0.05,0],[0,0,0.4*(i%2?1:-1)],null,{ol:false});hold(n,1,k,0.5);n.arms[1].locked=true;k.userData.arm=n.arms[1];},53);
 castSet('hollis','Hollis, Mirrorholm\'s elder','The island\'s elder and keeper of its stories. Tall and spare in a sea-teal robe, knitted cap and a long silver beard. Carries the sealed letter for the shrine keeper.',{sex:'m',cloth:'robe',dress:0x2f5a5e,dressL:0.92,dressW:0.38,sash:0x9a8a60,pal:{jacket:0x3a6a6e,trousers:0x2a3a3e,boot:0x3a2c20,hair:0xcfcac2,hairHi:0xeae6e0,iris:0x5a6a7a},hair:'bald',browCol:0xdcd8d0,browW:0.009,beard:0.035,beardCol:0xdcd8d0,beardFix:1,beardAmt:0.9,age:0.9,face:{len:0.8,nose:0.9,cheek:-0.6},s:1.0,wide:0.88,armT:0.88},0xd9a882,n=>{tp(n.Hd,Sp(0.13,18,10,0,Math.PI*2,0,Math.PI*0.5),0x8a3a30,[0,0.06,-0.01],null,[1,0.9,1.02]);tp(n.Hd,Cy(0.131,0.131,0.03,18,true),0x7a3028,[0,0.065,-0.01]);const l=new THREE.Group();tp(l,Bx(0.14,0.1,0.01),0xeee2c4,[0,0,0]);tp(l,Cy(0.018,0.018,0.006,12),0xa02a2a,[0,0,0.007],[Math.PI/2,0,0],null,{ol:false});hold(n,0,l,1.1);n.arms[0].locked=true;},55);
+castSet('oathelder','The Eldest Oathwright','Head of the Oathwrights, the order of mages who forged the Wayfarer\'s Lantern. Very old, in a deep wine-red robe with a gold sash, white beard to the chest.',{sex:'m',cloth:'robe',dress:0x5a2428,dressL:0.95,dressW:0.4,sash:0xc8a458,pal:{jacket:0x6a2c30,trousers:0x3a1c1e,boot:0x2a1e16,hair:0xe0dcd4,hairHi:0xf0ece6,iris:0x6a6a7a},hair:'bald',browCol:0xe0dcd4,browW:0.009,beard:0.05,beardCol:0xe8e4dc,beardFix:1,beardAmt:1,age:0.95,face:{len:0.9,nose:0.8,cheek:-0.7},s:0.98,wide:0.86,armT:0.85},0xd2a07e,n=>{cloakBack(n,0x4a1c20,1.2,0.4);},61);
+[['1',0x6a3a1e,0xd8a050,0x7a4a2a,'m',0xc79a74],['2',0x2e3a4e,0xb0a070,0x3a4a5e,'f',0xe6b894],['3',0x4e4428,0xc8b080,0x5e5430,'m',0x8a5a3e]].forEach(([k,c,sa,hd,sx,sk],i)=>castSet('oathwright'+k,'Oathwright '+k,'A hooded mage of the Oathwrights, the order that forged the Wayfarer\'s Lantern.',{sex:sx,cloth:'robe',dress:c,dressL:0.95,dressW:0.38,sash:sa,pal:{jacket:hd,trousers:0x2a2420,boot:0x2a1e16,hair:0x4a3a2a,hairHi:0x6a5a4a,iris:0x5a5a6a},hair:sx==='f'?'bun':'crop',age:0.45+i*0.12,s:0.96,wide:0.88},sk,n=>{dsP(n.Hd,Sp(0.165,18,12,Math.PI*0.8,Math.PI*1.4,0,Math.PI*0.62),hd,[0,0.02,-0.01],null,[1,1.1,1.1]);cloakBack(n,hd,1.15,0.38);},63+i*2));
 castSet('nell','Nell, Mirrorholm\'s baker','Runs the bread stall in the market hall. Round, red-cheeked and brisk: rust dress with rolled sleeves, a big floury apron and grey-streaked hair in a bun. Married to Wilf.',{sex:'f',cloth:'dress',dress:0x8a4a32,dressL:0.88,dressW:0.42,apron:0xf0e8d6,apronL:0.7,pal:{jacket:0xd8cbb0,trousers:0x8a4a32,boot:0x3a2a1e,iris:0x4a5a6a},hairC:0x9a8a7a,hair:'bun',blush:1.4,age:0.62,belly:0.7,face:{jaw:-0.2,cheek:0.9,nose:0.2,len:-0.3},s:0.9,wide:1.12,deep:1.08,headX:0.98},0xe6b08a,n=>{const r=new THREE.Group();tp(r,Cy(0.025,0.025,0.42,10),0x9a7a52,[0,0,0],[0,0,Math.PI/2]);[-1,1].forEach(s=>tp(r,Cy(0.012,0.012,0.12,8),0x6a4a2a,[s*0.26,0,0],[0,0,Math.PI/2]));hold(n,0,r,1.2);n.arms[0].locked=true;},57);
 castSet('wilf','Wilf, the old fisher','Nell\'s husband and Mirrorholm\'s oldest fisherman. Stooped and weather-browned in a navy knitted jumper, oilskin waistcoat, rolled trousers and a woolly cap, with a short white beard.',{sex:'m',cloth:'vest',vest:0x6a6a3a,pal:{jacket:0x2e3a52,trousers:0x4a4234,boot:0x2a2620,iris:0x5a6a7a,leather:0x3a2a1c},hair:'crop',hairC:0xcfcac2,beard:0.022,beardAmt:0.8,beardCol:0xe0dcd4,beardFix:1,age:0.85,belly:0.5,face:{jaw:0.3,nose:1.0,brow:0.6,len:0.2},s:0.92,wide:0.96,armT:0.95},0xc98e66,n=>{tp(n.Hd,Sp(0.128,18,10,0,Math.PI*2,0,Math.PI*0.52),0x2e4a6a,[0,0.07,-0.01],null,[1,0.95,1.04]);tp(n.Hd,Cy(0.13,0.13,0.035,18,true),0x24384f,[0,0.07,-0.01]);tp(n.Hd,Sp(0.03,8,6),0xc04a3a,[0,0.2,-0.01]);},59);
 /* the shrine keeper and Elin */
