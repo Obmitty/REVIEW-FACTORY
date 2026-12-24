@@ -2,7 +2,7 @@
 
 Browser 3D adventure game by Tim Pearce, aiming for sale. Hero: **Corin Vale** (original character).
 Story doc (source of truth for plot/lines): https://claude.ai/artifact/EDpEpTbRgWAE9uVaHDnF65
-Next job: build the Prologue — full spec in `PROLOGUE.md` (do not reword any script line).
+State (24 Dec 2026): Prologue plays dream → home → market → the Tearing → first fight → broken bridge → straight into Mission 1 (send-off, bridge walk, shore road, shrine, memory). Script: `PROLOGUE.md` (do not reword any line). Not built yet: boatyard crates, clock tower, inn, sparring, bridge jobs (P020–P036, P060–P064).
 
 ## Tim's rules
 - British English. Terse. Challenge, don't flatter. Flag uncertainty. Do every step yourself; only hand back when truly stuck.
@@ -24,8 +24,14 @@ Next job: build the Prologue — full spec in `PROLOGUE.md` (do not reword any s
 - Three.js **r128** + GLTFLoader + SkeletonUtils from jsdelivr CDN. No build step any more (old part-file build was lost) — edit `index.html` directly.
 - Menu: Main character / World map / Asset library. World map → chooser (main island / Undervault / In-Between) → Explore or Add-on.
 - Key globals/systems (search these names): `mapScene`, `mapCam`, `mapCtl`, `play`, `PL` (player), `G(x,z)` terrain height, `GM(x,z)` rendered-mesh height (use for ground-hugging detail), `VIL` villages, `vplan`/`vPlanBuild`/`vDecor`/`vRibbon`/`cobbleDisc`, `bakeGroup` (merges village meshes; set `userData.nobake=1` to keep a mesh's own material), `grainMat`, `WFLIB` (asset library; `WFLIB.geo` stone/plank builders), `WFHERO` / `make(o)` (NPCs from hero), `hairStyle`, `toon()`, `HW` wind uniforms, `ENV` (time `ENV.t`, `ENV.day`), `W2` weather, `PERF` (quality levels, auto-tuning, `PL_CFG`), `POST` (post-processing; comp shader has FXAA, AO `kAO`, bloom, god rays), `VMUS` (village music) / `FMUS` (overworld music, Minecraft-style gaps), `AMB` audio, `BOSS`/`dkPlay` (Dark Knight boss in the In-Between), `realmEnter(k,addon)`, `RED` (realm add-on editor, localStorage `wfRealmAdd_<key>`).
-- Debug hooks: `window.__wf` (VIL, G, ctl, cam…), `__ms()` map scene, `__GM`, `__FM`, `__VM`, `__AC()`.
-- Assets: `glb/dark_knight.glb` (rigged: idle/rise/slam/sweep/stagger/death), `music/<village>.mp3`, `music/field_*.mp3` (d=day, n=night, a=ambient). All music from Epidemic Sound — **licence for a sold game not yet checked**.
+- **Opening / cutscenes** (inside `PRO`): `run` → `tearing` → `firstFight` → `brokenBridge` → `startM1` → `sendOff` → `m1Run` → `theTest` → `bossFight` → `vision` → `waking`. `say(ids,{with,cam,keepShot})` cuts to each speaker by itself (`frameSpeaker`/`shotFor`); `cam:'hold'` keeps a set shot. `dolly`, `snap`, `card`, `cine` (skippable), `anim`, `sleep`. `P.freeze` = cutscene (bars on, controls and minimap hidden). `stageOn('field'|'void')` = clear stage 260 m up for the memory and the In-Between. `BW(u,lat)` = point on the bridge; `bridgeBroken(on)`; `skyScar()`.
+- **Gotcha:** people are cloned from Corin (`WFHERO.make` drops hidden parts). Build them through `castAny(id).fn()`, never while `hero.visible` is false, or they come out invisible (this was the invisible-Seren bug).
+- **Combat:** `riftOpen(x,y,z,{kinds,n,hold,h})`; states crack → tear → spawn → fight → close. Monsters in `MK` (gnarl, skitter, hollow, snaplet, grumbold, needlewing): `mk*` sculpts, `monPose` animates, `monTick` thinks, `atk` lists the moves; `TIERS` holds HP/damage multipliers (only tier 0 so far). `hurtP(n,dx,dz,heavy)` = the only way to hurt Corin; nothing lands while `PL.stunT>0`. `SWORD` = 6 steel, 3 wood.
+- **Bag:** `ITEMS`, `BAG`, `bagAdd`, `bagEat`, `dropItem`; saved in localStorage `wfBag`. Health no longer refills by itself beyond 4 hearts, so food matters.
+- **Battle music:** `BMUS`, `music/battle.mp3` (original piece; loop 0.5 s → 51.03 s). See `CREDITS.md`.
+- `TOONK` = character exposure on the map (stops faces burning out in daylight).
+- Debug hooks: `window.__wfc` (combat/bag), `window.__wf` (VIL, G, ctl, cam…), `__ms()` map scene, `__GM`, `__FM`, `__VM`, `__AC()`.
+- Assets: `glb/dark_knight.glb` (rigged: idle/rise/slam/sweep/stagger/death), `music/<village>.mp3`, `music/field_*.mp3` (d=day, n=night, a=ambient). All music except `battle.mp3` from Epidemic Sound — **licence for a sold game not yet checked**.
 - Mac: Blender sources in `~/Documents/Wayfarer/` (dark_knight*.blend, export/).
 
 ## Testing (headless, keep it cheap)
@@ -37,7 +43,7 @@ Enter the map: click `#mMap` → `#mapChoose >> text=The main island` → `#mapC
 3. Optional: republish the Claude artifact "The Wayfarer Prototype" (slug `456f53f8-c55e-42b9-b897-b908d60a58b9`, link claude.ai/artifact/9aJKcBjCXZFXmW7cNEENmN) with `publish_files` (index.html; music files; GLBs served as base64 `glb/*.txt` because .glb isn't a served type — loader falls back to .txt).
 
 ## Open items (priority order)
-1. Prologue mission (`PROLOGUE.md`). Confirm which existing village is Mirrorholm from the story doc before building.
+1. Rest of the Prologue: boatyard, clock tower, inn, sparring, bridge jobs (Mirrorholm = village `lake`).
 2. Performance without quality loss: frustum-cull instanced trees/props (currently `frustumCulled=false`), static shadow caching, bake AO into village vertex colours, LOD for distant NPCs/houses, terrain rebuild in a worker. Profile on Tim's iPhone first.
 3. Sound effects (Epidemic Sound connector has SFX): surface-aware footsteps, wind, birds, water, combat.
 4. Assets: Meshy (installed; ask budget) for houses/trees kits; Mixamo for NPC animations (check licence).

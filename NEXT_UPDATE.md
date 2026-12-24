@@ -1,27 +1,8 @@
-# Next update — Tim's brief (saved 22 Dec 2026, not built yet)
+# Next update
 
-Build this together with the inventory system in one update.
+The 22 Dec brief (pacing, rifts, monsters, battle music, hit reaction, inventory) was built on 24 Dec 2026. Nothing is queued yet.
 
-## Pacing and clarity
-- Everything moves too fast; give the player time to see what's happening.
-- Prologue -> Mission 1: show Corin actually walking over the Mirrorholm bridge (not a cut).
-- Too many confusing moments where it's unclear why we're doing things - make motivation clear.
-
-## Rifts (reference: Fortnite rifts)
-- Cracks appear in the air first, then the air tears open.
-- Short animation of monsters crawling out of the tear.
-
-## Monsters
-- 5-6 different monster designs, all the weakest tier for now (Zelda-style tiers, e.g. Bokoblin -> blue -> black).
-- Make them look as good as possible; take time over it.
-- Each monster type has several different attacks so fights stay fresh.
-- Monsters drop items (for the inventory).
-- Health bar over each monster: plain bar with numbers (e.g. 15 HP, a 6-damage hit leaves 9).
-
-## Combat feel
-- Battle music like Tears of the Kingdom: starts when a monster spots Corin; good and fairly intense.
-- Corin hit animation: slight knockback.
-- Monsters must not attack while Corin is in the hit reaction or knocked down.
-
-## Inventory (agreed to include in this update)
-- Needed so monster drops have somewhere to go.
+## Waiting on Tim
+- Story doc still says Seren's last battle is a "playable flashback"; the game now shows it as a cutscene.
+- Lines that may be missing from the script (none were written): see the 24 Dec chat summary.
+- Battle music: keep the original piece, or license an Epidemic Sound track.
