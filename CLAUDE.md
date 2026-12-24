@@ -29,6 +29,7 @@ State (24 Dec 2026): Prologue plays dream → home → market → the Tearing �
 - **Combat:** `riftOpen(x,y,z,{kinds,n,hold,h})`; states crack → tear → spawn → fight → close. Monsters in `MK` (gnarl, skitter, hollow, snaplet, grumbold, needlewing): `mk*` sculpts, `monPose` animates, `monTick` thinks, `atk` lists the moves; `TIERS` holds HP/damage multipliers (only tier 0 so far). `hurtP(n,dx,dz,heavy)` = the only way to hurt Corin; nothing lands while `PL.stunT>0`. `SWORD` = 6 steel, 3 wood.
 - **Bag:** `ITEMS`, `BAG`, `bagAdd`, `bagEat`, `dropItem`; saved in localStorage `wfBag`. Health no longer refills by itself beyond 4 hearts, so food matters.
 - **Battle music:** `BMUS`, `music/battle.mp3` (original piece; loop 0.5 s → 51.03 s). See `CREDITS.md`.
+- **Voices** (experiment, P001–P007 only): `audio/<ID>.mp3`; add the ID to `VOICED` to switch a line on. Made with the Speko connector, `gemini-3.8-flash-tts`, British English: Pip = Leda, Corin = Puck, each with a written acting direction. ElevenLabs voices need a first Speko top-up. Voice licence for a sold game not yet checked.
 - `TOONK` = character exposure on the map (stops faces burning out in daylight).
 - Debug hooks: `window.__wfc` (combat/bag), `window.__wf` (VIL, G, ctl, cam…), `__ms()` map scene, `__GM`, `__FM`, `__VM`, `__AC()`.
 - Assets: `glb/dark_knight.glb` (rigged: idle/rise/slam/sweep/stagger/death), `music/<village>.mp3`, `music/field_*.mp3` (d=day, n=night, a=ambient). All music except `battle.mp3` from Epidemic Sound — **licence for a sold game not yet checked**.

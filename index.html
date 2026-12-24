@@ -2249,8 +2249,11 @@ P.ui=U;return U;}
 const D={on:false,full:'',n:0,res:null,skip:false,aud:null,typing:false,choice:null};
 function adv(force){if(!D.on)return;if(!force&&performance.now()-(D.t0||0)<260)return;if(D.typing&&!force){D.n=D.full.length;return;}const r=D.res;D.res=null;if(r)r();}
 function splitText(t){if(t.length<=120)return [t];const out=[];let cur='';t.split(/(?<=[.!?…—])\s+/).forEach(s=>{if(cur&&(cur+' '+s).length>120){out.push(cur);cur=s;}else cur=cur?cur+' '+s:s;});if(cur)out.push(cur);return out;}
-function playAud(id){try{if(D.aud){D.aud.pause();D.aud=null;}const a=new Audio();a.preload='auto';a.onerror=()=>{};a.src='audio/'+id+'.mp3';const p=a.play();if(p&&p.catch)p.catch(()=>{});D.aud=a;}catch(e){}}
-function stopAud(){try{if(D.aud){D.aud.pause();D.aud=null;}}catch(e){}}
+/* recorded voices: add an ID here once audio/<ID>.mp3 exists. Played through the unlocked AudioContext, so iPhone Safari allows it without a fresh tap. */
+const VOICED=new Set(['P001','P002','P003','P004','P005','P006','P007']);const VBUF={};
+function voiceLoad(id){if(!VOICED.has(id))return null;audio();if(!AC)return null;return VBUF[id]||(VBUF[id]=fetch((window.WFVOX||'audio/')+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((s,j)=>AC.decodeAudioData(b,s,j))).catch(()=>{delete VBUF[id];return null;}));}
+function playAud(id){stopAud();const q=voiceLoad(id);if(!q)return;const me=D.aud={src:null};q.then(b=>{if(!b||D.aud!==me||P.cskip)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=0.95;s.connect(g);g.connect(AC.destination);s.onended=()=>{me.done=true;};s.start();me.src=s;me.g=g;});}
+function stopAud(){const a=D.aud;D.aud=null;try{if(a&&a.src&&!a.done){const t=AC.currentTime;a.g.gain.setTargetAtTime(0,t,0.02);a.src.stop(t+0.12);}}catch(e){}}
 async function line(id){const U=ui();const [who,text]=L[id];const hook=P.lineHook&&P.lineHook[id];if(hook)hook();playAud(id);
 if(D.cam==='auto'&&who!==D.sp)frameSpeaker(who);D.who=who;
 for(const part of splitText(text)){if(D.skip||P.cskip)return;U.name.textContent=who;U.txt.style.fontStyle=THINK.has(id)?'italic':'normal';D.full=part;D.n=0;D.typing=true;D.t0=performance.now();U.more.style.visibility='hidden';
@@ -2464,7 +2467,7 @@ let WOODG=null;function woodOn(on){P.wood=on;if(!WOODG){WOODG=new THREE.Group();
 
 /* --- the run --- */
 async function run(){
- await dream();if(!P.on)return;const U=ui(),n=P.npcs;
+ VOICED.forEach(voiceLoad);await dream();if(!P.on)return;const U=ui(),n=P.npcs;
  P.lying=true;P.freeze=true;setPlay(true);fly=null;quest('');lastCut=null;U.black.style.transition='none';U.black.style.opacity='1';
  /* where are we? the island at dawn, drifting in to the house */
  const o=V3(HF.ox,HF.y,HF.oz);const v=HF.v;const cx=v.x,cz=v.z;let ax=o.x-cx,az=o.z-cz;const al=Math.hypot(ax,az)||1;ax/=al;az/=al;
@@ -3016,7 +3019,7 @@ function fsOn(){fsUI();if(!FS.on){FS.saved=vp.getAttribute('style');FS.on=true;}
  try{const r=vp.requestFullscreen||vp.webkitRequestFullscreen;if(r&&!(document.fullscreenElement||document.webkitFullscreenElement))r.call(vp).catch&&r.call(vp).catch(()=>{});}catch(e){}FS.btn.style.display='block';}
 function fsOff(){if(!FS.on)return;FS.on=false;vp.setAttribute('style',FS.saved||'');document.documentElement.style.overflow='';document.body.style.overflow='';if(FS.btn)FS.btn.style.display='none';
  try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}}catch(e){}}
-function pauseGame(on){fsUI();window.WFPAUSE=!!on;FS.card.style.display=on?'flex':'none';if(on)fsOff();try{const a=window.__AC&&window.__AC();if(a)on?a.suspend():a.resume();}catch(e){}try{if(AC)on?AC.suspend():AC.resume();}catch(e){}try{if(D.aud)on?D.aud.pause():D.aud.play().catch(()=>{});}catch(e){}}
+function pauseGame(on){fsUI();window.WFPAUSE=!!on;FS.card.style.display=on?'flex':'none';if(on)fsOff();try{const a=window.__AC&&window.__AC();if(a)on?a.suspend():a.resume();}catch(e){}try{if(AC)on?AC.suspend():AC.resume();}catch(e){}}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&P.on&&!window.WFPAUSE&&mode==='map'){e.preventDefault();pauseGame(true);}},true);
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&FS.on&&P.on&&!window.WFPAUSE)pauseGame(true);}));
 P.fsOn=fsOn;P.fsOff=fsOff;P.pause=pauseGame;
