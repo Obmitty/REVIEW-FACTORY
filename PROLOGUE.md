@@ -163,3 +163,78 @@ Corin equips the scorched satchel (visible on his model from now on) and walks a
 - Do not change the wording of the lines. If a line won't fit the box, split it across two boxes.
 - Don't add extra exposition, narration or tutorial text beyond the hints.
 - When done, give me the usual one-tap Safari link with no sign-in.
+
+=== ADDED 25 DEC 2026: THE LANTERN'S LINES, THE ROAD, MISSION 2 ===
+The lantern (LA) speaks only to Corin. Do not reword.
+
+[MISSION 1 — THE VISION]
+LA-001 THE LANTERN: Easy. It only feels like falling.
+LA-002 THE LANTERN: That's Morvane. Before he was anyone's nightmare, he was Seren's student.
+LA-003 THE LANTERN: The best he ever had. He ate at his table.
+LA-004 THE LANTERN: Then one day he broke the sky. There was a reason. There always is.
+LA-005 THE LANTERN: Every banner in the Reach came out to stop him.
+LA-006 THE LANTERN: That was the morning. This is noon.
+LA-007 THE LANTERN: Five promises. Five places still waiting on his word.
+LA-008 THE LANTERN: He never went back to keep them. And a promise pulls hardest while somebody's still waiting.
+LA-009 THE LANTERN: It held. That's the part they sing about.
+LA-010 THE LANTERN: This is the part they don't.
+
+[THE POWER MOMENT, BEFORE WAYFARER'S STEP]
+LA-011 THE LANTERN: You said you'd bring a letter, and you brought it. That's what this is.
+LA-012 THE LANTERN: Quicker feet. A longer jump. A stronger arm. And you'll take more knocking down.
+
+[AFTER MAUD: "START WHEREVER YOU LIKE"]
+LA-013 THE LANTERN: The bell first. Saltmarsh.
+M1-069 CORIN: Did you hear that?
+M1-070 ELIN: Hear what?
+LA-014 THE LANTERN: Just you, I'm afraid.
+LA-015 THE LANTERN: Somebody there was promised something. They've waited longest.
+
+[THE ROAD TO SALTMARSH — spoken while walking]
+M1-071 CORIN: Why me?
+LA-017 THE LANTERN: You were passing, and you kept your word. Don't make it grander than that.
+M1-072 ELIN: Why you what?
+M1-073 CORIN: Nothing. Talking to myself.
+LA-016 THE LANTERN: Seren left the best of himself in five promises, and never went back for it. Keep one, and I can carry it for you.
+(at the first cliff)
+M1-074 CORIN: Who are you, anyway?
+LA-018 THE LANTERN: Mind the edge.
+LA-019 THE LANTERN: It's all right. Jump. Then take hold of me, and hang on.
+M1-075 CORIN: Hang on to you?
+LA-020 THE LANTERN: I've held heavier.
+(after the first glide)
+LA-021 THE LANTERN: There. Nobody died.
+M1-076 ELIN: You just floated off a cliff.
+M1-077 CORIN: I know. I was there.
+(further on)
+M1-078 ELIN: Is it warm?
+M1-079 CORIN: The lantern? A bit.
+M1-080 ELIN: I thought it would be.
+M1-081 CORIN: You've gone quiet.
+LA-022 THE LANTERN: Have I?
+(after the first rift on the road)
+LA-023 THE LANTERN: Poor things.
+(only if he wanders off)
+LA-024 THE LANTERN: Saltmarsh is the other way. No rush. Well. Some rush.
+(at the coast, then in the boat)
+LA-025 THE LANTERN: See the tear, over the water? That's where we're going.
+LA-026 THE LANTERN: There's the tower. I remember it taller.
+M1-082 ELIN: You keep tilting your head. Like somebody's talking.
+M1-083 CORIN: It's the wind.
+M1-084 ELIN: There isn't any wind.
+
+[MISSION 2]
+(first echo)
+LA-030 THE LANTERN: Watch. This one's old.
+LA-031 THE LANTERN: No. He didn't.
+(the dive)
+LA-032 THE LANTERN: Breathe where you can. That part I can't do for you.
+(the power moment)
+LA-034 THE LANTERN: There. That one's kept. It comes to you now.
+LA-035 THE LANTERN: The tide will come when you call it. And you're stronger than you were this morning.
+LA-036 THE LANTERN: So is whatever's left out there.
+(after the Herald)
+LA-037 THE LANTERN: He was, wasn't he.
+(changed)
+M2-006 MOLL: Bell fell in before anybody's gran was born. Never rung since. These days nobody goes near it. Them that do don't come back.
+(cut: M2-007, M2-008, M2-009a to c, M2-021, M2-026)

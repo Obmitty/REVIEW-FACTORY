@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw,ImageFont
 R=os.path.dirname(os.path.abspath(__file__))
 ap=argparse.ArgumentParser();ap.add_argument('repo');ap.add_argument('out');ap.add_argument('--start',default='pro');ap.add_argument('--jump',default='');ap.add_argument('--every',type=float,default=1.0)
-ap.add_argument('--w',type=int,default=640);ap.add_argument('--h',type=int,default=360);ap.add_argument('--lvl',type=int,default=1);ap.add_argument('--until',default='');ap.add_argument('--max',type=float,default=900);ap.add_argument('--from_',default='');ap.add_argument('--skip',action='store_true');ap.add_argument('--nodraw',action='store_true');ap.add_argument('--pre',default='');ap.add_argument('--t0',type=float,default=0);ap.add_argument('--t1',type=float,default=1e9);ap.add_argument('--pr',type=float,default=1.3);ap.add_argument('--cu',default='');ap.add_argument('--js',default='');ap.add_argument('--mute',action='store_true');ap.add_argument('--shots',default='')
+ap.add_argument('--w',type=int,default=640);ap.add_argument('--h',type=int,default=360);ap.add_argument('--lvl',type=int,default=1);ap.add_argument('--until',default='');ap.add_argument('--max',type=float,default=900);ap.add_argument('--from_',default='');ap.add_argument('--skip',action='store_true');ap.add_argument('--nodraw',action='store_true');ap.add_argument('--pre',default='');ap.add_argument('--t0',type=float,default=0);ap.add_argument('--t1',type=float,default=1e9);ap.add_argument('--pr',type=float,default=1.3);ap.add_argument('--cu',default='');ap.add_argument('--js',default='');ap.add_argument('--mute',action='store_true');ap.add_argument('--shots',default='');ap.add_argument('--stop',default='');ap.add_argument('--dom',action='store_true')
 a=ap.parse_args();os.makedirs(a.out,exist_ok=True)
 class H(SimpleHTTPRequestHandler):
     def __init__(s,*k,**w):super().__init__(*k,directory=a.repo,**w)
@@ -15,7 +15,7 @@ srv=ThreadingHTTPServer(('127.0.0.1',0),H);port=srv.server_address[1];threading.
 html=open(a.repo+'/index.html',encoding='utf8').read()
 html=html.replace("P.start=start;P.stop=stop;","P.start=start;P.stop=stop;P.goal=goal;P.interact=interact;P.hm=()=>({hero,head,torso,L,R,legL,legR});P.PLX=PL;P.SCN={tearing,firstFight,brokenBridge,startM1,bridgeJob,sendOff,m1Run,houndFight,theTest,vision,waking};P.env=()=>({headOf,headPos,EL,HD,M1,SR,PL,mapCam,mapCtl,BR,BW,hw,HF});",1)
 html=html.replace("function wallViews(){","function wallViews(){window.__SNAP=1;setTimeout(()=>window.__SNAP=0,1);",1)
-for n in ['tearing','inBetween','collapse','firstFight','brokenBridge','bridgeJob','sendOff','houndFight','theTest','vision','waking','echo1','echo2','echo3','theTower','shaft','bellFight','ringBell','afterBell','heraldCameo','everyTown','ownTown','theSquare']:
+for n in ['tearing','inBetween','collapse','firstFight','brokenBridge','bridgeJob','sendOff','houndFight','theTest','vision','waking','echo1','echo2','echo3','theTower','shaft','bellFight','ringBell','afterBell','heraldCameo','everyTown','ownTown','theSquare','ferry','morvaneFeels']:
     assert html.count('async function %s('%n)==1,n
     i=html.index('async function %s('%n);j=html.index('{',html.index(')',i));html=html[:j+1]+"window.__SCN='%s';"%n+html[j+1:]
 html=html.replace('prFloor(Math','(x=>%s)(Math'%a.pr)
@@ -31,7 +31,7 @@ window.__drv=(()=>{let lt=0,ch=0;return ()=>{const PR=window.__PRO;if(!PR||!PR.o
  if(E.M1.st==='boss'&&E.HD.r&&!E.HD.r.dead&&E.HD.r.st!=='die'&&E.HD.r.st!=='prowl'){const h=E.HD.r;h.hp=0;h.st='die';h.t=0;}
  PL.hp=100;
  const B=PR.BJ;if(B.on&&B.st==='work'&&V-(B._t||(B._t=V))>1500){B.trees.forEach(t=>t.st='gone');B.brought=B.N;B.done=B.N;B.cur=1;B.tgt=1;}
- const g=PR.goal();if(g){const dx=g[0]-PL.pos.x,dz=g[2]-PL.pos.z,d=Math.hypot(dx,dz);const st=Math.min(d,d>30?1.6:0.5);if(E.M1.st==='shrine'&&!PR.freeze&&d<16){PL.pos.x=g[0];PL.pos.z=g[2];PL.y=g[1]-2.2;}else if(d>0.25){PL.pos.x+=dx/d*st;PL.pos.z+=dz/d*st;PL.yaw=Math.atan2(dx,dz);}}
+ const JJ=PR.jr;if(JJ&&JJ.JR.on&&E.M1.st==='done'){const p=JJ.jrAt(PL.pos.x,PL.pos.z),q=JJ.jrPt(Math.min(JJ.JR.len,p.s+(window.__JRV||3)));if(p.s<JJ.JR.len-2){PL.yaw=Math.atan2(q[0]-PL.pos.x,q[1]-PL.pos.z);PL.pos.x=q[0];PL.pos.z=q[1];}if(V-(window.__ia||0)>700){window.__ia=V;PR.interact();}if(PR.closeMap)PR.closeMap();return;}const g=PR.goal();if(g){const dx=g[0]-PL.pos.x,dz=g[2]-PL.pos.z,d=Math.hypot(dx,dz);const st=Math.min(d,d>30?1.6:0.5);if(E.M1.st==='shrine'&&!PR.freeze&&d<16){PL.pos.x=g[0];PL.pos.z=g[2];PL.y=g[1]-2.2;}else if(d>0.25){PL.pos.x+=dx/d*st;PL.pos.z+=dz/d*st;PL.yaw=Math.atan2(dx,dz);}}
  if(PR.canDash&&!PR.dashed&&E.M1.st==='wake'){PR.dashed=1;}
  if(E.M1.st==='done'&&PR.closeMap)PR.closeMap();
  if(V-(window.__ia||0)>700){window.__ia=V;PR.interact();}
@@ -39,7 +39,7 @@ window.__drv=(()=>{let lt=0,ch=0;return ()=>{const PR=window.__PRO;if(!PR||!PR.o
 window.__grab=()=>{const c=__R.domElement;const PR=__PRO,W=c.width,H=c.height;const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');if(c.style.filter)x.filter=c.style.filter;x.drawImage(c,0,0);x.filter='none';const U=PR.ui||{};const b=U.black?+U.black.style.opacity||0:0;
  if(U.dream&&U.dream.style.display!=='none')x.drawImage(U.dream,0,0,W,H);
  if(b>0){x.globalAlpha=b*0.75;x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalAlpha=1;}return k.toDataURL('image/jpeg',0.82);};
-window.__st=()=>{const PR=__PRO,E=PR.env?PR.env():{M1:{}};const D=PR.D;return {t:__VT(),on:PR.on,fr:!!(PR.freeze||PR.altR),scn:window.__SCN||'run',m1:(PR.M2&&PR.M2.on?PR.M2.st:E.M1.st)||'',stage:PR.stage,who:D.on?D.who:null,line:(D.on&&D.full)||'',id:window.__LOG.length?__LOG[__LOG.length-1][2]:'',shot:!!PR.shot,err:__ERR.length,cs:PR.ui?PR.ui.cs.style.display:''};};
+window.__st=()=>{const PR=__PRO,E=PR.env?PR.env():{M1:{}};const D=PR.D;return {t:__VT(),on:PR.on,fr:!!(PR.freeze||PR.altR),scn:window.__SCN||'run',m1:(PR.M2&&PR.M2.on?(PR.M2.st==='done'?'m2done':PR.M2.st):E.M1.st)||'',stage:PR.stage,who:D.on?D.who:null,line:(D.on&&D.full)||'',id:window.__LOG.length?__LOG[__LOG.length-1][2]:'',shot:!!PR.shot,err:__ERR.length,cs:PR.ui?PR.ui.cs.style.display:''};};
 '''
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
@@ -86,10 +86,14 @@ with sync_playwright() as p:
         rel=(s['t']-scn0)/1000
         if inw and not a.nodraw and not a.skip and (s['fr'] or cur=='inBetween') and a.t0<=rel<=a.t1:
             d=pg.evaluate('async()=>{const w='+(repr(a.cu) if a.cu!='spk' else '(__PRO.D.on&&__PRO.D.who)')+';if(w)__PRO.dbgCU(w,.4,.7);__DRAW=1;__drv();await __step(33);__DRAW=0;return [__grab(),__st()];}')
-            s=d[1];fn='%s/%04d.jpg'%(a.out,k);open(fn,'wb').write(base64.b64decode(d[0].split(',')[1]));log.write(json.dumps(dict(s,f=fn,rel=rel))+'\n');log.flush();k+=1
+            s=d[1];fn='%s/%04d.jpg'%(a.out,k);pg.screenshot(path=fn,type='jpeg',quality=80,timeout=60000) if a.dom else open(fn,'wb').write(base64.b64decode(d[0].split(',')[1]));log.write(json.dumps(dict(s,f=fn,rel=rel))+'\n');log.flush();k+=1
         done=s['err']>60 or any('raf' in x for x in EK) or (a.until and a.until in seen and cur!=a.until) or (want and seen&set(want) and cur not in want and not(set(want)-seen)) or (want and rel>a.t1 and cur==want[-1])
-        if done or s['m1']=='done' and not s['fr'] or (s['t']-vt0)/1000>a.max or not s['on']:break
-    print(pg.evaluate('''()=>({w2:!!window.__w2t,lib:!!window.WFLIB,menu:document.getElementById('menu').style.display,busy:document.getElementById('busy').style.display,fr:__PRO.fr,ui:!!__PRO.ui,dream:__PRO.ui&&__PRO.ui.dream.style.display,wf:!!window.__wf,vil:window.__wf&&__wf.VIL.find(v=>v.id==='lake')&&Object.keys(__wf.VIL.find(v=>v.id==='lake'))+''})'''));print('JS',pg.evaluate(a.js)) if a.js else None
+        if a.stop and s['m1']==a.stop and not s['fr']:break
+        if done or (s['m1']=='m2done' and not s['fr']) or (s['t']-vt0)/1000>a.max or not s['on']:break
+    print(pg.evaluate('''()=>({w2:!!window.__w2t,lib:!!window.WFLIB,menu:document.getElementById('menu').style.display,busy:document.getElementById('busy').style.display,fr:__PRO.fr,ui:!!__PRO.ui,dream:__PRO.ui&&__PRO.ui.dream.style.display,wf:!!window.__wf,vil:window.__wf&&__wf.VIL.find(v=>v.id==='lake')&&Object.keys(__wf.VIL.find(v=>v.id==='lake'))+''})'''));JR_=pg.evaluate(open(a.js[1:]).read() if a.js[0]=='@' else a.js) if a.js else None
+    if isinstance(JR_,dict):
+        for n_,d_ in JR_.pop('imgs',[]):open('%s/%s.jpg'%(a.out,n_),'wb').write(base64.b64decode(d_.split(',')[1]))
+    if a.js:print('JS',json.dumps(JR_) if not isinstance(JR_,str) else JR_)
     if a.shots:# stills: [[name, js, [camera x,y,z], [target x,y,z], steps]]; js runs first
         for nm,js,cp,ct,ns in json.load(open(a.shots)):
             d=pg.evaluate('''async([js,cp,ct,ns])=>{const PR=__PRO,E=PR.env();if(cp&&cp.length===3)PR.freeze=true;const V=c=>new THREE.Vector3(...c);const r=js?await (0,eval)('(async()=>{'+js+'})()'):null;if(cp&&cp.length===3)PR.shot={p:V(cp),t:V(ct)};for(let i=0;i<ns;i++){if(cp&&cp.length===3){PR.shot={p:V(cp),t:V(ct)};E.mapCam.position.copy(PR.shot.p);E.mapCtl.target.copy(PR.shot.t);}await __step(33);}__DRAW=1;await __step(33);__DRAW=0;return [__grab(),r];}''',[js,cp,ct,ns])

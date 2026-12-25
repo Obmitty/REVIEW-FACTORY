@@ -12,9 +12,9 @@ from pocketsphinx import Decoder,get_model_path
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));FPS=30
 src=open(ROOT+'/index.html',encoding='utf8').read()
 T={}
-for m in re.finditer(r"""(?:'|\b)(P\d{3}[a-c]?|M1-\d{3}[a-c]?)'?:\[["'](?:[^"']+)["'],"((?:[^"\\]|\\.)*)"\]""",src):T[m.group(1)]=m.group(2)
+for m in re.finditer(r"""(?:'|\b)(P\d{3}[a-c]?|(?:M1|M2|LA)-\d{3}[a-c]?)'?:\[["'](?:[^"']+)["'],"((?:[^"\\]|\\.)*)"\]""",src):T[m.group(1)]=m.group(2)
 for m in re.finditer(r"""\['"((?:[^"\\]|\\.)*)"','((?:P|M1-)\d{3}[a-c])'\]""",src):T[m.group(2)+'r']=m.group(1).replace("\\'","'")
-EXTRA={'elin':'EH L IH N','wilf':'W IH L F','hollis':'HH AA L IH S','seren':'S EH R AH N','maud':'M AO D','vale':'V EY L','corin':'K AO R IH N','pip':'P IH P','nell':'N EH L',"dad'd":'D AE D AH D',"d'you":'D Y UW',"kingsfall":'K IH NG Z F AO L',"strap's":'S T R AE P S',"roof's":'R UW F S',"keeper's":'K IY P ER Z',"they'll":'DH EY L','scorched':'S K AO R CH T',"didn't":'D IH D AH N T','undervault':'AH N D ER V AO L T','unkept':'AH N K EH P T','oathwright':'OW TH R AY T'}
+EXTRA={'morvane':'M AO R V EY N','saltmarsh':'S AO L T M AA R SH','wayfarer':'W EY F EH R ER','mirrorholm':'M IH R ER HH OW M',"seren's":'S EH R AH N Z',"tide's":'T AY D Z',"town's":'T AW N Z','elin':'EH L IH N','wilf':'W IH L F','hollis':'HH AA L IH S','seren':'S EH R AH N','maud':'M AO D','vale':'V EY L','corin':'K AO R IH N','pip':'P IH P','nell':'N EH L',"dad'd":'D AE D AH D',"d'you":'D Y UW',"kingsfall":'K IH NG Z F AO L',"strap's":'S T R AE P S',"roof's":'R UW F S',"keeper's":'K IY P ER Z',"they'll":'DH EY L','scorched':'S K AO R CH T',"didn't":'D IH D AH N T','undervault':'AH N D ER V AO L T','unkept':'AH N K EH P T','oathwright':'OW TH R AY T'}
 V=dict(AA=(1,0),AE=(.92,.45),AH=(.62,.05),AO=(.78,-.7),AW=(.95,-.15),AY=(.95,.3),EH=(.66,.45),ER=(.42,-.3),EY=(.55,.75),IH=(.42,.5),IY=(.34,1),OW=(.62,-.85),OY=(.68,-.6),UH=(.38,-.65),UW=(.3,-1),
  W=(.16,-1),R=(.22,-.45),L=(.34,.1),Y=(.24,.7),HH=(.36,0),M=(0,0),B=(0,0),P=(0,0),F=(.10,.1),V=(.11,.1),TH=(.24,.1),DH=(.24,.1),S=(.14,.45),Z=(.15,.45),SH=(.2,-.6),ZH=(.2,-.6),CH=(.2,-.55),JH=(.2,-.55),T=(.2,.2),D=(.22,.2),N=(.22,.15),NG=(.3,.15),K=(.28,.1),G=(.28,.1),SIL=(0,0))
 VOW={'AA','AE','AH','AO','AW','AY','EH','ER','EY','IH','IY','OW','OY','UH','UW'}
