@@ -14,6 +14,7 @@ class H(SimpleHTTPRequestHandler):
 srv=ThreadingHTTPServer(('127.0.0.1',0),H);port=srv.server_address[1];threading.Thread(target=srv.serve_forever,daemon=True).start()
 html=open(a.repo+'/index.html',encoding='utf8').read()
 html=html.replace("P.start=start;P.stop=stop;","P.start=start;P.stop=stop;P.goal=goal;P.interact=interact;P.hm=()=>({hero,head,torso,L,R,legL,legR});P.PLX=PL;P.SCN={tearing,firstFight,brokenBridge,startM1,bridgeJob,sendOff,m1Run,houndFight,theTest,vision,waking};P.env=()=>({headOf,headPos,EL,HD,M1,SR,PL,mapCam,mapCtl,BR,BW,hw,HF});",1)
+html=html.replace("function person2(","window.__CA=castAny;function person2(",1)
 html=html.replace("function wallViews(){","function wallViews(){window.__SNAP=1;setTimeout(()=>window.__SNAP=0,1);",1)
 for n in ['tearing','inBetween','collapse','firstFight','brokenBridge','bridgeJob','sendOff','houndFight','theTest','vision','waking','echo1','echo2','echo3','theTower','shaft','bellFight','ringBell','afterBell','heraldCameo','everyTown','ownTown','theSquare','ferry','morvaneFeels']:
     assert html.count('async function %s('%n)==1,n
