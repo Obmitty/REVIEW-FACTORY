@@ -87,6 +87,13 @@ State (25 Dec 2026; mouths and all main cutscenes redone): Prologue plays dream 
 - Music: `music/saltmarsh.mp3`, `music/tower.mp3` are original (`tools/music_m2.py`). `P.mus` = force a track (`null` = silence).
 - **Light on characters** follows the world (Tim, 25 Dec 2026). The toon light step is set once for all toon materials through `THREE.ShaderChunk.gradientmap_pars_fragment` (the old ramp textures are ignored); all toon materials receive shadows (`#define receiveShadow true`). `TOONK` = exposure, 1 except for a small `lift`; `TOONA` = brightness of the pale edge. Do not dim characters by day or brighten them at dusk.
 - **Sun shadows:** `envUpdate` centres the shadow box on Corin (38 m) or, in cutscenes, on what the lens looks at (13/24/45 m by distance), snapped to texels.
+- **Surfaces (25 Dec 2026):** `TXK` = 32 kinds: 16 photo ones (embedded) and 16 sculpted in Blender by `tools/surfaces.py` (`tex/surfaces.jpg`; `python3 tools/surfaces.py barkoak` redoes one). One 4×8 atlas, sampled per vertex (`tl`, `tuv`). `autoTx` gives any plain library piece a surface by colour, shape and size (`plain:1` in `gm` = opt out); `gm2Tx` does it for village scenery; `KSKIN` for Kingsfall and the landmarks (`Kit`). After redoing a bark, paste `tools/bark_relief.json` into `BARKR` (base64) so ridges and picture still line up.
+- **`windify` must chain an earlier `onBeforeCompile`.** It used to wipe `txPatch`, which is why every tree was a plain brown tube.
+- **Trees:** `barkSeg(g,A,B,r0,r1,col,{k,flare,cap})` = real ridges close to, `roots`, `buttress`. **Roofs:** `roofRings`/`coneRoof` (cone, hip, pagoda), `snowCap`, `archSkin` (tents, reed halls), `roundWall` (towers, wells, mills, block by block).
+- **Only what is in view is drawn:** scattered things go through `done()` → `cullPack` (sorted into cells) → `cullTick` each frame. The full set is `mesh.userData.ck` (`M`, `n`); `mesh.count` is only what is in view. Ground = `TILES` (10×10), `terrain` itself is hidden. Village scenery is welded in 36 m squares, Kingsfall in 70 m squares. Plants and loose rocks are seeded by world position, so they stay put.
+- **Solid things:** `propGround` (under his middle and the edge of his feet) = `looseGround` (loose rocks, logs: `RKG`), `sceneGround` (hard village scenery `VGRID.s`, roofs and table tops `CGRID`, Kingsfall `KGR`), `SOLW`, rock props. `HARDK` = which surfaces are hard: new solid scenery needs one of those kinds. `sceneSolid` never blocks in cutscenes. If he lands half inside something, `playUpdate` eases him out.
+- **Furniture:** `furnCol`, true footprints on a 9 cm grid between knee and chest, `FPAD` = half a body. Do not go back to merged boxes.
+- **Measure drawing cost over two frames** (shadows are drawn every second frame at level 2), or the numbers jump about.
 - Debug hooks: `window.__wfc` (combat/bag), `window.__wf` (VIL, G, ctl, cam…), `__ms()` map scene, `__GM`, `__FM`, `__VM`, `__AC()`.
 - Assets: `glb/dark_knight.glb` (rigged: idle/rise/slam/sweep/stagger/death), `music/<village>.mp3`, `music/field_*.mp3` (d=day, n=night, a=ambient). All music except `battle.mp3` from Epidemic Sound — **licence for a sold game not yet checked**.
 - Mac: Blender sources in `~/Documents/Wayfarer/` (dark_knight*.blend, export/).
@@ -104,9 +111,9 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
 ## Open items (priority order)
 0. Cutscenes: weakest are the first view of the village (one house in the way, empty ground), the shrine talk (long, Maud's angle repeats).
 1. Rest of the Prologue: boatyard, clock tower, inn, sparring (Mirrorholm = village `lake`). Give the other villages life with `lifeCast`.
-2. Performance without quality loss: frustum-cull instanced trees/props (currently `frustumCulled=false`), static shadow caching, bake AO into village vertex colours, LOD for distant NPCs/houses, terrain rebuild in a worker. Profile on Tim's MacBook first.
+2. Performance: **draw calls are now the limit** (2,600–3,600 in the busiest villages; every unwelded villager is about 180 meshes: put them through `bakeTpl` as `LIFE` does), static shadow caching, bake AO into village vertex colours, LOD for distant NPCs/houses, terrain rebuild in a worker. Profile on Tim's MacBook first.
 3. Sound effects (Epidemic Sound connector has SFX): surface-aware footsteps, wind, birds, water, combat.
 4. Assets: Meshy (installed; ask budget) for houses/trees kits; Mixamo for NPC animations (check licence).
-5. Remaining detail: Kingsfall castle walls are plain boxes, tree bark smooth, shingle walls flat.
+5. Remaining detail: Kingsfall ground between the houses is bare grass, shingle walls flat, sea-bed rocks and low clouds faceted.
 6. The road to Saltmarsh is long (about 6 minutes at a sprint). Consider horses or a second stop on the way. Not yet timed on Tim's MacBook: the army shot, the glide, the crossing, the dungeon rooms.
 7. Mission 2 dungeon: length for a first-time player is an estimate (the test bot, which knows the answers, needs about 4 minutes from the dive to the boss). Have someone new play it.
