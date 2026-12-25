@@ -13,6 +13,7 @@ class H(SimpleHTTPRequestHandler):
     def log_message(s,*k):pass
 srv=ThreadingHTTPServer(('127.0.0.1',0),H);port=srv.server_address[1];threading.Thread(target=srv.serve_forever,daemon=True).start()
 html=open(a.repo+'/index.html',encoding='utf8').read()
+html=html.replace("STR.t0=performance.now()","STR.t0=(window.__PN||(()=>performance.now()))()").replace("performance.now()-STR.t0","(window.__PN||(()=>performance.now()))()-STR.t0").replace("performance.now()-t0<1.6)","(window.__PN||(()=>performance.now()))()-GR.r0<1.6)").replace("const t0=performance.now();do{if(GR.job","GR.r0=(window.__PN||(()=>performance.now()))();do{if(GR.job")
 html=html.replace("P.start=start;P.stop=stop;","P.start=start;P.stop=stop;P.goal=goal;P.interact=interact;P.hm=()=>({hero,head,torso,L,R,legL,legR});P.PLX=PL;P.SCN={tearing,firstFight,brokenBridge,startM1,bridgeJob,sendOff,m1Run,houndFight,theTest,vision,waking};P.env=()=>({headOf,headPos,EL,HD,M1,SR,PL,mapCam,mapCtl,BR,BW,hw,HF});",1)
 html=html.replace("function bakeHouse(","window.__VMAT=vMat;window.__BAKE=bakeGroup;setTimeout(()=>{Object.defineProperty(window,`__VIX`,{get:()=>VI,configurable:true});window.__VARX=VAR;},0);window.__U=()=>U_;window.__VHL=()=>VH;window.__VG=()=>VGRID;window.__VB=(x,z,y)=>propBlock(x,z,y);window.__VIN=()=>VIN;window.__PR=()=>PROPS;window.__PV=()=>PV;window.__VC=()=>VCOL;window.__TR=()=>CT.flat();function bakeHouse(",1)
 html=html.replace("function person2(","window.__CA=castAny;function person2(",1)
