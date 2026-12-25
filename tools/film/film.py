@@ -15,7 +15,7 @@ srv=ThreadingHTTPServer(('127.0.0.1',0),H);port=srv.server_address[1];threading.
 html=open(a.repo+'/index.html',encoding='utf8').read()
 html=html.replace("P.start=start;P.stop=stop;","P.start=start;P.stop=stop;P.goal=goal;P.interact=interact;P.hm=()=>({hero,head,torso,L,R,legL,legR});P.PLX=PL;P.SCN={tearing,firstFight,brokenBridge,startM1,bridgeJob,sendOff,m1Run,houndFight,theTest,vision,waking};P.env=()=>({headOf,headPos,EL,HD,M1,SR,PL,mapCam,mapCtl,BR,BW,hw,HF});",1)
 html=html.replace("function wallViews(){","function wallViews(){window.__SNAP=1;setTimeout(()=>window.__SNAP=0,1);",1)
-for n in ['tearing','inBetween','collapse','firstFight','brokenBridge','bridgeJob','sendOff','houndFight','theTest','vision','waking','echo1','echo2','echo3','theTower','shaft','bellFight','ringBell','afterBell','heraldCameo']:
+for n in ['tearing','inBetween','collapse','firstFight','brokenBridge','bridgeJob','sendOff','houndFight','theTest','vision','waking','echo1','echo2','echo3','theTower','shaft','bellFight','ringBell','afterBell','heraldCameo','everyTown','ownTown','theSquare']:
     assert html.count('async function %s('%n)==1,n
     i=html.index('async function %s('%n);j=html.index('{',html.index(')',i));html=html[:j+1]+"window.__SCN='%s';"%n+html[j+1:]
 html=html.replace('prFloor(Math','(x=>%s)(Math'%a.pr)
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     T0=time.time();pg.goto('http://127.0.0.1:%d/index.html'%port,wait_until='domcontentloaded');pg.evaluate(DRV)
     pg.evaluate('''async(l)=>{const V=document.getElementById('mPro');for(let i=0;i<20;i++)await __step(33);window.__LV=l;}''',a.lvl)
     st={'pro':"PR.start()",'m1':"PR.startM1()",'br':"PR.startM1(true)",'m2':"PR.startM2()"}[a.start]
-    pg.evaluate('()=>{const PR=window.__PRO;PR.fsOn();%s;%s}'%(st,a.pre))
+    pg.evaluate('()=>{const PR=window.__PRO;PR.fsOn();%s;%s}'%(a.pre,st))
     pg.evaluate('w=>{window.__WANT=w}',a.from_.split(',') if a.from_ else [])
     RUN='''async([n,dt,jump])=>{const t0=__VT();for(let i=0;i<n;i++){__drv();await __step(dt);if(jump&&!(window.__WANT&&__WANT.includes(window.__SCN))&&__PRO.freeze&&__PRO.ui&&__PRO.ui.cs.style.display!=='none'){__PRO.ui.cs.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}else if(jump&&!(window.__WANT&&__WANT.includes(window.__SCN))&&__PRO.D.on&&__PRO.ui){__PRO.ui.skip.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}if(jump&&window.__WANT&&__WANT.includes(window.__SCN))break;if(i%30===29)await new Promise(r=>__RT(r,0));}return __st();}'''
     # map build
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     print(pg.evaluate('''()=>({w2:!!window.__w2t,lib:!!window.WFLIB,menu:document.getElementById('menu').style.display,busy:document.getElementById('busy').style.display,fr:__PRO.fr,ui:!!__PRO.ui,dream:__PRO.ui&&__PRO.ui.dream.style.display,wf:!!window.__wf,vil:window.__wf&&__wf.VIL.find(v=>v.id==='lake')&&Object.keys(__wf.VIL.find(v=>v.id==='lake'))+''})'''));print('JS',pg.evaluate(a.js)) if a.js else None
     if a.shots:# stills: [[name, js, [camera x,y,z], [target x,y,z], steps]]; js runs first
         for nm,js,cp,ct,ns in json.load(open(a.shots)):
-            d=pg.evaluate('''async([js,cp,ct,ns])=>{const PR=__PRO,E=PR.env();PR.freeze=true;const V=c=>new THREE.Vector3(...c);const r=js?await (0,eval)('(async()=>{'+js+'})()'):null;if(cp&&cp.length===3)PR.shot={p:V(cp),t:V(ct)};for(let i=0;i<ns;i++){if(cp&&cp.length===3){PR.shot={p:V(cp),t:V(ct)};E.mapCam.position.copy(PR.shot.p);E.mapCtl.target.copy(PR.shot.t);}await __step(33);}__DRAW=1;await __step(33);__DRAW=0;return [__grab(),r];}''',[js,cp,ct,ns])
+            d=pg.evaluate('''async([js,cp,ct,ns])=>{const PR=__PRO,E=PR.env();if(cp&&cp.length===3)PR.freeze=true;const V=c=>new THREE.Vector3(...c);const r=js?await (0,eval)('(async()=>{'+js+'})()'):null;if(cp&&cp.length===3)PR.shot={p:V(cp),t:V(ct)};for(let i=0;i<ns;i++){if(cp&&cp.length===3){PR.shot={p:V(cp),t:V(ct)};E.mapCam.position.copy(PR.shot.p);E.mapCtl.target.copy(PR.shot.t);}await __step(33);}__DRAW=1;await __step(33);__DRAW=0;return [__grab(),r];}''',[js,cp,ct,ns])
             open('%s/%s.jpg'%(a.out,nm),'wb').write(base64.b64decode(d[0].split(',')[1]));print('shot',nm,d[1],flush=True)
     print('END',s,'wall',round(time.time()-T0),'frames',k,flush=True);json.dump(pg.evaluate('__LOG'),open(a.out+'/voice.json','w'))
     b.close()

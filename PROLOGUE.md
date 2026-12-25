@@ -93,12 +93,20 @@ P038 CORIN: Pip, get behind me. Stay behind me!
 P039 PIP: You've got a stick!
 P040 CORIN: It's a sword!
 P041 PIP: It's a STICK!
-(after 2–3 enemies)
-P042 GARRICK: Vale! Catch!
-(Garrick throws a real sword; Corin swaps to it; they clear the wave; the rift over the lake shrinks to a smouldering scar)
+(25 Dec 2026: the sword throw, P042, is cut. Soldiers fight other rift-spawn elsewhere in the village; Corin clears his own wave. The rift over the lake shrinks to a smouldering scar; the one over the village stays.)
 P043 GARRICK: You all right? Both of you?
 P044 PIP: I want Mum.
 P045 CORIN: I know. Come on.
+
+[THE VILLAGE LOOKS UP — added 25 Dec 2026]
+P078 NELL: Why's that one not closing?
+P079 GARRICK: The others shut once we'd finished with them. That one hasn't moved.
+P080 WILF: I told you there were lights.
+P081 NELL: Not now, Wilf.
+P082 CORIN: What is it?
+P083 GARRICK: Couldn't tell you. I've fought wolves, lad. Wolves don't come out of the sky.
+P084 ELSIE: Is it just us?
+P085 GARRICK: No boats for three days. I don't think it's just us.
 
 [NIGHT — THE BROKEN BRIDGE]
 Corin at the snapped end of the bridge. New rifts glow along the far shore.
@@ -111,6 +119,8 @@ P051 HOLLIS: I'd noticed. I'm old, not blind.
 P052 HOLLIS: When I was smaller than Pip, my gran told me about a man called Seren. Beat something like that, once. Long time ago.
 P053 CORIN: Everyone knows about Seren.
 P054 HOLLIS: Everyone knows he won. Nobody remembers how.
+P086 CORIN: So why's it back?
+P087 HOLLIS: If I knew that, I'd be asleep.
 P055 HOLLIS: There's a shrine on the far shore. Half fallen down. Keeper's called Maud: sharp woman, sharper tongue. Story goes Seren's lantern still hangs in there.
 P056 CORIN: A lantern.
 P057 HOLLIS: I know how it sounds.
