@@ -227,7 +227,7 @@ M1-084 ELIN: There isn't any wind.
 (first echo)
 LA-030 THE LANTERN: Watch. This one's old.
 LA-031 THE LANTERN: No. He didn't.
-(the dive)
+(the first dive, for the breath-pods; moved from the tower dive, words unchanged)
 LA-032 THE LANTERN: Breathe where you can. That part I can't do for you.
 (the power moment)
 LA-034 THE LANTERN: There. That one's kept. It comes to you now.
@@ -238,3 +238,29 @@ LA-037 THE LANTERN: He was, wasn't he.
 (changed)
 M2-006 MOLL: Bell fell in before anybody's gran was born. Never rung since. These days nobody goes near it. Them that do don't come back.
 (cut: M2-007, M2-008, M2-009a to c, M2-021, M2-026)
+
+[MISSION 2, THE ERRAND AND THE TOWER — added 25 Dec 2026]
+Order: echoes, Moll's errand, sea dive, mask, bell tower, three rooms, last lock, Bellwether, ring the bell.
+(straight after M2-018)
+M2-034 MOLL: You'll not do it on one breath, though. Nobody could.
+M2-035 CORIN: How do you do it, then?
+M2-036 MOLL: With a mask. Fetch me three breath-pods off the kelp. The ones that glow.
+(M2-019 ELIN "I'll wait here. I'm not getting in that." now comes here, before the first dive; words unchanged)
+(Moll fits the mask)
+M2-037 MOLL: Hold still. It pinches.
+M2-038 CORIN: It smells like fish.
+M2-039 MOLL: When the pods go dim, find air. It's not magic.
+M2-040 ELIN: You look ridiculous. Don't take it off.
+(hints: the first after 60 seconds without progress, the second after 120)
+Room 1, the Sluice
+LA-038 THE LANTERN: The water does the lifting here. You only turn the wheel.
+LA-039 THE LANTERN: Ride the raft up. Fill the bucket. Then let the water drop.
+Room 2, the Currents
+LA-040 THE LANTERN: Swimming harder won't help. I've watched people try.
+LA-041 THE LANTERN: Shut the one that pushes back. Open the one that pushes on.
+Room 3, the Small Bells
+LA-042 THE LANTERN: It won't answer to being hit on the head. Few do.
+LA-043 THE LANTERN: Wait till the mouth lifts, then strike underneath. Shortest pipe first.
+The last lock
+LA-044 THE LANTERN: Water, current, bell. You've met them all.
+LA-045 THE LANTERN: Raise the water. Open the shutter. When the bell tips, strike underneath.

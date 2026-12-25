@@ -16,7 +16,7 @@ html=open(a.repo+'/index.html',encoding='utf8').read()
 html=html.replace("P.start=start;P.stop=stop;","P.start=start;P.stop=stop;P.goal=goal;P.interact=interact;P.hm=()=>({hero,head,torso,L,R,legL,legR});P.PLX=PL;P.SCN={tearing,firstFight,brokenBridge,startM1,bridgeJob,sendOff,m1Run,houndFight,theTest,vision,waking};P.env=()=>({headOf,headPos,EL,HD,M1,SR,PL,mapCam,mapCtl,BR,BW,hw,HF});",1)
 html=html.replace("function person2(","window.__CA=castAny;function person2(",1)
 html=html.replace("function wallViews(){","function wallViews(){window.__SNAP=1;setTimeout(()=>window.__SNAP=0,1);",1)
-for n in ['tearing','inBetween','collapse','firstFight','brokenBridge','bridgeJob','sendOff','houndFight','theTest','vision','waking','echo1','echo2','echo3','theTower','shaft','bellFight','ringBell','afterBell','heraldCameo','everyTown','ownTown','theSquare','ferry','morvaneFeels']:
+for n in ['tearing','inBetween','collapse','firstFight','brokenBridge','bridgeJob','sendOff','houndFight','theTest','vision','waking','echo1','echo2','echo3','theTower','shaft','bellFight','ringBell','afterBell','heraldCameo','everyTown','ownTown','theSquare','ferry','morvaneFeels','errand','maskFit','dungeon']:
     assert html.count('async function %s('%n)==1,n
     i=html.index('async function %s('%n);j=html.index('{',html.index(')',i));html=html[:j+1]+"window.__SCN='%s';"%n+html[j+1:]
 html=html.replace('prFloor(Math','(x=>%s)(Math'%a.pr)
@@ -28,7 +28,7 @@ window.__drv=(()=>{let lt=0,ch=0;return ()=>{const PR=window.__PRO;if(!PR||!PR.o
  if(!D.typing&&!D.res)lt=V-150;
  if(PR.freeze||D.on)return;const PL=E.PL;
  E.SR.mons.forEach(q=>{if(!q.dead&&(q.st!=='crawl'))for(let i=0;i<20&&!q.dead;i++)__wfc.hitMon(q,50,1,0);});
- const M2=PR.M2,X=PR.m2dbg;if(M2&&M2.on){if(X.DV.on==='a'){PL.pos.x=X.DV.g.position.x;PL.y=X.DV.g.position.y-12.4;PL.pos.z-=.5;}if(X.BL.h&&M2.boss&&(!window.__KEEP)){M2.boss=false;M2.dead=true;X.BL.h.hp=0;X.BL.h.st='die';X.BL.h.t=0;}if(PR.canPull&&!PR.pulled)PR.pull();if(M2.st==='done'&&PR.closeMap)PR.closeMap();}
+ const M2=PR.M2,X=PR.m2dbg;if(M2&&M2.on){if(X.DV.on&&X.DV.on!=='c'&&window.BOT){BOT.auto();PL.hp=Math.max(PL.hp,60);return;}if(window.BOT)BOT.auto();if(X.BL.h&&M2.boss&&(!window.__KEEP)){M2.boss=false;M2.dead=true;X.BL.h.hp=0;X.BL.h.st='die';X.BL.h.t=0;}if(PR.canPull&&!PR.pulled)PR.pull();if(M2.st==='done'&&PR.closeMap)PR.closeMap();}
  if(E.M1.st==='boss'&&E.HD.r&&!E.HD.r.dead&&E.HD.r.st!=='die'&&E.HD.r.st!=='prowl'){const h=E.HD.r;h.hp=0;h.st='die';h.t=0;}
  PL.hp=100;
  const B=PR.BJ;if(B.on&&B.st==='work'&&V-(B._t||(B._t=V))>1500){B.trees.forEach(t=>t.st='gone');B.brought=B.N;B.done=B.N;B.cur=1;B.tgt=1;}
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     pg.add_init_script('window.__DUR='+open(R+'/dur.json').read()+';'+open(R+'/init.js').read())
     T0=time.time();pg.goto('http://127.0.0.1:%d/index.html'%port,wait_until='domcontentloaded');pg.evaluate(DRV)
     pg.evaluate('''async(l)=>{const V=document.getElementById('mPro');for(let i=0;i<20;i++)await __step(33);window.__LV=l;}''',a.lvl)
-    st={'pro':"PR.start()",'m1':"PR.startM1()",'br':"PR.startM1(true)",'m2':"PR.startM2()"}[a.start]
+    pg.evaluate(open(R+'/bot.js').read());st={'pro':"PR.start()",'m1':"PR.startM1()",'br':"PR.startM1(true)",'m2':"PR.startM2()"}[a.start]
     pg.evaluate('()=>{const PR=window.__PRO;PR.fsOn();%s;%s}'%(a.pre,st))
     pg.evaluate('w=>{window.__WANT=w}',a.from_.split(',') if a.from_ else [])
     RUN='''async([n,dt,jump])=>{const t0=__VT();for(let i=0;i<n;i++){__drv();await __step(dt);if(jump&&!(window.__WANT&&__WANT.includes(window.__SCN))&&__PRO.freeze&&__PRO.ui&&__PRO.ui.cs.style.display!=='none'){__PRO.ui.cs.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}else if(jump&&!(window.__WANT&&__WANT.includes(window.__SCN))&&__PRO.D.on&&__PRO.ui){__PRO.ui.skip.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}if(jump&&window.__WANT&&__WANT.includes(window.__SCN))break;if(i%30===29)await new Promise(r=>__RT(r,0));}return __st();}'''
