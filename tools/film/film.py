@@ -15,7 +15,7 @@ srv=ThreadingHTTPServer(('127.0.0.1',0),H);port=srv.server_address[1];threading.
 html=open(a.repo+'/index.html',encoding='utf8').read()
 html=html.replace("STR.t0=performance.now()","STR.t0=(window.__PN||(()=>performance.now()))()").replace("performance.now()-STR.t0","(window.__PN||(()=>performance.now()))()-STR.t0").replace("performance.now()-t0<1.6)","(window.__PN||(()=>performance.now()))()-GR.r0<1.6)").replace("const t0=performance.now();do{if(GR.job","GR.r0=(window.__PN||(()=>performance.now()))();do{if(GR.job")
 html=html.replace("P.start=start;P.stop=stop;","P.start=start;P.stop=stop;P.goal=goal;P.interact=interact;P.hm=()=>({hero,head,torso,L,R,legL,legR});P.PLX=PL;P.SCN={tearing,firstFight,brokenBridge,startM1,bridgeJob,sendOff,m1Run,houndFight,theTest,vision,waking};P.env=()=>({headOf,headPos,EL,HD,M1,SR,PL,mapCam,mapCtl,BR,BW,hw,HF});",1)
-html=html.replace("function bakeHouse(","window.__VMAT=vMat;window.__BAKE=bakeGroup;setTimeout(()=>{Object.defineProperty(window,`__VIX`,{get:()=>VI,configurable:true});window.__VARX=VAR;},0);window.__U=()=>U_;window.__VHL=()=>VH;window.__VG=()=>VGRID;window.__VB=(x,z,y)=>propBlock(x,z,y);window.__VIN=()=>VIN;window.__PR=()=>PROPS;window.__PV=()=>PV;window.__VC=()=>VCOL;window.__TR=()=>CT.flat();function bakeHouse(",1)
+html=html.replace("function bakeHouse(","window.__VMAT=vMat;window.__BAKE=bakeGroup;setTimeout(()=>{Object.defineProperty(window,`__VIX`,{get:()=>VI,configurable:true});window.__VARX=VAR;},0);window.__U=()=>U_;window.__VHL=()=>VH;window.__VG=()=>VGRID;window.__VB=(x,z,y)=>propBlock(x,z,y);window.__VIN=()=>VIN;window.__PR=()=>PROPS;window.__PV=()=>PV;window.__VC=()=>VCOL;window.__TR=()=>CT.flat();window.__setPlay=setPlay;window.__H={hAt,ENV,get LGL(){return LGL;},GM,LMX,DECKS,treeBlock,lavaW,LVR,MS,vilFloorAt,TYPES,domAt,VIL,THREE,LK,regAt,cityBlock,mapScene};function bakeHouse(",1)
 html=html.replace("function person2(","window.__CA=castAny;function person2(",1)
 html=html.replace("function wallViews(){","function wallViews(){window.__SNAP=1;setTimeout(()=>window.__SNAP=0,1);",1)
 for n in ['tearing','inBetween','collapse','firstFight','brokenBridge','bridgeJob','sendOff','houndFight','theTest','vision','waking','echo1','echo2','echo3','theTower','shaft','bellFight','ringBell','afterBell','heraldCameo','everyTown','ownTown','theSquare','ferry','morvaneFeels','errand','maskFit','dungeon']:
@@ -96,6 +96,7 @@ with sync_playwright() as p:
     print(pg.evaluate('''()=>({w2:!!window.__w2t,lib:!!window.WFLIB,menu:document.getElementById('menu').style.display,busy:document.getElementById('busy').style.display,fr:__PRO.fr,ui:!!__PRO.ui,dream:__PRO.ui&&__PRO.ui.dream.style.display,wf:!!window.__wf,vil:window.__wf&&__wf.VIL.find(v=>v.id==='lake')&&Object.keys(__wf.VIL.find(v=>v.id==='lake'))+''})'''));JR_=pg.evaluate(open(a.js[1:]).read() if a.js[0]=='@' else a.js) if a.js else None
     if isinstance(JR_,dict):
         for n_,d_ in JR_.pop('imgs',[]):open('%s/%s.jpg'%(a.out,n_),'wb').write(base64.b64decode(d_.split(',')[1]))
+    if a.js and a.dom:pg.screenshot(path=a.out+'/dom.jpg',type='jpeg',quality=80,timeout=60000)
     if a.js:print('JS',json.dumps(JR_) if not isinstance(JR_,str) else JR_)
     if a.shots:# stills: [[name, js, [camera x,y,z], [target x,y,z], steps]]; js runs first
         for nm,js,cp,ct,ns in json.load(open(a.shots)):
