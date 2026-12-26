@@ -1,4 +1,4 @@
-"""The Dark Knight's arms for the wall scene: jointed gauntlets, vambraces and his own greatsword (taken from dark_knight.glb).
+"""The Dark Knight's arms for the wall scene: whole arms (gauntlet, vambrace, elbow, upper arm, pauldron) and his own greatsword (taken from dark_knight.glb).
 Run:  python3 tools/knight_arms.py <repo folder>     (needs bpy)   ->  glb/knight_arms.glb
 Everything is written in the wall's own frame: x right, y up, z out of the wall towards him, metres, origin at the first blow.
 Clips: blow1, blow2 (re-grip first), blow3 (sticks, wrenched out), tear (both hands). Contact times are in MARKS and are repeated in index.html (WALLT)."""
@@ -61,6 +61,18 @@ def arm(sd,sg):   # sg: +1 thumb towards +x (left hand), -1 right hand
     for y,l in((.16,.050),(.27,.062),(.38,.070)):spike(P,'ka_trim',(0,-y,.092),(0,-y-.045,.092+l),.013)
     for s in(-1,1):P.loft([[(s*(.060+.10*(y-.10)),-y,.050+dz) for dz in(0,.004)]+[(s*(.052+.10*(y-.10)),-y,.058+dz) for dz in(.004,0)] for y in(.10,.24,.40)],'ka_glow')
     OBJ['fore'+sd]=P.ob()
+    # upper arm: origin at the elbow, runs down -y to the shoulder. Elbow ball and cop, mail, lames, pauldron (Tim, 26 Dec 2026: whole arms, not floating forearms)
+    P=Part('up'+sd);B=lambda cy,cz,r,sy=1,k=1:[ring(0,cy-math.cos(math.pi*(j+.2)/8.4)*r*sy,cz,math.sin(math.pi*(j+.2)/8.4)*r,math.sin(math.pi*(j+.2)/8.4)*r*k,20,2.05) for j in range(9)][::-1]
+    P.loft(B(0,0,.104),'ka_dark');P.loft(B(.004,.034,.106,1.0,.9),'ka_steel')                     # the joint, and the cop over its point
+    P.loft([ring(0,-y,0,rx,rz,18,2.2) for y,rx,rz in((.04,.090,.088),(.20,.098,.096),(.40,.112,.110),(.60,.12,.12))],'ka_dark')
+    for i,(a,b,r0,r1) in enumerate(((.085,.20,.106,.122),(.17,.30,.120,.140),(.27,.41,.138,.160))):
+        P.loft([ring(0,-a,0,r0*.96,r0*.92,20,2.4),ring(0,-a-.012,0,r0,r0*.96,20,2.4),ring(0,-(a+b)/2,0,(r0+r1)/2+.005,((r0+r1)/2+.005)*.96,20,2.4),ring(0,-b+.01,0,r1,r1*.96,20,2.4),ring(0,-b,0,r1*.98,r1*.94,20,2.4)],'ka_steel')
+        P.loft([ring(0,-b+.026,0,r1+.004,(r1+.004)*.97,20,2.4),ring(0,-b+.010,0,r1+.007,(r1+.007)*.97,20,2.4)],'ka_trim')
+    P.loft(B(-.56,.02,.205,.95,.95),'ka_steel');P.loft([ring(0,-.455,.02,.196,.188,20,2.2),ring(0,-.470,.02,.207,.198,20,2.2)],'ka_trim')
+    for s in(-1,1):P.loft([ring(s*.112,0,.020,.012,.070,12,2),ring(s*.128,0,.020,.010,.050,12,2)],'ka_trim')
+    spike(P,'ka_trim',(0,.02,.120),(0,.075,.215),.022)
+    for q in(-.07,0,.07):spike(P,'ka_trim',(q,-.56,.20),(q*1.5,-.60,.35),.022)
+    OBJ['up'+sd]=P.ob()
     # hand: origin at the wrist, fingers along +y, back of the hand +z
     P=Part('hand'+sd)
     P.loft([ring(0,y,0,rx,rz,16,3) for y,rx,rz in((-.03,.046,.036),(.01,.060,.036),(.06,.080,.037),(.13,.090,.036),(.170,.086,.030))],'ka_dark')
@@ -165,12 +177,12 @@ def fingers(sd,open4,thumb,F,spread=0):
     a=math.radians(62*(1-thumb)+18*thumb)
     R=Matrix.Rotation(-s*math.radians(52-10*thumb),3,'Z')@Matrix.Rotation(-math.radians(58*(1-thumb)+8*thumb),3,'X');set_m(OBJ['t%s0'%sd],R,V(s*.080,.052,-.012),F);set_m(OBJ['t%s1'%sd],Matrix.Rotation(-a,3,'X')@Matrix.Rotation(s*math.radians(38*(1-thumb)),3,'Z'),V(0,.078,0),F)
 for sd in 'RL':
-    H=OBJ['hand'+sd];OBJ['fore'+sd].parent=H
+    H=OBJ['hand'+sd];OBJ['fore'+sd].parent=H;OBJ['up'+sd].parent=H
     for f in range(4):
         for j in range(3):OBJ['f%s%d%d'%(sd,f,j)].parent=H if j==0 else OBJ['f%s%d%d'%(sd,f,j-1)]
     OBJ['t%s0'%sd].parent=H;OBJ['t%s1'%sd].parent=OBJ['t%s0'%sd]
 def arm_at(sd,p,R,S,pole,F):
-    set_m(OBJ['hand'+sd],R,p,F);e=fore(p,S,pole);W=fore_rot(e,R.col[2]);set_m(OBJ['fore'+sd],R.transposed()@W,V(0,0,0),F)
+    set_m(OBJ['hand'+sd],R,p,F);e=fore(p,S,pole);W=fore_rot(e,R.col[2]);set_m(OBJ['fore'+sd],R.transposed()@W,V(0,0,0),F);E=p+e*.54;u=(S-E).normalized();set_m(OBJ['up'+sd],R.transposed()@fore_rot(u,(-(e+u)-u*u.dot(-(e+u))) if (e-u).length>.12 else R.col[2]),R.transposed()@(E-p),F)   # e = wrist to elbow, u = elbow to shoulder, cop on the outside of the bend
 AWAY=V(3.5,-6,6)
 def swing(name,T,ks,SR,SL,jit,openR=lambda t:[0]*4,openL=lambda t:[0]*4,slide=lambda t:(0,0),thumb=lambda t:(0,0),roll=lambda t:(0,0)):
     start(name)
