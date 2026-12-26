@@ -556,7 +556,7 @@ let close=false;bF.onclick=()=>{close=!close;const off=close?new THREE.Vector3(0
 const mapScene=new THREE.Scene();mapScene.fog=new THREE.Fog(0xd3dde3,800,9000);
 const mapCam=new THREE.PerspectiveCamera(45,W()/H(),0.3,52000);const mapCtl=new THREE.OrbitControls(mapCam,renderer.domElement);mapCtl.enabled=false;mapCtl.enableDamping=true;mapCtl.dampingFactor=0.08;mapCtl.maxPolarAngle=Math.PI/2-0.04;mapCtl.minDistance=2;mapCtl.maxDistance=26000;
 /* ================= ENVIRONMENT: day/night, weather, post ================= */
-const MSUN=new THREE.Vector3(0.5,0.8,0.3).normalize(),MMOON=new THREE.Vector3();const WSC={s:1.25,cs:0.8};try{const t=parseFloat(localStorage.getItem('wayfarer_wscale'));if(t>=0.7&&t<=2)WSC.s=t;}catch(e){}WSC.cs=1/WSC.s;
+const MSUN=new THREE.Vector3(0.5,0.8,0.3).normalize(),MMOON=new THREE.Vector3(),MLIT=new THREE.Vector3();const WSC={s:1.25,cs:0.8};try{const t=parseFloat(localStorage.getItem('wayfarer_wscale'));if(t>=0.7&&t<=2)WSC.s=t;}catch(e){}WSC.cs=1/WSC.s;
 function wscSet(v){WSC.s=v;WSC.cs=1/v;try{localStorage.setItem('wayfarer_wscale',String(v));}catch(e){}try{for(const u in ED.objs){const o=ED.objs[u];if(o&&(o.cat==='npc'||o.cat==='animal'||o.cat==='cast')&&o.parts[0])o.parts[0].scale.setScalar(o.A.s*WSC.cs);}}catch(e){}}
 const windA={value:1};const AMB={on:true,init:false,ws:0,wf:0,lv:0,crick:0,t:'meadow',h:5,sd:0,lx:null,lz:null,st:'idle',sw:0};try{AMB.on=localStorage.getItem('wf_snd')!=='0';}catch(e){}const CLOFF={value:new THREE.Vector3()};const WIND={a:0.6,ta:0.6,x:Math.cos(0.6),z:Math.sin(0.6),t:0};const windD={value:new THREE.Vector2(Math.cos(0.6),Math.sin(0.6))};
 const mapSkyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:0},sun:{value:MSUN},moon:{value:MMOON},day:{value:1},dusk:{value:0},cloud:{value:0.2},storm:{value:0},heat:{value:0},flash:{value:0}},
@@ -564,6 +564,15 @@ vertexShader:'varying vec3 vD; void main(){ vD=normalize(position); vec4 p=proje
 fragmentShader:`uniform float t,day,dusk,cloud,storm,heat,flash; uniform vec3 sun,moon; varying vec3 vD;
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float n2(vec2 p){ return sin(p.x*1.7+sin(p.y*1.3))*sin(p.y*1.9+sin(p.x*1.1)); }
+/* the moon's ground: plains, craters with raised rims, bright rays. Height, and brightness in y */
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float crat(vec3 p,float dn){vec3 i=floor(p),f=fract(p);float o=0.0;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(float(x),float(y),float(z)),c=i+g;float r=h3(c+7.0);if(r>dn)continue;vec3 q=g+vec3(h3(c),h3(c+1.7),h3(c+3.1))*0.8+0.1-f;float R=0.16+0.30*h3(c+5.3),e=length(q)/R;o+=R*(smoothstep(1.0,0.72,e)*-0.55+0.60*exp(-pow((e-1.0)/0.16,2.0))+0.18*exp(-pow(e/0.16,2.0)));}return o;}
+float relf(vec3 n){return crat(n*2.3+1.3,0.22)*0.30+crat(n*5.2+4.0,0.34)*0.15+crat(n*13.0+9.0,0.42)*0.065+vn(n*5.0)*0.05+vn(n*22.0)*0.014;}
+vec3 moonC(vec2 p,float px){float r2=dot(p,p);vec3 n=vec3(p,sqrt(max(0.0,1.0-r2)));float e=0.018;vec3 a=normalize(cross(vec3(0.0,1.0,0.01),n)),b=cross(n,a);float h0=relf(n),hx=relf(normalize(n+a*e)),hy=relf(normalize(n+b*e));vec3 m=normalize(n-(a*(hx-h0)+b*(hy-h0))/e*0.42);
+ float mar=smoothstep(0.42,0.62,vn(n*1.7+2.3)*0.65+vn(n*4.1+6.0)*0.35);float alb=mix(0.86,0.40,mar)*(0.92+0.16*vn(n*9.0));
+ vec3 t1=normalize(vec3(-0.22,-0.62,0.75));float td=length(n-t1),ta=atan(dot(n-t1,vec3(1.0,0.0,0.3)),dot(n-t1,vec3(0.0,0.77,0.64)));alb+=0.30*exp(-td*2.1)*pow(0.5+0.5*sin(ta*11.0+3.0*sin(ta*4.0)),3.0)*smoothstep(0.05,0.14,td)+0.25*exp(-pow(td/0.07,2.0));
+ vec3 l=normalize(vec3(-0.62,0.34,0.70));float li=smoothstep(-0.05,0.75,dot(m,l))*(0.35+0.65*smoothstep(-0.12,0.35,dot(n,l)));
+ vec3 c=mix(vec3(0.80,0.86,1.0),vec3(1.0,0.965,0.88),smoothstep(0.1,0.9,li))*alb*li*1.0+vec3(0.035,0.05,0.09)*alb;return c;}
 void main(){ vec3 d=normalize(vD); float h=d.y; float hp=clamp(h,0.0,1.0);
 vec3 zen=mix(vec3(0.012,0.02,0.05),vec3(0.3,0.48,0.74),day); vec3 hor=mix(vec3(0.05,0.07,0.12),vec3(0.78,0.85,0.9),day);
 hor=mix(hor,vec3(0.9,0.84,0.66),heat*day*0.6);
@@ -573,12 +582,16 @@ col+=dusk*vec3(1.0,0.45,0.18)*pow(az,3.0)*pow(1.0-hp,5.0)*1.3+dusk*vec3(0.5,0.25
 if(h<0.0) col=mix(hor,hor*0.6,clamp(-h*4.0,0.0,1.0));
 float over=cloud*cloud; vec3 grey=mix(vec3(0.05,0.055,0.065),vec3(0.62,0.65,0.68),day)*(1.0-0.55*storm); col=mix(col,grey,over*0.85);
 float sd=max(dot(d,sun),0.0); col+=vec3(1.0,0.92,0.78)*(pow(sd,700.0)*2.4+pow(sd,30.0)*0.18*(1.0+heat))*(1.0-over*0.9)*smoothstep(-0.05,0.05,sun.y);
-float md=max(dot(d,moon),0.0); col+=vec3(0.85,0.9,1.0)*(smoothstep(0.9993,0.9996,md)*1.1+pow(md,60.0)*0.08)*(1.0-day)*(1.0-over*0.9);
-vec3 sp=floor(d*420.0); float st=step(0.9975,h3(sp)); float tw=0.6+0.4*sin(t*3.0+h3(sp+1.0)*60.0); col+=vec3(0.9,0.92,1.0)*st*tw*(1.0-day)*(1.0-over)*smoothstep(0.0,0.25,h)*1.2;
+float md=max(dot(d,moon),0.0),nt=(1.0-day)*(1.0-over*0.92)*smoothstep(-0.10,0.02,moon.y),ma=acos(min(md,1.0)),MR=0.092;
+/* the air round it: a tight bright breath, a wide blue one, and the faint ring that promises weather */
+col+=nt*(vec3(0.62,0.74,1.0)*exp(-max(0.0,ma-MR)*20.0)*0.30+vec3(0.30,0.42,0.72)*exp(-ma*3.4)*0.26+vec3(0.55,0.66,0.95)*exp(-pow((ma-0.36)/0.03,2.0))*0.016);
+float disc=0.0;if(ma<MR*1.02&&nt>0.003){vec3 mu=normalize(cross(vec3(0.0,1.0,0.0),moon)),mv=cross(moon,mu);vec2 mp=vec2(dot(d,mu),dot(d,mv))/sin(MR);float pw=max(fwidth(length(mp)),0.002);disc=smoothstep(1.0,1.0-2.0*pw,length(mp));vec3 mc=moonC(mp*min(1.0,0.998/max(length(mp),0.001)),pw);mc=mix(mc,mc*vec3(1.10,0.80,0.52),smoothstep(0.24,0.03,moon.y)*0.75);col=mix(col,mc+col*0.18,disc*nt);}
+vec3 sp=floor(d*420.0); float st=step(0.9975,h3(sp)); float tw=0.6+0.4*sin(t*3.0+h3(sp+1.0)*60.0); col+=vec3(0.9,0.92,1.0)*st*tw*(1.0-day)*(1.0-over)*smoothstep(0.0,0.25,h)*1.2*(1.0-disc)*(1.0-0.8*exp(-ma*9.0)*nt);
 vec2 cp=d.xz/(h+0.18)*1.6+vec2(t*0.02,t*0.004); float c=n2(cp)*0.5+n2(cp*2.3+3.1)*0.3+n2(cp*5.1+7.0)*0.2;
 float thr=0.45-0.75*cloud; float cm=smoothstep(thr,thr+0.4,c)*smoothstep(0.02,0.25,h);
 vec3 cc=mix(vec3(0.95,0.95,0.96),vec3(0.74,0.76,0.8),smoothstep(0.4,0.8,c)); cc=mix(cc,vec3(0.32,0.34,0.38),storm); cc*=mix(0.08,1.0,day); cc=mix(cc,cc*vec3(1.25,0.75,0.55),dusk*0.8);
-col=mix(col,cc,cm*0.85); col+=vec3(0.85,0.88,1.0)*flash*0.9; gl_FragColor=vec4(col,1.0); }`});
+/* thin cloud in front of it lights up at the edges */cc+=nt*vec3(0.60,0.70,0.95)*(exp(-ma*5.5)*0.42*(1.0-cm*0.55));
+col=mix(col,cc,cm*0.85*(1.0-disc*nt*0.72)); col+=vec3(0.85,0.88,1.0)*flash*0.9; gl_FragColor=vec4(col,1.0); }`});
 const ENV={t:0.31,run:true,len:600,kind:'clear',auto:true,next:120,w:{cloud:0.15,rain:0,storm:0,heat:0,wind:0},tg:{cloud:0.15,rain:0,storm:0,heat:0,wind:0},rate:0.04,flash:0,boltT:6,bolt:null,boltLife:0,torn:null,shaders:true,day:1};
 const WK={clear:{cloud:0.15,rain:0,storm:0,heat:0,wind:0},cloudy:{cloud:0.78,rain:0,storm:0.15,heat:0,wind:0.1},windy:{cloud:0.42,rain:0,storm:0,heat:0,wind:1},rain:{cloud:0.92,rain:0.65,storm:0.35,heat:0,wind:0.15},storm:{cloud:1,rain:1,storm:1,heat:0,wind:0.3},heat:{cloud:0,rain:0,storm:0,heat:1,wind:0},tornado:{cloud:1,rain:0.45,storm:0.9,heat:0,wind:0.4}};
 const WNAME={clear:'Clear',cloudy:'Cloudy',windy:'Windy',rain:'Rain',storm:'Thunderstorm',heat:'Heat wave',tornado:'Tornado warning'};
@@ -623,19 +636,19 @@ if(play){const dx=PL.pos.x-T.x,dz=PL.pos.z-T.z,d=Math.hypot(dx,dz);if(d<45&&op>0
 if(T.life>T.max){rumble(9999,0);mapScene.remove(T.g);T.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});ENV.torn=null;if(ENV.kind==='tornado')setWeather('storm',false);}}
 /* main update */
 const _c1=new THREE.Color(),_c2=new THREE.Color(),_sf=new THREE.Vector3(),_sx=new THREE.Vector3(),_sy=new THREE.Vector3(),_sz=new THREE.Vector3();
-function envUpdate(dt,foc){if(ENV.run)ENV.t=(ENV.t+dt/ENV.len)%1;const th=(ENV.t-0.25)*Math.PI*2;MSUN.set(Math.cos(th),Math.sin(th),0.38).normalize();MMOON.copy(MSUN).negate();
+function envUpdate(dt,foc){if(ENV.run)ENV.t=(ENV.t+dt/ENV.len)%1;const th=(ENV.t-0.25)*Math.PI*2;MSUN.set(Math.cos(th),Math.sin(th),0.38).normalize();/* the moon rises as the sun sets and crosses low, where he can see it; its light comes from a little higher, so shadows never run flat */MMOON.set(-Math.cos(th),-Math.sin(th)*.37,-.86).normalize();MLIT.set(MMOON.x,Math.max(.34,MMOON.y),MMOON.z).normalize();
 const day=sst(-0.1,0.16,MSUN.y);ENV.day=day;const dusk=Math.exp(-(MSUN.y*MSUN.y)/(0.18*0.18))*sst(-0.25,0,MSUN.y);
 if(ENV.auto){ENV.next-=dt;if(ENV.next<=0)pickWeather();}const W2=ENV.w,TG=ENV.tg;{const fx2=foc.x,fz2=foc.z;const skT=(TYPES[domRaw(fx2,fz2)]==='snow'||hAt(fx2,fz2)>185)?1:0;ENV.snowK=(ENV.snowK||0)+(skT-(ENV.snowK||0))*Math.min(1,dt*0.6);}for(const k in W2)W2[k]+=(TG[k]-W2[k])*Math.min(1,dt*ENV.rate*3);
 if(ENV.kind==='heat'&&day<0.3)W2.heat*=0.98;const heat=W2.heat*day*(1-(ENV.snowK||0)),cl=W2.cloud,stm=W2.storm;
 const u=mapSkyMat.uniforms;u.t.value=now;u.day.value=day;u.dusk.value=dusk;u.cloud.value=cl;u.storm.value=stm;u.heat.value=heat;
 ENV.flash=Math.max(0,ENV.flash-dt*4);u.flash.value=ENV.flash>0.6?ENV.flash:ENV.flash*0.4;
 if(stm>0.6){ENV.boltT-=dt;if(ENV.boltT<=0){strike(foc);ENV.boltT=3+Math.random()*10*(1.6-stm);}}if(ENV.bolt){ENV.boltLife-=dt;ENV.bolt.visible=ENV.boltLife>0&&(Math.floor(ENV.boltLife*30)%3!==0);}
-const sunUp=MSUN.y>-0.05;const Ld=sunUp?MSUN:MMOON;{/* the shadow map covers a box round Corin; in a cutscene round what the lens looks at, and tighter for close shots, so faces and hands get crisp shadows */
+const sunUp=MSUN.y>-0.05;const Ld=sunUp?MSUN:MLIT;{/* the shadow map covers a box round Corin; in a cutscene round what the lens looks at, and tighter for close shots, so faces and hands get crisp shadows */
  const cut=PRO.on&&PRO.freeze&&play,tg=mapCtl.target,dc=cut?mapCam.position.distanceTo(tg):99;let E=cut?(dc<5?13:dc<11?24:45):38;const sc=mSun.shadow.camera;if(sc.right!==E){sc.left=sc.bottom=-E;sc.right=sc.top=E;sc.updateProjectionMatrix();mSun.shadow.normalBias=0.012+E*0.0009;}
  _sf.copy(cut?tg:foc);/* move in whole texels, so edges do not crawl */_sz.copy(Ld);_sx.set(0,1,0).cross(_sz).normalize();_sy.crossVectors(_sz,_sx);const q=2*E/mSun.shadow.mapSize.x,a=_sf.dot(_sx),b=_sf.dot(_sy);_sf.addScaledVector(_sx,Math.round(a/q)*q-a).addScaledVector(_sy,Math.round(b/q)*q-b);mSunT.position.copy(_sf);mSun.position.copy(_sf).addScaledVector(Ld,140);}
-_c1.setRGB(1,0.95,0.86).lerp(_c2.setRGB(1,0.62,0.38),dusk);if(!sunUp)_c1.setRGB(0.6,0.7,0.95);mSun.color.copy(_c1).lerp(_c2.setRGB(1,0.9,0.7),heat*0.4);
-mSun.intensity=(sunUp?(0.15+0.95*day)*(1+0.15*heat):0.38)*(1-0.7*cl*cl)*(1-0.3*stm)+ENV.flash*1.2;
-mHemi.intensity=(0.32+0.44*day)*(1-0.35*stm)+ENV.flash*0.9;mHemi.color.setRGB(0.83,0.88,0.93).lerp(_c2.setRGB(0.42,0.5,0.72),1-day).lerp(_c2.setRGB(0.6,0.62,0.65),cl*0.6);mHemi.groundColor.setRGB(0.37,0.4,0.31).multiplyScalar(0.4+0.6*day);
+_c1.setRGB(1,0.95,0.86).lerp(_c2.setRGB(1,0.62,0.38),dusk);if(!sunUp)_c1.setRGB(0.66,0.76,1.0);mSun.color.copy(_c1).lerp(_c2.setRGB(1,0.9,0.7),heat*0.4);
+mSun.intensity=(sunUp?(0.15+0.95*day)*(1+0.15*heat):0.18+0.72*sst(-.02,.22,MMOON.y))*(1-0.7*cl*cl)*(1-0.3*stm)+ENV.flash*1.2;
+mHemi.intensity=(0.32+0.44*day+0.14*(1-day)*sst(0,.25,MMOON.y))*(1-0.35*stm)+ENV.flash*0.9;mHemi.color.setRGB(0.83,0.88,0.93).lerp(_c2.setRGB(0.42,0.5,0.72),1-day).lerp(_c2.setRGB(0.6,0.62,0.65),cl*0.6);mHemi.groundColor.setRGB(0.37,0.4,0.31).multiplyScalar(0.4+0.6*day);
 mRim.intensity=0.35*day;
 _c1.setRGB(0.83,0.87,0.89).lerp(_c2.setRGB(0.05,0.07,0.12),1-day).lerp(_c2.setRGB(0.95,0.6,0.4),dusk*0.45).lerp(_c2.setRGB(0.58,0.61,0.64).multiplyScalar(0.25+0.75*day),cl*cl*0.8).lerp(_c2.setRGB(0.88,0.84,0.74),heat*0.35);
 mapScene.fog.color.copy(_c1);const haze=1-0.55*W2.rain-0.35*heat-0.25*cl*cl;mapScene.fog.near*=haze;mapScene.fog.far*=Math.max(0.25,haze);
@@ -1721,9 +1734,9 @@ geo.setAttribute('color',new THREE.BufferAttribute(col,3));terrain=new THREE.Mes
 const pg=new THREE.PlaneGeometry(PATCH,PATCH,PRES,PRES);pg.rotateX(-Math.PI/2);pg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(pg.attributes.position.count*3),3));pg.userData.lx=Float32Array.from(pg.attributes.position.array.filter((v,i)=>i%3===0));pg.userData.lz=Float32Array.from(pg.attributes.position.array.filter((v,i)=>i%3===2));
 patch=new THREE.Mesh(pg,terrMat(true));patch.receiveShadow=true;patch.frustumCulled=false;mapScene.add(patch);
 const DT=new Uint8Array((MN+1)*(MN+1)*4);for(let i=0;i<MH.length;i++){DT[i*4]=Math.max(0,Math.min(255,-MH[i]/40*255));DT[i*4+1]=MF[i]?255:0;DT[i*4+3]=255;}const depTex=new THREE.DataTexture(DT,MN+1,MN+1,THREE.RGBAFormat);depTex.magFilter=depTex.minFilter=THREE.LinearFilter;depTex.needsUpdate=true;
-mWater=new THREE.Mesh(new THREE.PlaneGeometry(90000,90000),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},cam:{value:new THREE.Vector3()},sun:{value:MSUN},lit:{value:1},dep:{value:depTex},skyH:{value:new THREE.Color(0.83,0.87,0.89)},skyZ:{value:new THREE.Color(0.3,0.48,0.74)}},
+mWater=new THREE.Mesh(new THREE.PlaneGeometry(90000,90000),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},cam:{value:new THREE.Vector3()},sun:{value:MSUN},moon:{value:MMOON},lit:{value:1},dep:{value:depTex},skyH:{value:new THREE.Color(0.83,0.87,0.89)},skyZ:{value:new THREE.Color(0.3,0.48,0.74)}},
 vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-fragmentShader:`uniform float t,lit; uniform vec3 cam,sun,skyH,skyZ; uniform sampler2D dep; varying vec3 vW;
+fragmentShader:`uniform float t,lit; uniform vec3 cam,sun,moon,skyH,skyZ; uniform sampler2D dep; varying vec3 vW;
 float wq(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wq(i),wq(i+vec2(1.0,0.0)),f.x),mix(wq(i+vec2(0.0,1.0)),wq(i+vec2(1.0,1.0)),f.x),f.y);}
 float wH(vec2 p,float t){float h=0.0;h+=0.5*wn(p*0.35+vec2(t*0.23,t*0.11))+0.5*wn(p*0.35*mat2(0.8,0.6,-0.6,0.8)-vec2(t*0.17,-t*0.21));h+=0.28*wn(p*0.9*mat2(0.6,-0.8,0.8,0.6)+vec2(-t*0.42,t*0.33))+0.22*wn(p*1.1+vec2(t*0.31,-t*0.47));h+=0.12*wn(p*2.6*mat2(0.9,0.44,-0.44,0.9)+vec2(t*0.9,t*0.6))+0.08*wn(p*3.7-vec2(t*0.7,-t*1.1));return h*0.6;}
 void main(){ vec2 p=vW.xz; vec2 tc=(p+${(MS/2).toFixed(1)})/${MS.toFixed(1)}; vec4 dd=texture2D(dep,tc); float inside=step(0.0,tc.x)*step(tc.x,1.0)*step(0.0,tc.y)*step(tc.y,1.0); float D=mix(40.0,dd.r*40.0,inside); float fresh=dd.g*inside;
@@ -1735,6 +1748,7 @@ vec3 sh=mix(vec3(0.16,0.7,0.66),vec3(0.3,0.52,0.42),fresh); vec3 mid=mix(vec3(0.
 vec3 body=mix(sh,mid,smoothstep(0.6,5.0,D)); body=mix(body,deep,smoothstep(5.0,26.0,D));
 float cs=sin(p.x*1.7+t*1.1+sin(p.y*1.3+t))*sin(p.y*1.9-t*1.3+sin(p.x*1.1)); body+=vec3(0.12,0.16,0.14)*max(cs,0.0)*(1.0-smoothstep(0.3,4.0,D))*att;
 vec3 col=mix(body,refl,clamp(fr*1.15,0.0,0.92));
+float mp=max(dot(Rf,moon),0.0);col+=vec3(0.72,0.82,1.0)*(pow(mp,260.0)*1.1+pow(mp,40.0)*0.22+pow(mp,7.0)*0.035)*(1.0-smoothstep(0.3,0.75,lit))*smoothstep(-0.04,0.06,moon.y);
 float sp=max(dot(Rf,sun),0.0); float glit=pow(max(sin(p.x*3.1+t*2.3)*sin(p.y*2.7-t*1.9),0.0),6.0)*h1; col+=vec3(1.0,0.95,0.85)*(pow(sp,500.0)*2.2+pow(sp,40.0)*0.6*glit+pow(sp,8.0)*0.06)*smoothstep(-0.05,0.05,sun.y);
 float fo=(1.0-smoothstep(0.0,1.1,D))*(0.55+0.45*sin(D*14.0-t*2.6+sin(p.x*0.3)*2.0+sin(p.y*0.37)*2.0)); fo=clamp(fo,0.0,1.0)*inside;
 col=mix(col,vec3(0.95,0.97,0.98),fo*0.75);
@@ -2858,6 +2872,7 @@ async function murRun(){MUR.on=true;const cutOff=()=>!P.on||D.on||P.freeze;while
    while(P.on&&!cutOff()){const q=performance.now()-t;if(a&&a.src?a.done:q>(!a||a.none?900+tx.length*60:3500+tx.length*60))break;await sleep(60);}
    if(D.aud===a&&cutOff()&&!D.on)stopAud();if(!D.on)D.who=null;await sleep((LN[id]&&LN[id].b)||320);}
   if(MUR.el)MUR.el.style.opacity='0';J.res(ok);}MUR.on=false;}
+/* journey talks: see TALK */
 /* the lantern brightens and dims with its own words */
 function glowTick(dt){const B=BELT;if(!B)return;const s=D.who==='The Lantern'&&(D.on||MUR.on)&&!LGL.up?speechNow():null;MUR.g=(MUR.g||0)+((s?.35+s.o:0)-(MUR.g||0))*Math.min(1,dt*(s?9:4));if(MUR.g>.02&&!LGL.up){MUR.lit=1;const u=B.userData;u.halo.scale.setScalar(1.4+1.5*MUR.g);u.halo.material.opacity=.7+.3*Math.min(1,MUR.g);u.glass.material.emissive.setHex(0xffb040).multiplyScalar(.45+.55*Math.min(1,MUR.g));}else if(MUR.lit){MUR.lit=0;if(!LGL.up)lanternLit(B,1);if(!LGL.up)B.userData.halo.scale.set(1.4,1.4,1);}}
 /* --- what a finished mission gives: always a lantern power, a stronger arm and a harder head, shown once, together --- */
@@ -3102,7 +3117,7 @@ function faceStep(id,H,dt,base){const f=fst(id),n=performance.now()/1000,me=id==
  const o=s?s.o:0;f.env+=(o-f.env)*Math.min(1,dt*9);f.avg+=(f.env-f.avg)*Math.min(1,dt*1.6);const ac=Math.max(-.25,Math.min(.4,f.env-f.avg));f.ac=ac;
  const E=Object.assign({},f.E);E.bi+=ac*.030;E.bm+=ac*.036;E.bo+=ac*.026;E.eye*=1+ac*.12;/* the mouth takes a new shape about nine times a second and eases into it, instead of chasing every sound */
  f.mt=(f.mt||0)-dt;const so=s?s.o:0;if(f.mt<=0||!s){f.mt=.11;f.to=so<.10?0:Math.min(.85,.16+so*.72);f.tw=s?s.w*.7+(T.w-1)*.4:0;}{const q=1-Math.exp(-dt*17);f.mo=(f.mo||0)+((f.to||0)-(f.mo||0))*q;f.mw=(f.mw||0)+((f.tw||0)-(f.mw||0))*q;}
- if(spk){E.sp=1;E.op=f.mo<.02?0:f.mo;E.sw=f.mw;}else if(f.mo>.03)E.op=Math.max(E.op,f.mo);
+ if(spk){E.sp=1;E.op=f.mo<.02?0:f.mo;/* seen from further off while walking: open a little more */if(!D.on)E.op=Math.min(1,E.op*1.55);E.sw=f.mw;}else if(f.mo>.03)E.op=Math.max(E.op,f.mo);
  /* eyes: on the target first, little darts away, never staring */
  let gx=0,gy=0;const tg=lookOf(id);f.st-=dt;if(f.st<0){f.st=.7+Math.random()*2.4;const a=spk&&Math.random()<.34;f.sx=a?(Math.random()<.5?-1:1)*(.45+Math.random()*.4):(Math.random()-.5)*(tg?.18:.9);f.sy=a?(Math.random()<.6?.35:-.4):(Math.random()-.5)*(tg?.12:.4);if(a)f.st=.35+Math.random()*.5;}
  if(tg){H.updateWorldMatrix(false,false);H.worldToLocal(_fv.copy(tg));_fv.y-=.02;gx=Math.max(-1,Math.min(1,Math.atan2(_fv.x,Math.max(.05,_fv.z))/.55));gy=Math.max(-1,Math.min(1,Math.atan2(_fv.y,Math.hypot(_fv.x,_fv.z))/.42));}
@@ -3112,7 +3127,7 @@ P.faceC=(an,u,dt)=>{const base=P.freeze?null:(an.ex?an.ex(u):null);const E=faceS
 /* put a face on someone built from the library */
 function npcFace(r,E,bl){const n=r.n,R0=n.face;if(!R0)return;R0.set({open:E.op,wide:E.sp?E.sw:(E.w-1)*2.2,sm:E.sm,asym:E.asym,teeth:E.sp?0:E.teeth});const X=n.fx;if(!X)return;X.eyes.forEach((e,i)=>{const p=X.ep[i],s=i?-1:1;e.position.set(p.x+E.gx*.0072,p.y+E.gy*.0055,p.z-Math.abs(E.gx)*.0014*(Math.sign(E.gx)===s?1.6:.4));e.scale.set(X.es*(1+.06*(E.eye-1)),X.es*E.eye*bl,X.es);});
  X.brows.forEach((b,i)=>{const s=i?-1:1,c=X.bc[i],a=s*(E.bo-E.bi)*3.6,dy=(E.bi+E.bm*1.4+E.bo)*.049,dx=-s*E.bf*.0045;const co=Math.cos(a),si=Math.sin(a);b.rotation.z=a;b.position.set(c[0]-(c[0]*co-c[1]*si)+dx,c[1]-(c[0]*si+c[1]*co)+dy,0);});}
-function facesTick(dt){const cx=mapCam.position;for(const k in P.npcs){const r=P.npcs[k];if(!r.n||!r.n.face||!r.g.visible)continue;const d=r.g.position.distanceTo(cx);const spk=D.on&&D.who&&WHO[D.who]===k;if(d>34&&!spk)continue;r.fd=(r.fd||0)+dt;if(d>14&&!spk&&(P.fr+(r.fz||(r.fz=Math.floor(Math.random()*3))))%3)continue;const E=faceStep(k,r.head,Math.min(.1,r.fd));r.fd=0;npcFace(r,E,fst(k).bl);}
+function facesTick(dt){const cx=mapCam.position;for(const k in P.npcs){const r=P.npcs[k];if(!r.n||!r.n.face||!r.g.visible)continue;const d=r.g.position.distanceTo(cx);const spk=(D.on||MUR.on)&&D.who&&WHO[D.who]===k;if(d>34&&!spk)continue;r.fd=(r.fd||0)+dt;if(d>14&&!spk&&(P.fr+(r.fz||(r.fz=Math.floor(Math.random()*3))))%3)continue;const E=faceStep(k,r.head,Math.min(.1,r.fd));r.fd=0;npcFace(r,E,fst(k).bl);}
  if(VS.mor)visorTick(dt);}
 /* Morvane has no mouth to show: the light behind his visor speaks instead */
 function visorTick(dt){const M=VS.mor;if(!M.gl){M.gl=[];M.g.traverse(o=>{if(o.isMesh&&o.material&&/eye|glow|rune/i.test(o.material.name||'')){o.material=o.material.clone();M.gl.push([o.material,(o.material.color||new THREE.Color(1,1,1)).clone(),(o.material.emissive||new THREE.Color(0,0,0)).clone()]);}});}const s=D.on&&D.who==='Morvane'?speechNow():null;M.gk=(M.gk||0)+((s?s.o:0)-(M.gk||0))*Math.min(1,dt*16);const k=1+.9*M.gk;M.gl.forEach(([m,c,e])=>{if(m.color)m.color.copy(c).multiplyScalar(k);if(m.emissive)m.emissive.copy(e).multiplyScalar(k);});}
@@ -3789,9 +3804,11 @@ function person2(id,x,z,face,y){const it=castAny(id);if(!it)return null;const r=
 function groundY(x,z,py){const g0=Math.max(G(x,z),wlAt(x,z));const dk=deckAt(x,z,py==null?g0+1:py);return dk!=null&&dk>g0-0.2?Math.max(dk,g0):g0;}
 function limbs(r){if(r.L0)return r.L0;const n=r.n;const L=r.L0={T:n.T.rotation.clone(),arms:(n.arms||[]).map(a=>[a.sh.rotation.clone(),a.fa.rotation.clone()]),legs:(n.legs||[]).map(g=>{const k=g.children.find(c=>c.isGroup);const f=k&&k.children.find(c=>c.isGroup);return {h:g,k,f,r:[g.rotation.clone(),k&&k.rotation.clone(),f&&f.rotation.clone()]};})};return L;}
 function limbsRest(r){const L=limbs(r),n=r.n;n.T.rotation.copy(L.T);(n.arms||[]).forEach((a,i)=>{a.sh.rotation.copy(L.arms[i][0]);a.fa.rotation.copy(L.arms[i][1]);});L.legs.forEach(q=>{q.h.rotation.copy(q.r[0]);if(q.k)q.k.rotation.copy(q.r[1]);if(q.f)q.f.rotation.copy(q.r[2]);});}
+/* a scene bends hips, knees and shoulders sideways too; walking only swings them forward, so the rest must be taken back or she stands with one leg stuck out (Elin, 26 Dec 2026) */
+function sideRest(o,q,dt){const k=Math.min(1,dt*9);o.rotation.y+=(q.y-o.rotation.y)*k;o.rotation.z+=(q.z-o.rotation.z)*k;}
 const _gl={};function walkAnim(r,dt,spd){const n=r.n;if(!n)return;const L=limbs(r);r.wk=(r.wk||0)+((spd>0.05?1:0)-(r.wk||0))*Math.min(1,dt*(dt<0.02&&spd===0?200:7));const k=r.wk;const sc=(r.g.scale.x||0.8)*0.93,v=spd/sc,run=v>4.2;r.ph=(r.ph||0)+dt*Math.min(2.9,v/(run?2.6:1.0+0.27*Math.min(3.4,v)));const p=r.ph,a=p*6.283,c=Math.cos(a-0.25);
- if(k>0.02){gaitLegs(p,run?RUNG:WALKG,run?0.8:Math.min(1,0.45+v/4.5),run?-0.1:-0.045,0,_gl);[['lhX','lkX','laX'],['rhX','rkX','raX']].forEach((q,i)=>{const g=L.legs[i];if(!g)return;g.h.rotation.x=g.r[0].x+(_gl[q[0]]-0)*k;if(g.k)g.k.rotation.x=g.r[1].x+_gl[q[1]]*k;if(g.f)g.f.rotation.x=g.r[2].x+_gl[q[2]]*k;});}else L.legs.forEach(g=>{g.h.rotation.x=g.r[0].x;if(g.k)g.k.rotation.x=g.r[1].x;if(g.f)g.f.rotation.x=g.r[2].x;});
- if(n.arms)n.arms.forEach((q,i)=>{if(q.locked)return;const s=(i?-1:1)*c;q.sh.rotation.x=L.arms[i][0].x+(run?0.95:0.5)*s*k-(run?0.2:0)*k;q.fa.rotation.x=L.arms[i][1].x-(run?1.0:0.22)*k-0.25*Math.max(0,-s)*k;});
+ if(k>0.02){gaitLegs(p,run?RUNG:WALKG,run?0.8:Math.min(1,0.45+v/4.5),run?-0.1:-0.045,0,_gl);[['lhX','lkX','laX'],['rhX','rkX','raX']].forEach((q,i)=>{const g=L.legs[i];if(!g)return;sideRest(g.h,g.r[0],dt);if(g.k)sideRest(g.k,g.r[1],dt);if(g.f)sideRest(g.f,g.r[2],dt);g.h.rotation.x=g.r[0].x+(_gl[q[0]]-0)*k;if(g.k)g.k.rotation.x=g.r[1].x+_gl[q[1]]*k;if(g.f)g.f.rotation.x=g.r[2].x+_gl[q[2]]*k;});}else L.legs.forEach(g=>{sideRest(g.h,g.r[0],dt);if(g.k)sideRest(g.k,g.r[1],dt);if(g.f)sideRest(g.f,g.r[2],dt);g.h.rotation.x=g.r[0].x;if(g.k)g.k.rotation.x=g.r[1].x;if(g.f)g.f.rotation.x=g.r[2].x;});
+ if(n.arms)n.arms.forEach((q,i)=>{if(q.locked)return;sideRest(q.sh,L.arms[i][0],dt);sideRest(q.fa,L.arms[i][1],dt);const s=(i?-1:1)*c;q.sh.rotation.x=L.arms[i][0].x+(run?0.95:0.5)*s*k-(run?0.2:0)*k;q.fa.rotation.x=L.arms[i][1].x-(run?1.0:0.22)*k-0.25*Math.max(0,-s)*k;});
  if(n.T){n.T.rotation.y=L.T.y+0.13*c*k;n.T.rotation.x=L.T.x+(run?0.3:0.04)*k;const y0=n.T.userData.y0!=null?n.T.userData.y0:(n.T.userData.y0=n.T.position.y);n.T.position.y=y0+0.018*Math.cos(2*a-7.54+Math.PI)*k;}r.g.rotation.z=0.022*Math.sin(a-0.6)*k;}
 /* one-off acting: a function of time that owns the whole body until it returns true */
 function act(r,f){limbs(r);r.act={t:0,f};r.frozen=true;}
@@ -3867,12 +3884,12 @@ const EL={on:false,r:null,mode:'follow',safe:null};
 function elinTick(dt){const r=EL.r;if(!r||r.fear||r.hold||r.act)return;const p=r.g.position;
  if(r.goal){stepGoal(r,dt);return;}if(!EL.on)return;
  if(EL.mode==='stay'||P.freeze){if(!(PFS.elin&&PFS.elin.on))walkAnim(r,dt,0);return;}
- let tx,tz;if(EL.mode==='dodge'&&EL.safe){[tx,tz]=EL.safe;}else{const yw=PL.yaw;const bx2=-Math.sin(yw),bz=-Math.cos(yw),rx=Math.cos(yw),rz=-Math.sin(yw);tx=PL.pos.x+bx2*1.7-rx*1.3;tz=PL.pos.z+bz*1.7-rz*1.3;if(P.elT)[tx,tz]=P.elT();}
+ const ET=P.elT&&!(M2.st==='done'&&!jrFar());let tx,tz;if(EL.mode==='dodge'&&EL.safe){[tx,tz]=EL.safe;}else{const yw=PL.yaw;const bx2=-Math.sin(yw),bz=-Math.cos(yw),rx=Math.cos(yw),rz=-Math.sin(yw);tx=PL.pos.x+bx2*1.7-rx*1.3;tz=PL.pos.z+bz*1.7-rz*1.3;if(ET)[tx,tz]=P.elT();else if(TALK.on){tx=PL.pos.x-bx2*.35-rx*1.25;tz=PL.pos.z-bz*.35-rz*1.25;}}
  const d=Math.hypot(tx-p.x,tz-p.z);const dp=Math.hypot(PL.pos.x-p.x,PL.pos.z-p.z);
- if(dp>32&&EL.mode==='follow'){const q=P.elT?[tx,tz]:[PL.pos.x-Math.sin(PL.yaw)*6,PL.pos.z-Math.cos(PL.yaw)*6];p.x=q[0];p.z=q[1];p.y=groundY(q[0],q[1],PL.y+1);return;}
+ if(dp>32&&EL.mode==='follow'){const q=ET?[tx,tz]:[PL.pos.x-Math.sin(PL.yaw)*6,PL.pos.z-Math.cos(PL.yaw)*6];p.x=q[0];p.z=q[1];p.y=groundY(q[0],q[1],PL.y+1);return;}
  if(d>0.4){const spd=Math.min(9*WSC.cs,(d>4?6.5:d>1.5?3.2:1.6)*WSC.cs*(EL.mode==='dodge'?1.6:1));moveTo(r,tx,tz,spd,dt);}else{walkAnim(r,dt,0);r.g.rotation.y+=(Math.atan2(PL.pos.x-p.x,PL.pos.z-p.z)-r.g.rotation.y)*0.0;}
  /* stay out of the camera's line to Corin */
- const C=mapCam.position,T=mapCtl.target;const ex=T.x-C.x,ez=T.z-C.z,l2=ex*ex+ez*ez||1;const u=((p.x-C.x)*ex+(p.z-C.z)*ez)/l2;if(u>0.05&&u<0.95){const qx=C.x+ex*u,qz=C.z+ez*u;const ox=p.x-qx,oz=p.z-qz,od=Math.hypot(ox,oz);if(od<0.9&&!P.elT){const k=(0.9-od)/(od||1)*0.25;p.x+=(od?ox:ez)*k;p.z+=(od?oz:-ex)*k;}}
+ const C=mapCam.position,T=mapCtl.target;const ex=T.x-C.x,ez=T.z-C.z,l2=ex*ex+ez*ez||1;const u=((p.x-C.x)*ex+(p.z-C.z)*ez)/l2;if(u>0.05&&u<0.95){const qx=C.x+ex*u,qz=C.z+ez*u;const ox=p.x-qx,oz=p.z-qz,od=Math.hypot(ox,oz);if(od<0.9&&!ET){const k=(0.9-od)/(od||1)*0.25;p.x+=(od?ox:ez)*k;p.z+=(od?oz:-ex)*k;}}
  /* never stand in the shrine doorway */
  if(SHR.ok){const [lx,lz]=SHL(p.x,p.z);if(Math.abs(lx)<1.4&&lz>3.6&&lz<6.2&&Math.hypot(PL.pos.x-p.x,PL.pos.z-p.z)<5){const q=SHW(lx<0?-2.2:2.2,lz);p.x+=(q[0]-p.x)*0.15;p.z+=(q[1]-p.z)*0.15;}shrinePush(p,0.25);}
  p.y=groundY(p.x,p.z,p.y+1);}
@@ -3989,7 +4006,7 @@ function m1Tick(dt,t){if(!M1.on)return;puffTick(dt);bjTick(dt);hpDraw();if(P.inv
  for(const k in P.npcs){const r=P.npcs[k];if(r!==EL.r&&r.goal)stepGoal(r,dt);}
  if(BELT||SATCH){/* they hang from his hips: down with him when he crouches or kneels */const d=P.freeze?Math.min(0,heroHolder.worldToLocal(torso.getWorldPosition(_p)).y-.875):0;if(BELT)BELT.position.y=.82+d;if(SATCH)SATCH.position.y=.92+d;}
  if(BELT){const u=BELT.userData;let k=0.75;if(EL.r&&EL.on&&Math.hypot(EL.r.g.position.x-PL.pos.x,EL.r.g.position.z-PL.pos.z)<4)k*=0.78+0.22*Math.abs(Math.sin(t*0.013)*Math.sin(t*0.0071));u.halo.material.opacity+=(k-u.halo.material.opacity)*Math.min(1,dt*10);BELT.rotation.z=Math.sin(t*0.004)*0.08*(PL.vis?1:0);}
- if(M1.gTick)M1.gTick(dt,t);}
+ if(M1.gTick)M1.gTick(dt,t);talkTick(dt);}
 /* the interaction list for mission 1 */
 function m1Setup(){P.npcs={};const f=buildRoad();
  const el=person2('elin',f.fence[0],f.fence[2],f.fence[3]-Math.PI/2,f.fence[1]-0.85*WSC.cs);el.n=el.n||null;limbs(el);sitPose(el,true);el.sit=1;EL.r=el;EL.on=false;EL.mode='stay';
@@ -4246,7 +4263,7 @@ async function vision(){const n=P.npcs;M1.st='vision';P.freeze=true;startSword(f
  /* the sword leaves the ground, and the ground lets go with it */FD([13.4,1.9,.35],[15.0,.1,1.1],[13.2,2.1,.5],[15.2,0,1.9],2100,{fov:42,hand:.6});at(.35,()=>{P.shake=.7;sfxN(.9,1900,300,.8,.30);sfx(70,34,1.4,'sawtooth',.10,260);const w=F(14.9,0);stoneCrack(w.x,y,w.z,2.6);LG.upT=1;L0.u.lean.value=0;anim(1600,k=>{L0.u.lean.value=k;});});await sleep(1950);
  {FD([6.5,-6.5,1.0],[15.5,.6,4.6],[5.6,-5.4,.9],[15.5,.4,4.2],3000,{fov:46,hand:.4});const q=cU.leak.value;anim(900,k=>{cU.leak.value=q+.45*Math.sin(Math.PI*k);});at(.15,()=>{const c=STG.crack.position;for(let i=0;i<3;i++)bolt(V3(c.x+(i-1)*14,c.y+20,c.z),F(40+i*16,(i-1)*30,0),{w:.5,life:.5,amp:.16});sfxN(2.4,300,70,.5,.30);sfx(48,26,2,'sine',.35);P.shake=.45;});await sleep(2000);}
  /* HE WALKS. 1.1 m a second, and nothing on the field to stop him */
- {const a0=15.5,a1=5.2,sp=.683*MORK,T=(a0-a1)/sp;M.play('walk',false,.45);let sN=-1;const t0=now;const wk=beat(t=>{const k=Math.min(1,t/T);if(VS.mor!==M||!LG.g)return true;M.g.position.copy(F(a0+(a1-a0)*k,0));LG.c=M.g.position;const n=Math.floor(t/(56/24/2));if(n!==sN&&k<1){sN=n;if(n>0)morStep(M,n%2?-1:1,y,.7+.5*k);}if(k>=1){M.play('carry',false,.4);return true;}return false;});
+ {const a0=15.5,a1=5.2,sp=.816*MORK,T=(a0-a1)/sp;M.play('walk',false,.45);let sN=-1;const t0=now;const wk=beat(t=>{const k=Math.min(1,t/T);if(VS.mor!==M||!LG.g)return true;M.g.position.copy(F(a0+(a1-a0)*k,0));LG.c=M.g.position;const n=Math.floor(t/(56/24/2));if(n!==sN&&k<1){sN=n;if(n>0)morStep(M,n%2?-1:1,y,.7+.5*k);}if(k>=1){M.play('carry',false,.4);return true;}return false;});
   FD([14.6,-1.7,.32],[14.6,.1,.55],[12.3,-1.7,.30],[12.3,.1,.60],2600,{fov:40,hand:.5});await sleep(2500);/* from behind him: how small the other man is */FD([17.2,1.25,2.9],[-3.4,-.2,.7],[13.6,1.15,2.8],[-3.4,-.2,.7],3300,{fov:42,hand:.35});await sleep(3200);
   S([[0,[KN,{t:[.2],L:[-.4,.35,-.5,0],iR:[-.14,.0,.32],h:[-.12]}]],[.5,{p:[0,-.16,.02],t:[.42],L:[-.5,.4,-.5,0],iR:[-.12,-.12,.30],f:[.08,.22,-.08,-.20]},.9],[1.5,{p:[0,-.04,0],t:[.06],L:[-.35,.3,-.6,0],f:[.09,.16,-.09,-.14],h:[-.12]},.9]]);
   FD([-5.6,1.25,1.05],[3.4,-.1,1.9],[-5.0,1.05,1.05],[2.8,-.1,2.2],3600,{fov:40,hand:.6,dof:.2});await waitFor(()=>BEATS.indexOf(wk)<0||P.cskip);if(P.cskip){const i=BEATS.indexOf(wk);if(i>=0)BEATS.splice(i,1);M.g.position.copy(F(a1,0));}await sleep(500);}
@@ -4325,7 +4342,7 @@ async function armThread(){if(!BELT)return;const pts=[];const mat=new THREE.Line
  lanternLit(BELT,1);BELT.userData.halo.scale.set(3,3,1);tone(520,1040,0.9,'sine',0.06);const t0=performance.now();
  await new Promise(res=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/1400);for(let i=0;i<N;i++){const u=Math.min(k*1.2,1)*i/(N-1);const a=u*9;arr[i*3]=0.25-0.05*u+Math.cos(a)*0.06;arr[i*3+1]=0.85+u*0.6;arr[i*3+2]=0.06+Math.sin(a)*0.06;}geo.attributes.position.needsUpdate=true;mat.opacity=k<0.8?1:(1-k)*5;BELT.userData.halo.scale.setScalar(3-k*1.6);if(k<1)requestAnimationFrame(f);else res();};f();});
  heroHolder.remove(ln);geo.dispose();BELT.userData.halo.scale.set(1.4,1.4,1);}
-async function startM1(job){if(P.on&&M1.on)return;M1.job=!!job;const fresh=!P.on;if(P.on){const fs=FS.on;stop();if(fs)fsOn();/* stop() leaves full screen */}PROM.m1=false;P.on=true;M1.on=true;P.m1=true;audio();const U=ui();U.black.style.transition='none';U.black.style.opacity='1';U.black.style.pointerEvents='auto';
+async function startM1(job){if(P.on&&M1.on)return;M1.job=!!job;const fresh=!P.on;if(P.on){const fs=FS.on;stop();if(fs)fsOn();/* stop() leaves full screen */}PROM.m1=false;TALK.n=0;talkSave();P.on=true;M1.on=true;P.m1=true;audio();const U=ui();U.black.style.transition='none';U.black.style.opacity='1';U.black.style.pointerEvents='auto';
  if(mode!=='map')enterMap();await waitFor(()=>mode==='map'&&mapBuilt&&window.__w2t&&window.WFLIB&&SHR.ok&&VIL.find(v=>v.id==='lake').bridge);await sleep(300);if(!P.on)return;
  tod('day');cityShow(true);STORY.great.forEach(G=>{G.m.visible=false;if(G.sw)G.sw.visible=false;});
  P.hid=[...rowMap.children].filter(e=>!e.classList.contains('bMenu')&&e.id!=='bSnd'&&e.id!=='bPerf'&&e.style.display!=='none');P.hid.forEach(e=>e.style.display='none');hud.style.display='none';labelsEl.style.display='none';
@@ -4831,6 +4848,164 @@ function jrScene(on){if(!on){if(JR.g){mapScene.remove(JR.g);JR.decks.forEach(d=>
 function jrOn(){jrLay();JR.on=true;JR.said={};JR.p=jrAt(PL.pos.x,PL.pos.z);JR.n0=LGL.n;JR.far0=0;jrScene(true);const v=VW();MM.q={x:v.x,z:v.z,path:JR.R.concat([[v.shore[0],v.shore[1]]])};P.wayP=jrWay;P.qd=()=>{if(jrFar()||!JR.p)return Math.hypot(PL.pos.x-v.x,PL.pos.z-v.z);const b=JR.len-JR.p.s+JR.p.d;return b+1660;};JR.old=M1.gTick;M1.gTick=jrTick;
  P.acts=[{label:'Take the boat',r:4.2,pos:()=>[JR.B[0]-2.5,JR.B[1]+1],when:()=>JR.on&&!P.freeze,act:ferry}];}
 function jrOff(){if(!JR.on)return;JR.on=false;MM.q=null;P.wayP=null;P.qd=null;P.acts=[];P.spdK=0;if(M1.gTick===jrTick)M1.gTick=null;jrScene(false);hideHint('lgl');MUR.q.length=0;}
+/* ===================== THE JOURNEY TALKS (TALK) =====================
+   Corin, Elin and the lantern, talking while they walk. Always in this order, each heard once, saved in localStorage `wfTalk`. Some are jokes, some are not.
+   First number = where: 'home' on the way back from the shrine, metres along the road to Saltmarsh, 0 = anywhere once the bell has rung.
+   Rare on purpose: roaming, a new one needs TALK.GAP metres walked AND TALK.MIN seconds since the last. Never in a fight, a village, a scene, water, a cave or the air. */
+Object.assign(L,{
+'TK-001':['Elin',"So you just hang it on your belt? Seren's lantern?"],
+'TK-002':['Corin',"Where else would I put it?"],
+'TK-003':['Elin',"I don't know. A cushion."],
+'TK-004':['The Lantern',"I'd have liked a cushion."],
+'TK-005':['Corin',"Do you always sit on fences?"],
+'TK-006':['Elin',"Only the good ones."],
+'TK-007':['Corin',"What makes a good fence?"],
+'TK-008':['Elin',"You can see who's coming."],
+'TK-009':['The Lantern',"That was a good fence."],
+'TK-010':['Corin',"Not you as well."],
+'TK-011':['Elin',"Not me as well what?"],
+'TK-012':['Elin',"What was he like? Your dad."],
+'TK-013':['Corin',"Don't know. I was a baby. He went out on a delivery and he didn't come back."],
+'TK-014':['Elin',"And the strap?"],
+'TK-015':['Corin',"It came back like that. Mum won't say how. I stopped asking."],
+'TK-016':['Elin',"You could ask again."],
+'TK-017':['Corin',"I could. Then I'd know."],
+'TK-018':['Corin',"Do you sleep?"],
+'TK-019':['The Lantern',"I go out. It's not the same."],
+'TK-020':['Corin',"Does it hurt?"],
+'TK-021':['The Lantern',"Only when people blow on me."],
+'TK-022':['Elin',"When it gets dark, look for three stars in a row. I've named them."],
+'TK-023':['Corin',"They've already got names."],
+'TK-024':['Elin',"Not good ones. That's Gerald, Big Gerald, and the one that follows them about."],
+'TK-025':['Corin',"What's that one called?"],
+'TK-026':['Elin',"Corin."],
+'TK-027':['The Lantern',"What does bread taste of?"],
+'TK-028':['Corin',"Bread."],
+'TK-029':['The Lantern',"Helpful."],
+'TK-030':['Corin',"Sort of warm. A bit salty. Nell always burns the bottoms."],
+'TK-031':['The Lantern',"I'd forgotten burnt bottoms."],
+'TK-032':['Elin',"Are you describing bread to your lantern?"],
+'TK-033':['Corin',"Does anyone know you're out here?"],
+'TK-034':['Elin',"My dad's away. He said he'd be home by summer."],
+'TK-035':['Corin',"Which summer?"],
+'TK-036':['Elin',"He's not very good with dates."],
+'TK-037':['Corin',"You could leave him a note."],
+'TK-038':['Elin',"I used to wait by the door. Then one day I went for a walk instead."],
+'TK-039':['The Lantern',"Keep walking, lad."],
+'TK-040':['Elin',"Does anyone pay you for this?"],
+'TK-041':['Corin',"For saving the Reach?"],
+'TK-042':['Elin',"For carrying things."],
+'TK-043':['Corin',"Two shards a parcel. Three if it's alive."],
+'TK-044':['Elin',"What was alive?"],
+'TK-045':['Corin',"A goose. I should have asked for ten."],
+'TK-046':['Corin',"You said Morvane was Seren's student. What was he like, before?"],
+'TK-047':['The Lantern',"Funny, if you'd believe it. He did voices."],
+'TK-048':['Corin',"Morvane did voices?"],
+'TK-049':['The Lantern',"He'd do the whole council, one after another. Seren had to leave the room once."],
+'TK-050':['Corin',"So what happened?"],
+'TK-051':['The Lantern',"One day he stopped doing the voices."],
+'TK-052':['Elin',"I keep humming that bell. I don't think I've got it right."],
+'TK-053':['The Lantern',"She's got it right."],
+'TK-054':['Corin',"You've got it right."],
+'TK-055':['Elin',"How would you know?"],
+'TK-056':['Corin',"I've got a good ear."],
+'TK-057':['The Lantern',"He has not."],
+'TK-058':['Corin',"That last one waited before it went for me. Did you see?"],
+'TK-059':['Elin',"Maybe it was tired."],
+'TK-060':['Corin',"Monsters don't get tired."],
+'TK-061':['The Lantern',"Everything gets tired."],
+'TK-062':['Corin',"What are they, really?"],
+'TK-063':['The Lantern',"Ask me by a fire some time. When you're sitting down."],
+'TK-064':['Elin',"Your sister asked me if I was a princess."],
+'TK-065':['Corin',"What did you say?"],
+'TK-066':['Elin',"I said no. She looked relieved."],
+'TK-067':['Corin',"She doesn't trust them. She thinks they never carry anything."],
+'TK-068':['Elin',"Are you scared?"],
+'TK-069':['Corin',"Of the big ones? A bit."],
+'TK-070':['Elin',"Of any of it."],
+'TK-071':['Corin',"I'm scared of somebody knocking on Mum's door with his hat in his hands. She's done that once."],
+'TK-072':['Elin',"Then go home after."],
+'TK-073':['Corin',"I will. I said I would."],
+'TK-074':['The Lantern',"So did he."],
+'TK-075':['Corin',"Who did?"],
+'TK-076':['The Lantern',"Mind the roots."],
+'TK-077':['Corin',"When you pull me up in the air like that, what are you holding on to?"],
+'TK-078':['The Lantern',"I try not to think about it."],
+'TK-079':['Corin',"That's not funny."],
+'TK-080':['The Lantern',"No."],
+'TK-081':['Elin',"My brother could whistle through his nose."],
+'TK-082':['Corin',"Could he do a tune?"],
+'TK-083':['Elin',"One. Badly. Every single morning."],
+'TK-084':['Corin',"Where's he now?"],
+'TK-085':['Elin',"Grown up, I expect."],
+'TK-086':['Corin',"You expect?"],
+'TK-087':['Elin',"It's been a while."],
+'TK-088':['Elin',"Have you really never broken one? A promise?"],
+'TK-089':['Corin',"I told Pip I'd get her a goat."],
+'TK-090':['Elin',"And did you?"],
+'TK-091':['Corin',"I'm still looking. It's not broken if you're still looking."],
+'TK-092':['The Lantern',"No. I suppose it isn't."],
+'TK-093':['Corin',"How long have you known Maud?"],
+'TK-094':['The Lantern',"Thirty years. She uses the wrong cloth."],
+'TK-095':['Corin',"Is she always like that?"],
+'TK-096':['The Lantern',"She talks to me at night, when she thinks I'm just a lamp."],
+'TK-097':['Corin',"What does she say?"],
+'TK-098':['The Lantern',"That's hers."],
+'TK-099':['Corin',"How does a promise hold a person in place?"],
+'TK-100':['The Lantern',"Promise somebody something. You'll feel it pull until it's done."],
+'TK-101':['Corin',"I thought that was just guilt."],
+'TK-102':['The Lantern',"Same rope."],
+'TK-103':['Corin',"And if it never gets done?"],
+'TK-104':['The Lantern',"Then somebody's left standing there, holding the other end."],
+'TK-105':['Corin',"If you could do anything, what would you be?"],
+'TK-106':['Elin',"A cook."],
+'TK-107':['Corin',"You don't eat."],
+'TK-108':['Elin',"That's why I'd be good at it. Nothing would go missing."],
+'TK-109':['Corin',"You flicker when she walks next to me."],
+'TK-110':['The Lantern',"It's a draught."],
+'TK-111':['Corin',"There isn't a draught."],
+'TK-112':['The Lantern',"Then I'm old."],
+'TK-113':['Elin',"Who's old?"],
+'TK-114':['Corin',"Nobody."],
+'TK-115':['Elin',"When this is over, I want..."],
+'TK-116':['Corin',"What?"],
+'TK-117':['Elin',"Nothing. There was a bird."],
+'TK-118':['Corin',"I didn't see a bird."],
+'TK-119':['Elin',"It was very quick."]});
+const TALK={GAP:1100,MIN:420,n:0,d:0,t:0,on:0,x:null,z:0,Q:[
+ ['home',['TK-001','TK-002','TK-003','TK-004']],
+ [1500,['TK-005','TK-006','TK-007','TK-008','TK-009','TK-010','TK-011']],
+ [3150,['TK-012','TK-013','TK-014','TK-015','TK-016','TK-017']],
+ [4000,['TK-018','TK-019','TK-020','TK-021']],
+ [0,['TK-022','TK-023','TK-024','TK-025','TK-026']],
+ [0,['TK-027','TK-028','TK-029','TK-030','TK-031','TK-032']],
+ [0,['TK-033','TK-034','TK-035','TK-036','TK-037','TK-038','TK-039']],
+ [0,['TK-040','TK-041','TK-042','TK-043','TK-044','TK-045']],
+ [0,['TK-046','TK-047','TK-048','TK-049','TK-050','TK-051']],
+ [0,['TK-052','TK-053','TK-054','TK-055','TK-056','TK-057']],
+ [0,['TK-058','TK-059','TK-060','TK-061','TK-062','TK-063']],
+ [0,['TK-064','TK-065','TK-066','TK-067']],
+ [0,['TK-068','TK-069','TK-070','TK-071','TK-072','TK-073','TK-074','TK-075','TK-076']],
+ [0,['TK-077','TK-078','TK-079','TK-080']],
+ [0,['TK-081','TK-082','TK-083','TK-084','TK-085','TK-086','TK-087']],
+ [0,['TK-088','TK-089','TK-090','TK-091','TK-092']],
+ [0,['TK-093','TK-094','TK-095','TK-096','TK-097','TK-098']],
+ [0,['TK-099','TK-100','TK-101','TK-102','TK-103','TK-104']],
+ [0,['TK-105','TK-106','TK-107','TK-108']],
+ [0,['TK-109','TK-110','TK-111','TK-112','TK-113','TK-114']],
+ [0,['TK-115','TK-116','TK-117','TK-118','TK-119']]]};
+try{TALK.n=+localStorage.getItem('wfTalk')||0;}catch(e){}
+const talkSave=()=>{try{localStorage.setItem('wfTalk',String(TALK.n));}catch(e){}};
+P.talk=TALK;
+async function talkGo(){const T=TALK,q=T.Q[T.n];if(!q||T.on)return;T.on=1;const ok=await murmur(q[1]);T.on=0;if(ok){T.n++;talkSave();T.d=T.t=0;}else{/* cut off by a fight or a scene: they start it again later */T.d=T.GAP*.8;T.t=T.MIN*.85;}}
+function talkTick(dt){const T=TALK,e=EL.r;if(!P.on||!M1.on||!e||!e.g.parent)return;const p=PL.pos;if(T.x!=null){const m=Math.hypot(p.x-T.x,p.z-T.z);if(m<3)T.d+=m;}T.x=p.x;T.z=p.z;T.t+=dt;
+ /* while they talk she comes up beside him, and they look at each other */
+ const say=T.on&&MUR.on&&!P.freeze&&!D.on,a=wrapA(Math.atan2(p.x-e.g.position.x,p.z-e.g.position.z)-e.g.rotation.y),w=say&&!e.fear&&!e.act?Math.max(-.95,Math.min(.95,a)):0;T.lk=(T.lk||0)+(w-(T.lk||0))*Math.min(1,dt*3.5);if(!P.freeze&&e.head&&(say||Math.abs(T.lk)>.01))e.head.rotation.y=T.lk;
+ if(say&&!P.pose){const h=()=>{const b=wrapA(Math.atan2(e.g.position.x-PL.pos.x,e.g.position.z-PL.pos.z)-PL.yaw),la=D.who==='The Lantern'||T.lan;return la?[.30,.30]:[Math.max(-.85,Math.min(.85,b)),0];};let y=0,x=0;const ps={t:0,d:1e9,f:()=>{if(!(T.on&&MUR.on)||P.freeze||D.on||PL.air||PL.atkT>0){if(ps.d>1e8)ps.d=ps.t+.3;return;}T.lan=T.lan&&!D.who;if(D.who==='The Lantern')T.lan=1;const q=h();y+=(q[0]-y)*.06;x+=(q[1]-x)*.06;head.rotation.y+=y*.8;head.rotation.x+=x;torso.rotation.y+=y*.12;}};P.pose=ps;}
+ if(T.on||MUR.on||P.freeze||D.on||T.n>=T.Q.length)return;const q=T.Q[T.n],near=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<9,free=quiet()&&near&&!PL.air&&!PL.water&&!DV.on&&!P.sf&&!curIn&&T.d>1&&SR.list.every(r=>Math.hypot(r.x-p.x,r.z-p.z)>45);if(!free)return;
+ if(M1.st==='home'){if(q[0]==='home'&&brProg()<BR().len-30)talkGo();return;}
+ if(M1.st==='done'&&JR.on){const s=JR.p?JR.p.s:0,k=T.Q.findIndex((o,i)=>i>=T.n&&o[0]>0);/* on the road: at its own milestone, or later */if(typeof q[0]==='string'?s>700&&T.d>400:q[0]>0&&s>q[0]&&T.d>400&&!jrFar())talkGo();return;}
+ if(M2.on&&M2.st==='done'&&P.roam&&T.d>T.GAP&&T.t>T.MIN&&!VIL.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<v.R+20))talkGo();}
 /* what is said on the way, by how far along he is */
 const JSAY=[[480,['M1-071','LA-017','M1-072','M1-073']],[950,['LA-016']],[2460,['M1-078','M1-079','M1-080','M1-081','LA-022']],[4790,['LA-025']]];
 function jrTick(dt){if(JR.old)JR.old(dt);if(!JR.on||M1.st!=='done')return;const p=JR.p=jrAt(PL.pos.x,PL.pos.z),S0=JR.said,far=jrFar();const mon=SR.mons.some(q=>!q.dead);
@@ -4856,7 +5031,7 @@ async function ferry(){P.freeze=true;hideHint('lgl');const v=VW(),A=[JR.B[0],JR.
  if(JR.fx)mapScene.remove(JR.fx);if(JR.ff)JR.ff.forEach(o=>mapScene.remove(o.m));JR.fx=JR.ff=null;{const i=DECKS.indexOf(JR.fd);if(i>=0)DECKS.splice(i,1);}P.lineHook=null;JR.boat.visible=true;sitPose(el,false);el.sit=0;actClear();ui().black.style.transition='none';ui().black.style.opacity='1';if(P.on)startM2();}
 for(const k in L)if(k.startsWith('LA-'))LN[k]={z:'hold'};
 for(const [k,v] of Object.entries({'M1-069':{f:'puzzled'},'M1-070':{f:'cheeky',c:[[0,'lean']]},'M1-082':{f:'puzzled'},'M1-083':{f:'dry'},'M1-084':{f:'cheeky',b:900}}))LN[k]=v;
-P.jr={JR,jrAt,jrPt,ferry,jrOn};
+P.spk=()=>({who:D.who,s:speechNow(),el:fst('elin').mo,co:fst('Corin').mo});P.jr={JR,jrAt,jrPt,ferry,jrOn};
 
 /* ===================== MISSION 2 — The Drowned Bell (Saltmarsh) =====================
    startM2 → m2Run: arrival → Moll and Jory → three echoes (echo1–3) → M2S: errand (3 breath-pods) → maskFit → theTower → shaft → dungeon (bell hall, 3 rooms, last lock) → Bellwether → the bell → Herald.
@@ -5813,22 +5988,23 @@ window.__PRO=PRO;window.__CAMR=CAMR;
    (measured to the ground, deck, roof or water below and just ahead, never "is he in the air"). A jump on the flat tops out at half that, so it can never start there.
    Clips come from Blender (tools/lantern_glide.py); the swing, the lean into a turn and the trailing legs are springs on top. The lantern goes where his hands are. */
 const LGL=(()=>{const C={"grab":{"sw":[0,0,-1,-3,-8,-16,-27,-43,-64,-91,-152,-273,-340,-262,-77,139,308,359,320,253,189,160],"rz":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ry":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"tRX":[160,170,190,200,172,105,20,-61,-125,-158,-137,-63,-20,-33,-65,-102,-131,-139,-122,-92,-63,-50],"tRY":[0,57,163,220,132,-32,-120,-94,-41,-3,0,0,0,0,0,0,0,0,0,0,0,0],"tRZ":[0,-26,-74,-100,-93,-76,-54,-30,-11,-1,0,0,0,0,0,0,0,0,0,0,0,0],"hRX":[50,97,196,281,282,122,-117,-321,-439,-490,-500,-469,-401,-315,-227,-148,-86,-53,-56,-86,-124,-154],"hRY":[0,91,259,350,282,148,50,17,3,0,0,0,0,0,0,0,0,0,0,0,0,0],"hRZ":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"lsX":[-1000,-653,-7,340,41,-666,-1500,-2215,-2721,-2965,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980],"lsY":[0,65,185,250,185,65,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"lsZ":[700,560,300,160,261,449,550,495,386,306,300,300,300,300,300,300,300,300,300,300,300,300],"leX":[-600,-846,-1304,-1550,-1536,-1455,-1250,-898,-504,-209,-95,-56,-50,-71,-121,-180,-226,-239,-224,-197,-171,-160],"lwX":[0,52,148,200,193,176,154,130,111,101,100,100,100,100,100,100,100,100,100,100,100,100],"rsX":[-800,-804,-830,-900,-1037,-1263,-1600,-2098,-2630,-2958,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980],"rsY":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"rsZ":[-800,-795,-778,-747,-700,-635,-550,-449,-356,-303,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300],"reX":[-600,-622,-678,-750,-822,-878,-900,-763,-472,-208,-95,-56,-50,-71,-121,-180,-226,-239,-224,-197,-171,-160],"rwX":[0,3,12,25,40,56,71,85,95,100,100,100,100,100,100,100,100,100,100,100,100,100],"lhX":[-850,-854,-865,-881,-902,-925,-950,-975,-998,-1019,-1035,-1046,-1050,-885,-497,-45,311,419,376,302,231,200],"lhZ":[50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50],"lkX":[1150,1161,1191,1231,1274,1313,1341,1350,1312,1225,1107,974,847,741,669,624,595,570,540,500,461,430],"laX":[200,200,202,205,209,214,221,230,241,254,269,287,307,330,355,384,413,443,472,498,520,537],"rhX":[-250,-263,-297,-348,-411,-480,-550,-616,-676,-727,-766,-791,-800,-686,-416,-103,144,219,188,134,83,60],"rhZ":[-50,-50,-50,-49,-49,-49,-48,-47,-47,-46,-45,-45,-44,-43,-43,-42,-41,-41,-41,-40,-40,-40],"rkX":[850,865,903,956,1015,1072,1119,1146,1145,1112,1056,989,923,869,837,826,825,823,808,771,717,662],"raX":[300,300,300,300,301,302,304,306,309,312,317,322,329,337,346,359,382,414,451,491,528,561],"ra":[0,0,0,0,6,100,450,746,923,996,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],"fl":[0,0,2,7,16,31,54,85,127,181,358,767,1000,985,941,873,784,678,563,457,380,350]},"hang":{"lsX":[-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980],"lsY":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"lsZ":[300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300],"leX":[-175,-178,-181,-184,-187,-189,-192,-194,-197,-199,-201,-203,-204,-206,-207,-208,-209,-209,-210,-210,-210,-210,-209,-209,-208,-207,-205,-204,-202,-200,-198,-196,-194,-191,-189,-186,-183,-180,-177,-174,-171,-168,-165,-161,-158,-155,-152,-148,-145,-142,-139,-136,-133,-131,-128,-126,-123,-121,-119,-117,-116,-114,-113,-112,-111,-111,-110,-110,-110,-110,-111,-111,-112,-113,-115,-116,-118,-120,-122,-124,-126,-129,-131,-134,-137,-140,-143,-146,-149,-152,-155,-159,-162,-165,-168,-172,-175],"lwX":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"rsX":[-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980,-2980],"rsY":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"rsZ":[-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300,-300],"reX":[-199,-201,-203,-204,-206,-207,-208,-209,-209,-210,-210,-210,-210,-209,-208,-208,-206,-205,-204,-202,-200,-198,-196,-194,-191,-188,-186,-183,-180,-177,-174,-171,-167,-164,-161,-158,-154,-151,-148,-145,-142,-139,-136,-133,-130,-128,-125,-123,-121,-119,-117,-116,-114,-113,-112,-111,-111,-110,-110,-110,-110,-111,-112,-112,-114,-115,-116,-118,-120,-122,-124,-126,-129,-132,-134,-137,-140,-143,-146,-149,-153,-156,-159,-162,-166,-169,-172,-175,-178,-181,-184,-187,-190,-192,-195,-197,-199],"rwX":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"sw":[160,165,170,175,179,184,189,193,197,202,206,209,213,216,219,222,225,227,229,231,232,234,234,235,235,235,234,234,232,231,229,227,225,222,219,216,213,209,206,202,197,193,189,184,179,175,170,165,160,155,150,145,141,136,131,127,123,118,114,111,107,104,101,98,95,93,91,89,88,86,86,85,85,85,86,86,88,89,91,93,95,98,101,104,107,111,114,118,123,127,131,136,141,145,150,155,160],"rz":[33,33,34,34,35,35,35,35,35,34,34,33,32,31,30,29,27,26,24,22,21,19,17,15,13,11,8,6,4,2,-1,-3,-5,-8,-10,-12,-14,-16,-18,-20,-22,-24,-25,-27,-28,-30,-31,-32,-33,-33,-34,-34,-35,-35,-35,-35,-35,-34,-34,-33,-32,-31,-30,-29,-27,-26,-24,-22,-21,-19,-17,-15,-13,-11,-8,-6,-4,-2,1,3,5,8,10,12,14,16,18,20,22,24,25,27,28,30,31,32,33],"ry":[19,22,25,28,31,33,36,38,40,42,43,45,46,47,48,49,50,50,50,50,49,49,48,47,46,45,43,41,39,37,35,33,30,27,25,22,19,16,13,9,6,3,0,-4,-7,-10,-13,-16,-19,-22,-25,-28,-31,-33,-36,-38,-40,-42,-43,-45,-46,-47,-48,-49,-50,-50,-50,-50,-49,-49,-48,-47,-46,-45,-43,-41,-39,-37,-35,-33,-30,-27,-25,-22,-19,-16,-13,-9,-6,-3,0,4,7,10,13,16,19],"tRX":[-33,-35,-37,-40,-42,-44,-46,-49,-51,-53,-55,-58,-60,-62,-64,-66,-68,-70,-72,-74,-75,-77,-78,-80,-81,-82,-83,-83,-84,-84,-85,-85,-85,-85,-85,-84,-84,-83,-82,-81,-80,-79,-77,-76,-74,-72,-71,-69,-67,-65,-63,-60,-58,-56,-54,-51,-49,-47,-45,-42,-40,-38,-36,-34,-32,-30,-28,-26,-25,-23,-22,-20,-19,-18,-17,-17,-16,-16,-15,-15,-15,-15,-15,-16,-16,-17,-18,-19,-20,-21,-23,-24,-26,-28,-29,-31,-33],"tRZ":[27,26,25,24,23,22,20,19,17,16,14,12,10,9,7,5,3,1,-1,-3,-5,-7,-9,-11,-12,-14,-16,-18,-19,-21,-22,-23,-24,-26,-27,-27,-28,-29,-29,-30,-30,-30,-30,-30,-30,-29,-29,-28,-27,-26,-25,-24,-23,-22,-20,-19,-17,-16,-14,-12,-10,-9,-7,-5,-3,-1,1,3,5,7,9,11,12,14,16,18,19,21,22,23,24,26,27,27,28,29,29,30,30,30,30,30,30,29,29,28,27],"hRX":[-101,-103,-105,-108,-110,-113,-116,-119,-122,-125,-128,-131,-134,-138,-141,-144,-147,-151,-154,-157,-160,-163,-166,-168,-171,-174,-176,-178,-180,-182,-184,-185,-186,-188,-188,-189,-190,-190,-190,-190,-189,-189,-188,-187,-186,-184,-183,-181,-179,-177,-175,-172,-170,-167,-164,-161,-158,-155,-152,-149,-146,-142,-139,-136,-133,-129,-126,-123,-120,-117,-114,-112,-109,-106,-104,-102,-100,-98,-96,-95,-94,-92,-92,-91,-90,-90,-90,-90,-91,-91,-92,-93,-94,-96,-97,-99,-101],"hRY":[72,76,80,84,87,90,93,95,97,98,99,100,100,100,99,98,96,94,92,89,86,82,78,74,70,65,60,54,49,43,37,31,24,18,12,5,-1,-8,-14,-21,-27,-33,-40,-45,-51,-57,-62,-67,-72,-76,-80,-84,-87,-90,-93,-95,-97,-98,-99,-100,-100,-100,-99,-98,-96,-94,-92,-89,-86,-82,-78,-74,-70,-65,-60,-54,-49,-43,-37,-31,-24,-18,-12,-5,1,8,14,21,27,33,40,45,51,57,62,67,72],"hRZ":[0,-2,-4,-6,-8,-10,-11,-13,-15,-17,-18,-20,-21,-23,-24,-25,-26,-27,-28,-28,-29,-29,-30,-30,-30,-30,-30,-29,-29,-28,-28,-27,-26,-25,-24,-23,-21,-20,-18,-17,-15,-13,-11,-10,-8,-6,-4,-2,0,2,4,6,8,10,11,13,15,17,18,20,21,23,24,25,26,27,28,28,29,29,30,30,30,30,30,29,29,28,28,27,26,25,24,23,21,20,18,17,15,13,11,10,8,6,4,2,0],"lhX":[116,123,130,137,145,153,161,169,177,186,194,203,211,220,228,236,244,252,260,267,274,281,288,294,299,305,309,314,318,321,324,326,328,329,330,330,330,329,327,325,322,319,315,311,307,301,296,290,284,277,270,263,255,247,239,231,223,214,206,197,189,180,172,164,156,148,140,133,126,119,112,106,101,95,91,86,82,79,76,74,72,71,70,70,70,71,73,75,78,81,85,89,93,99,104,110,116],"lkX":[275,278,282,286,291,296,302,308,315,322,330,338,346,355,364,373,382,392,402,412,421,431,441,451,460,469,479,487,496,504,512,520,527,534,540,545,551,555,559,562,565,567,569,570,570,569,568,567,565,562,558,554,549,544,538,532,525,518,510,502,494,485,476,467,458,448,438,428,419,409,399,389,380,371,361,353,344,336,328,320,313,306,300,295,289,285,281,278,275,273,271,270,270,271,272,273,275],"laX":[453,451,451,450,450,451,451,453,454,456,459,462,465,469,473,477,482,487,492,497,503,509,515,521,527,534,540,547,553,560,566,573,579,585,591,597,603,608,613,618,623,627,631,635,638,641,644,646,647,649,649,650,650,649,649,647,646,644,641,638,635,631,627,623,618,613,608,603,597,591,585,579,573,566,560,553,547,540,534,527,521,515,509,503,497,492,487,482,477,473,469,465,462,459,456,454,453],"rhX":[-74,-69,-64,-58,-51,-45,-37,-30,-22,-13,-5,4,14,23,33,42,52,62,72,81,91,101,110,119,128,137,145,153,160,167,174,180,186,191,195,199,203,205,207,209,210,210,209,208,207,204,201,198,194,189,184,178,171,165,157,150,142,133,125,116,106,97,87,78,68,58,48,39,29,19,10,1,-8,-17,-25,-33,-40,-47,-54,-60,-66,-71,-75,-79,-83,-85,-87,-89,-90,-90,-89,-88,-87,-84,-81,-78,-74],"rkX":[464,462,461,460,460,461,462,464,467,470,474,479,484,490,496,503,511,519,527,536,545,554,564,574,584,594,604,615,625,636,646,656,666,676,686,695,704,713,721,729,737,744,750,756,761,766,770,773,776,778,779,780,780,779,778,776,773,770,766,761,756,750,744,737,729,721,713,704,695,686,676,666,656,646,636,625,615,604,594,584,574,564,554,545,536,527,519,511,503,496,490,484,479,474,470,467,464],"raX":[525,521,517,514,511,508,506,504,502,501,500,500,500,501,502,503,505,507,510,513,516,520,524,529,533,538,544,549,555,561,567,573,580,586,593,599,606,612,619,625,631,637,643,649,655,660,665,670,675,679,683,686,689,692,694,696,698,699,700,700,700,699,698,697,695,693,690,687,684,680,676,671,667,662,656,651,645,639,633,627,620,614,607,601,594,588,581,575,569,563,557,551,545,540,535,530,525],"lhZ":[50,51,53,54,55,56,58,59,60,61,62,63,64,65,66,67,67,68,68,69,69,70,70,70,70,70,70,70,69,69,68,68,67,67,66,65,64,63,62,61,60,59,58,56,55,54,53,51,50,49,47,46,45,44,42,41,40,39,38,37,36,35,34,33,33,32,32,31,31,30,30,30,30,30,30,30,31,31,32,32,33,33,34,35,36,37,38,39,40,41,42,44,45,46,47,49,50],"rhZ":[-40,-39,-37,-36,-35,-34,-32,-31,-30,-29,-28,-27,-26,-25,-24,-23,-23,-22,-22,-21,-21,-20,-20,-20,-20,-20,-20,-20,-21,-21,-22,-22,-23,-23,-24,-25,-26,-27,-28,-29,-30,-31,-32,-34,-35,-36,-37,-39,-40,-41,-43,-44,-45,-46,-48,-49,-50,-51,-52,-53,-54,-55,-56,-57,-57,-58,-58,-59,-59,-60,-60,-60,-60,-60,-60,-60,-59,-59,-58,-58,-57,-57,-56,-55,-54,-53,-52,-51,-50,-49,-48,-46,-45,-44,-43,-41,-40],"ra":[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],"fl":[350,360,370,379,389,397,405,412,418,423,427,429,430,429,427,423,418,412,405,397,389,379,370,360,350,340,330,321,311,303,295,288,282,277,273,271,270,271,273,277,282,288,295,303,311,321,330,340,350,360,370,379,389,397,405,412,418,423,427,429,430,429,427,423,418,412,405,397,389,379,370,360,350,340,330,321,311,303,295,288,282,277,273,271,270,271,273,277,282,288,295,303,311,321,330,340,350]},"land":{"lsX":[-2980,-2825,-2472,-2093,-1781,-1501,-1205,-847,-435,-50,222,298,246,155,69,30],"lsY":[0,5,18,38,62,89,117,143,167,185,197,199,160,93,29,0],"lsZ":[300,310,332,357,377,391,399,395,345,271,205,179,174,171,170,170],"leX":[-160,-314,-653,-991,-1215,-1341,-1393,-1400,-1398,-1391,-1373,-1337,-1130,-796,-487,-350],"lwX":[100,99,95,90,82,74,65,55,45,35,26,18,10,5,1,0],"rsX":[-2980,-2671,-1993,-1319,-870,-604,-457,-366,-293,-234,-188,-153,-128,-111,-103,-100],"rsY":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"rsZ":[-300,-366,-506,-632,-706,-740,-749,-747,-713,-651,-571,-482,-396,-322,-270,-250],"reX":[-160,-389,-777,-898,-864,-803,-736,-680,-637,-605,-582,-566,-557,-552,-550,-550],"rwX":[100,99,95,90,82,74,65,55,45,35,26,18,10,5,1,0],"sw":[160,110,27,0,0,0,0,0,0,0,0,0,0,0,0,0],"tRX":[-50,60,257,353,382,396,400,396,360,296,220,146,85,39,10,0],"hRX":[-160,-166,-177,-178,-151,-108,-66,-43,-29,-18,-11,-5,-2,-1,0,0],"lhX":[200,-156,-758,-949,-936,-902,-846,-764,-658,-538,-411,-287,-175,-84,-22,0],"lkX":[420,708,1195,1350,1342,1315,1256,1153,1007,831,640,450,276,133,36,0],"laX":[550,256,-242,-399,-388,-363,-329,-288,-241,-193,-145,-99,-60,-28,-8,0],"rhX":[60,-151,-507,-619,-606,-577,-533,-475,-405,-328,-248,-172,-105,-50,-13,0],"rkX":[620,800,1103,1200,1190,1160,1102,1007,876,721,554,389,238,114,31,0],"raX":[600,275,-275,-449,-436,-409,-370,-323,-271,-217,-163,-112,-67,-32,-8,0],"lhZ":[50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50],"rhZ":[-40,-40,-40,-41,-42,-43,-44,-45,-45,-46,-47,-48,-49,-50,-50,-50],"ra":[1000,975,911,822,719,604,479,346,213,98,21,0,0,0,0,0],"fl":[350,396,475,495,417,286,156,74,30,8,1,0,0,0,0,0],"rz":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ry":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"tRY":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"tRZ":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"hRY":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"hRZ":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}};
-const O={JUMP:11.2,MIN:5.0,LEAP:28,CD:5,AIRT:7,cd:0,lp:0,mine:0,g:0,t:0,tl:0,want:0,no:0,ra:0,fl:0,v:[0,0],sw:[0,0],ro:[0,0],turn:0,n:0,own:null};
+const O={JUMP:11.2,MIN:5.0,LEAP:28,CD:360,MAX:3,ch:3,AIRT:7,cd:0,lp:0,mine:0,g:0,t:0,tl:0,want:0,no:0,ra:0,fl:0,v:[0,0],sw:[0,0],ro:[0,0],turn:0,n:0,own:null};
 O.has=()=>PRO.on?!!(PRO.hasLantern&&PRO.hasLantern()):true;
 const floor=(x,z,y)=>{let f=Math.max(SH(x,z),wlAt(x,z));const d=deckAt(x,z,y);if(d!=null)f=Math.max(f,d);const p=propGround(x,z,y);return p>-1e8?Math.max(f,p):f;};
 /* clear air under him, here and where he is heading */
 O.clear=(x,z,here)=>{const a=PL.yaw;let f=here==null?floor(x,z,PL.y):here;for(const r of [.8,1.8])f=Math.max(f,floor(x+Math.sin(a)*r,z+Math.cos(a)*r,PL.y));return PL.y-f;};
 O.can=(x,z,h)=>PL.air&&!PL.glide&&!PL.climb&&!PL.water&&O.no<=0&&PL.vy<5&&!(PL.stunT>0)&&!(PRO.on&&(PRO.freeze||PRO.dv))&&O.has()&&O.clear(x,z,h)>=O.MIN;
-/* THE LANTERN LEAP: Space jumps, Space again in the air and the lantern hauls him straight up (about 15 m), then he hangs from it and glides. Nothing to hold down. Let go with Space, or it carries him to the ground. O.CD seconds before the next one. Not indoors, in caves or in the tower's rooms. */
-O.canLeap=(x,z)=>O.cd<=0&&PL.air&&!PL.glide&&!PL.climb&&!PL.water&&!(PL.stunT>0)&&!curIn&&!CAMIN&&PL.y<200&&!(PRO.on&&(PRO.freeze||PRO.dv||PRO.rmB||PRO.altR))&&O.has()&&!inCave(x,z);
+/* THE LANTERN LEAP: Space jumps, Space again in the air and the lantern hauls him straight up (about 15 m), then he hangs from it and glides. Nothing to hold down. Let go with Space, or it carries him to the ground. Three leaps (O.MAX); when the third is gone the light is spent and all three come back together after O.CD seconds. The plain glide off a height never runs out. Not indoors, in caves or in the tower's rooms. */
+O.canLeap=(x,z)=>O.ch>0&&PL.air&&!PL.glide&&!PL.climb&&!PL.water&&!(PL.stunT>0)&&!curIn&&!CAMIN&&PL.y<200&&!(PRO.on&&(PRO.freeze||PRO.dv||PRO.rmB||PRO.altR))&&O.has()&&!inCave(x,z);
 O.take=()=>{O.want=0;PL.glide=true;O.t=0;O.tl=0;O.go=0;O.g=0;/* faster than his sprint, also where the road lends him its pace */O.V=Math.max(12.5,SPRINT*1.2*(PRO.on&&PRO.spdK||1));const q=Math.min(O.V*WSC.cs,Math.hypot(PL.pos.x-O.px,PL.pos.z-O.pz)/Math.max(O.pd||.016,.004));O.v=[Math.sin(PL.yaw)*q,Math.cos(PL.yaw)*q];O.sw=[0,0];O.ro=[0,0];};
-O.leap=()=>{O.take();O.lp=1;O.mine=1;PL.vy=O.LEAP*WSC.cs;sfxN(.7,300,2600,.8,.22);sfx(196,784,.55,'sine',.12);sfx(294,1176,.8,'sine',.06);if(PRO.on)PRO.shake=Math.max(PRO.shake,.18);for(let i=0;i<16;i++){const a=i/16*6.283;dust(PL.pos.x+Math.cos(a)*.5,PL.y-.1,PL.pos.z+Math.sin(a)*.5,1.2);if(i%2)fxPuff(PL.pos.x+Math.cos(a)*.8,PL.y+.2,PL.pos.z+Math.sin(a)*.8,1,0xffd070,.8);}};
+O.leap=()=>{O.ch--;O.take();O.lp=1;O.mine=1;PL.vy=O.LEAP*WSC.cs;sfxN(.7,300,2600,.8,.22);sfx(196,784,.55,'sine',.12);sfx(294,1176,.8,'sine',.06);if(PRO.on)PRO.shake=Math.max(PRO.shake,.18);for(let i=0;i<16;i++){const a=i/16*6.283;dust(PL.pos.x+Math.cos(a)*.5,PL.y-.1,PL.pos.z+Math.sin(a)*.5,1.2);if(i%2)fxPuff(PL.pos.x+Math.cos(a)*.8,PL.y+.2,PL.pos.z+Math.sin(a)*.8,1,0xffd070,.8);}};
 /* the ring beside the hearts: full = ready */
 O.ring=()=>{let e=O.el;if(!e){if(!O.has()||!play)return;e=O.el=document.createElement('div');e.title='Lantern leap';e.style.cssText='position:absolute;left:50%;bottom:26px;margin-left:-21px;width:42px;height:42px;border-radius:50%;z-index:4;pointer-events:none;transition:opacity .4s;display:grid;place-items:center';e.innerHTML='<div style="width:32px;height:32px;border-radius:50%;background:rgba(14,18,26,.92);display:grid;place-items:center"><div style="width:11px;height:14px;border-radius:4px 4px 5px 5px;border:2px solid #d9b26a"></div></div>';hud.parentNode.appendChild(e);}
- const on=play&&O.has()&&!(PRO.on&&(PRO.freeze||PRO.dv)),k=1-O.cd/O.CD,full=O.cd<=0;e.style.display=on?'grid':'none';if(!on)return;const st=Math.round(k*40);if(st===O.rs&&full===O.rf)return;O.rs=st;O.rf=full;e.style.background='conic-gradient(#ffd070 '+k*360+'deg,rgba(255,255,255,.18) 0deg)';e.style.opacity=full?.9:.75;e.firstChild.firstChild.style.background=full?'#ffd070':'transparent';};
-O.air=(dt,x,z,h)=>{O.pd=dt;if(!PL.glide)O.cd=Math.max(0,O.cd-dt);O.ring();O.no=Math.max(0,O.no-dt);O.want=Math.max(0,O.want-dt);if(!PL.air)O.want=0;if(PL.glide&&PL.stunT>0)O.drop();if(O.want>0&&O.can(x,z,h)){O.take();O.mine=0;sfxN(.35,500,1500,.7,.14);}O.px=x;O.pz=z;
+ const on=play&&O.has()&&!(PRO.on&&(PRO.freeze||PRO.dv)),full=O.ch>0,k=1-O.cd/O.CD;e.style.display=on?'grid':'none';if(!on)return;const st=full?O.ch:10+Math.ceil(O.cd);if(st===O.rs)return;O.rs=st;/* three lit thirds, one for each leap left; spent: one slow ring and the time to go */
+ e.style.background=full?'conic-gradient('+[0,1,2].map(i=>(i<O.ch?'#ffd070 ':'rgba(255,255,255,.18) ')+(i*120+7)+'deg '+(i*120+113)+'deg,transparent '+(i*120+113)+'deg '+(i*120+127)+'deg').join(',')+')':'conic-gradient(#b9975a '+k*360+'deg,rgba(255,255,255,.18) 0deg)';e.style.opacity=full?.9:.75;e.firstChild.firstChild.style.background=full?'#ffd070':'transparent';if(!O.tm){O.tm=document.createElement('div');O.tm.style.cssText='position:absolute;top:-17px;left:-20px;width:82px;text-align:center;font:600 11px system-ui;color:#fff;text-shadow:0 1px 2px #000';e.appendChild(O.tm);}O.tm.textContent=full?'':Math.floor(O.cd/60)+':'+String(Math.floor(O.cd%60)).padStart(2,'0');};
+O.air=(dt,x,z,h)=>{O.pd=dt;if(!PL.glide&&O.cd>0){O.cd=Math.max(0,O.cd-dt);if(O.cd<=0){O.ch=O.MAX;[392,588,784].forEach((f,i)=>sfx(f,f*1.01,.9,'sine',.05,0,i*.12));}}O.ring();O.no=Math.max(0,O.no-dt);O.want=Math.max(0,O.want-dt);if(!PL.air)O.want=0;if(PL.glide&&PL.stunT>0)O.drop();if(O.want>0&&O.can(x,z,h)){O.take();O.mine=0;sfxN(.35,500,1500,.7,.14);}O.px=x;O.pz=z;
  const b=document.getElementById('pJump');if(!(PRO.on&&PRO.dv)){const l=PL.glide?'Let go':O.has()&&PL.air&&(O.can(x,z,h)||O.canLeap(x,z))?'Lantern':'Jump';if(b.textContent!==l)b.textContent=l;b.style.borderColor=l==='Jump'?'rgba(255,255,255,.4)':'rgba(255,208,110,.95)';}};
-O.spend=()=>{if(O.mine)O.cd=O.CD;O.mine=O.lp=0;};O.drop=()=>{O.spend();PL.glide=false;O.no=.45;O.go=0;PL.vy=Math.min(PL.vy,0);};
+O.spend=()=>{if(O.mine&&O.ch<=0&&O.cd<=0)O.cd=O.CD;O.mine=O.lp=0;};O.drop=()=>{O.spend();PL.glide=false;O.no=.45;O.go=0;PL.vy=Math.min(PL.vy,0);};
 O.steer=(dt,dx,dz,m)=>{const k=Math.min(1,O.t/.5),V=(O.V||12.5)*WSC.cs,f=[Math.sin(PL.yaw),Math.cos(PL.yaw)],to=m>.05?[dx*V,dz*V]:[f[0]*2.6*WSC.cs,f[1]*2.6*WSC.cs],a=1-Math.exp(-dt*(m>.05?2.4:.8)*k),o=O.v.slice();O.v[0]+=(to[0]-O.v[0])*a;O.v[1]+=(to[1]-O.v[1])*a;
  const sp=Math.hypot(O.v[0],O.v[1]);let w=0;if(sp>.6){const d=wrapA(Math.atan2(O.v[0],O.v[1])-PL.yaw);w=d*Math.min(1,dt*4.5);PL.yaw+=w;}
  /* his body is a weight on a string: it lags behind when he speeds up, swings out when he turns */

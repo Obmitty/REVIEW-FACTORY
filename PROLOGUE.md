@@ -143,11 +143,11 @@ Swim down to 3 fallen posts and raise each one.
 P064 GARRICK: Hammer, lad. I'll keep them off you. Mostly.
 Hammer planks at 3 points while a small rift opens on the bridge and spawns a wave. Clear the wave, finish the bridge.
 
-[SEND-OFF — whole village gathers at the bridge]
+[THE LETTER AND THE GOODBYE — changed 26 Dec 2026, see the end of this file: Hollis alone gives him the bag and the letter; the village says goodbye after Maud's quest]
 P065 ELSIE: Here.
 P066 CORIN: That's Dad's.
 P067 ELSIE: It was. Now it's a courier's bag, and you're the courier. So.
-P068 ELSIE: Bring it back in one piece. Both of you.
+P068 ELSIE: Bring it back in one piece. And yourself.
 P069 CORIN: That's the plan.
 P070 PIP: If you see a monster, hit it with the stick.
 P071 CORIN: It's a sword now.
@@ -264,3 +264,203 @@ LA-043 THE LANTERN: Wait till the mouth lifts, then strike underneath. Shortest 
 The last lock
 LA-044 THE LANTERN: Water, current, bell. You've met them all.
 LA-045 THE LANTERN: Raise the water. Open the shutter. When the bell tips, strike underneath.
+
+=== ADDED 26 DEC 2026: HOME AGAIN, THE GOODBYE, THE JOURNEY TALKS ===
+Order: Hollis alone (P088, P089, P073–P077) → shrine → home, sunset (M1-085–105) → next morning, goodbye (P065–P072, M1-106–108).
+
+[HOLLIS, THE LETTER]
+P088 HOLLIS: Your mum sent this down for you.
+P089 HOLLIS: She knows whose it is. Put it on.
+
+[CHANGED ON THE ROAD]
+M1-022 CORIN: After all that running? I'm starving.
+M1-023 ELIN: Are you? ...I'm fine.
+
+[HOME, AND THE GOODBYE]
+M1-085 CORIN: I've got to go home first. I can't just not turn up.
+M1-086 ELIN: Is it far?
+M1-087 CORIN: Just over the bridge.
+M1-088 PIP: He's back! Corin's back!
+M1-089 HOLLIS: Did she get it?
+M1-090 CORIN: She got it. And I got this.
+M1-091 HOLLIS: That's never come off its hook. Not in my lifetime.
+M1-092 CORIN: Seren made five promises. He never got to keep them. Maud says it has to be me.
+M1-093 NELL: Where?
+M1-094 CORIN: Saltmarsh first. Then the quarries, the forest and the mountain.
+M1-095 WILF: That's not a delivery. That's the whole Reach.
+M1-096 GARRICK: And that shuts that thing, does it?
+M1-097 CORIN: I don't know. Maud's got a guess. She wouldn't tell me what.
+M1-098 PIP: Who's she?
+M1-099 ELIN: Elin. I'm going with him.
+M1-100 CORIN: I didn't ask her to.
+M1-101 ELSIE: Have you eaten, love?
+M1-102 ELIN: I'm fine. Thank you.
+M1-103 ELSIE: How long will you be gone?
+M1-104 CORIN: I don't know, Mum.
+M1-105 ELSIE: Then give me that bag. That strap won't last the week.
+M1-106 CORIN: You mended it. ...It's still Dad's, though.
+M1-107 HOLLIS: All I gave you was a letter.
+M1-108 CORIN: Next time, send Wilf.
+
+[JOURNEY TALKS — in this order, each heard once]
+
+(cushion)
+TK-001 ELIN: So you just hang it on your belt? Seren's lantern?
+TK-002 CORIN: Where else would I put it?
+TK-003 ELIN: I don't know. A cushion.
+TK-004 THE LANTERN: I'd have liked a cushion.
+
+(fences)
+TK-005 CORIN: Do you always sit on fences?
+TK-006 ELIN: Only the good ones.
+TK-007 CORIN: What makes a good fence?
+TK-008 ELIN: You can see who's coming.
+TK-009 THE LANTERN: That was a good fence.
+TK-010 CORIN: Not you as well.
+TK-011 ELIN: Not me as well what?
+
+(the strap)
+TK-012 ELIN: What was he like? Your dad.
+TK-013 CORIN: Don't know. I was a baby. He went out on a delivery and he didn't come back.
+TK-014 ELIN: And the strap?
+TK-015 CORIN: It came back like that. Mum won't say how. I stopped asking.
+TK-016 ELIN: You could ask again.
+TK-017 CORIN: I could. Then I'd know.
+
+(sleep)
+TK-018 CORIN: Do you sleep?
+TK-019 THE LANTERN: I go out. It's not the same.
+TK-020 CORIN: Does it hurt?
+TK-021 THE LANTERN: Only when people blow on me.
+
+(Gerald)
+TK-022 ELIN: When it gets dark, look for three stars in a row. I've named them.
+TK-023 CORIN: They've already got names.
+TK-024 ELIN: Not good ones. That's Gerald, Big Gerald, and the one that follows them about.
+TK-025 CORIN: What's that one called?
+TK-026 ELIN: Corin.
+
+(bread)
+TK-027 THE LANTERN: What does bread taste of?
+TK-028 CORIN: Bread.
+TK-029 THE LANTERN: Helpful.
+TK-030 CORIN: Sort of warm. A bit salty. Nell always burns the bottoms.
+TK-031 THE LANTERN: I'd forgotten burnt bottoms.
+TK-032 ELIN: Are you describing bread to your lantern?
+
+(by summer)
+TK-033 CORIN: Does anyone know you're out here?
+TK-034 ELIN: My dad's away. He said he'd be home by summer.
+TK-035 CORIN: Which summer?
+TK-036 ELIN: He's not very good with dates.
+TK-037 CORIN: You could leave him a note.
+TK-038 ELIN: I used to wait by the door. Then one day I went for a walk instead.
+TK-039 THE LANTERN: Keep walking, lad.
+
+(the goose)
+TK-040 ELIN: Does anyone pay you for this?
+TK-041 CORIN: For saving the Reach?
+TK-042 ELIN: For carrying things.
+TK-043 CORIN: Two shards a parcel. Three if it's alive.
+TK-044 ELIN: What was alive?
+TK-045 CORIN: A goose. I should have asked for ten.
+
+(voices)
+TK-046 CORIN: You said Morvane was Seren's student. What was he like, before?
+TK-047 THE LANTERN: Funny, if you'd believe it. He did voices.
+TK-048 CORIN: Morvane did voices?
+TK-049 THE LANTERN: He'd do the whole council, one after another. Seren had to leave the room once.
+TK-050 CORIN: So what happened?
+TK-051 THE LANTERN: One day he stopped doing the voices.
+
+(the bell)
+TK-052 ELIN: I keep humming that bell. I don't think I've got it right.
+TK-053 THE LANTERN: She's got it right.
+TK-054 CORIN: You've got it right.
+TK-055 ELIN: How would you know?
+TK-056 CORIN: I've got a good ear.
+TK-057 THE LANTERN: He has not.
+
+(waiting)
+TK-058 CORIN: That last one waited before it went for me. Did you see?
+TK-059 ELIN: Maybe it was tired.
+TK-060 CORIN: Monsters don't get tired.
+TK-061 THE LANTERN: Everything gets tired.
+TK-062 CORIN: What are they, really?
+TK-063 THE LANTERN: Ask me by a fire some time. When you're sitting down.
+
+(princess)
+TK-064 ELIN: Your sister asked me if I was a princess.
+TK-065 CORIN: What did you say?
+TK-066 ELIN: I said no. She looked relieved.
+TK-067 CORIN: She doesn't trust them. She thinks they never carry anything.
+
+(the hat)
+TK-068 ELIN: Are you scared?
+TK-069 CORIN: Of the big ones? A bit.
+TK-070 ELIN: Of any of it.
+TK-071 CORIN: I'm scared of somebody knocking on Mum's door with his hat in his hands. She's done that once.
+TK-072 ELIN: Then go home after.
+TK-073 CORIN: I will. I said I would.
+TK-074 THE LANTERN: So did he.
+TK-075 CORIN: Who did?
+TK-076 THE LANTERN: Mind the roots.
+
+(holding on)
+TK-077 CORIN: When you pull me up in the air like that, what are you holding on to?
+TK-078 THE LANTERN: I try not to think about it.
+TK-079 CORIN: That's not funny.
+TK-080 THE LANTERN: No.
+
+(the whistle)
+TK-081 ELIN: My brother could whistle through his nose.
+TK-082 CORIN: Could he do a tune?
+TK-083 ELIN: One. Badly. Every single morning.
+TK-084 CORIN: Where's he now?
+TK-085 ELIN: Grown up, I expect.
+TK-086 CORIN: You expect?
+TK-087 ELIN: It's been a while.
+
+(the goat)
+TK-088 ELIN: Have you really never broken one? A promise?
+TK-089 CORIN: I told Pip I'd get her a goat.
+TK-090 ELIN: And did you?
+TK-091 CORIN: I'm still looking. It's not broken if you're still looking.
+TK-092 THE LANTERN: No. I suppose it isn't.
+
+(just a lamp)
+TK-093 CORIN: How long have you known Maud?
+TK-094 THE LANTERN: Thirty years. She uses the wrong cloth.
+TK-095 CORIN: Is she always like that?
+TK-096 THE LANTERN: She talks to me at night, when she thinks I'm just a lamp.
+TK-097 CORIN: What does she say?
+TK-098 THE LANTERN: That's hers.
+
+(the rope)
+TK-099 CORIN: How does a promise hold a person in place?
+TK-100 THE LANTERN: Promise somebody something. You'll feel it pull until it's done.
+TK-101 CORIN: I thought that was just guilt.
+TK-102 THE LANTERN: Same rope.
+TK-103 CORIN: And if it never gets done?
+TK-104 THE LANTERN: Then somebody's left standing there, holding the other end.
+
+(the cook)
+TK-105 CORIN: If you could do anything, what would you be?
+TK-106 ELIN: A cook.
+TK-107 CORIN: You don't eat.
+TK-108 ELIN: That's why I'd be good at it. Nothing would go missing.
+
+(a draught)
+TK-109 CORIN: You flicker when she walks next to me.
+TK-110 THE LANTERN: It's a draught.
+TK-111 CORIN: There isn't a draught.
+TK-112 THE LANTERN: Then I'm old.
+TK-113 ELIN: Who's old?
+TK-114 CORIN: Nobody.
+
+(a bird)
+TK-115 ELIN: When this is over, I want...
+TK-116 CORIN: What?
+TK-117 ELIN: Nothing. There was a bird.
+TK-118 CORIN: I didn't see a bird.
+TK-119 ELIN: It was very quick.

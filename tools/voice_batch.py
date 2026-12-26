@@ -5,7 +5,7 @@ Prints the length and speed of every line and how well the heard words match the
 import json,sys,re,os,wave,difflib,subprocess
 import numpy as np
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));src=open(ROOT+'/index.html',encoding='utf8').read();L={}
-for m in re.finditer(r"'?((?:P\d{3}|(?:M1|M2|LA)-\d{3})[abc]?)'?:\[[\"'][^\"']+[\"'],\"((?:[^\"\\]|\\.)*)\"\]",src):L[m.group(1)]=m.group(2)
+for m in re.finditer(r"'?((?:P\d{3}|(?:M1|M2|LA|TK)-\d{3})[abc]?)'?:\[[\"'][^\"']+[\"'],\"((?:[^\"\\]|\\.)*)\"\]",src):L[m.group(1)]=m.group(2)
 nm=lambda t:re.sub(r'[^a-z]','',t.lower())
 FX={'lantern':',aecho=0.92:0.5:38|83:0.16|0.09,treble=g=1.5:f=5200','echo':',aecho=0.9:0.6:60|130|210:0.2|0.13|0.07'}
 for B in json.load(open(sys.argv[1])):

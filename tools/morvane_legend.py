@@ -31,9 +31,9 @@ for nm,o in OB.items():
             d=GRIP.z-.10-p.z
             if d>0:p.z=GRIP.z-.10-d*1.34;p.x*=1.22
         elif b.startswith('upper_arm') and p.z>1.60:     # pauldrons
-            s=1 if p.x>0 else -1;c=Vector((s*.33,0,1.74));q=p-c;k=1.30;v.co=c+Vector((q.x*k+s*.035,q.y*k,q.z*k+.03))
+            s=1 if p.x>0 else -1;c=Vector((s*.33,0,1.74));q=p-c;k=1.36;v.co=c+Vector((q.x*k+s*.050,q.y*k,q.z*k+.03))
         elif b=='head' and p.z>2.30:p.z=2.30+(p.z-2.30)*1.75;p.x*=1.06;p.y*=1.06
-        elif b=='chest' and p.z>1.45:p.x*=1.07;p.y*=1.05
+        elif b=='chest' and p.z>1.45:p.x*=1.13;p.y*=1.08
 def addmesh(mat,verts,faces,weights):
     """new part on an existing material; weights = {bone:w} or fn(co)->{bone:w}"""
     o=OB[mat];me=bpy.data.meshes.new('n');me.from_pydata(verts,[],faces);me.update()
@@ -151,7 +151,7 @@ def body(h=(0,0,0),r=(0,0,0),c=(0,0,0),hd=(0,0,0),fl=(0,0,0,0),fr=(0,0,0,0),sw=N
         sh=C@S['upper_arm.'+sd].translation
         if sd=='L' and lh is not None:w=Vector(lh);hm=None
         else:hm=DS@S0['hand.'+sd];w=hm.translation.copy()
-        pole=(C.to_3x3()@Vector((s*.75,.55,-.35)));e=two(M,'upper_arm.'+sd,'forearm.'+sd,sh,w,pole,*ARM)
+        pole=(C.to_3x3()@Vector((s*.22,.85,-.40)));e=two(M,'upper_arm.'+sd,'forearm.'+sd,sh,w,pole,*ARM)
         if hm is None:hm=aim('hand.'+sd,e,e+(e-M['forearm.'+sd].translation))
         elif sd=='R' and (e-w).length>.004:M['sword']=Matrix.Translation(e-w)@M['sword']
         hm=hm.copy();hm.translation=e;M['hand.'+sd]=hm
@@ -178,19 +178,21 @@ def mixk(t,ks):
     return o
 HILT=lambda sw:(swordD(*sw)@S0['hand.L']).translation
 PL=((0,-.33,1.16),(0,0,-1),(1,0,0))                      # planted in front
-LOW=((-.50,-.02,1.12),(-.16,.72,-.80),(.30,.85,.55))     # carried low at his right, point trailing behind
-LHs=(.46,-.05,1.10)
+# Tim, 26 Dec 2026: no elbows sticking out. Both arms hang straight and a little away from the body (targets lie out of reach on purpose, so two() straightens them); the sword trails behind, point just clear of the ground
+LOW=((-.74,.02,.40),(-.10,.80,-.50),(.30,.85,.55))
+LHs=(.72,-.02,.40)
 br=lambda t,k=1:math.sin(t*2*math.pi*k)
 def c_carry(t):return dict(h=(0,0,-.03-.010*br(t)),r=(D(3),D(-6),0),c=(D(4)+D(1.6)*br(t),D(-4),0),hd=(D(-3)+D(1)*br(t+.1),D(8),0),fl=(.05,-.10,0),fr=(-.06,.14,0),sw=((LOW[0][0],LOW[0][1],LOW[0][2]+.008*br(t)),LOW[1],LOW[2]),lh=(LHs[0],LHs[1],LHs[2]+.008*br(t)))
-STEP,ST=1.02,.64
+STEP,ST=1.18,.62
 def foot(p):
     p%=1
     if p<ST:q=p/ST;roll=ss(.62,1,q);return -STEP/2+STEP*q-.10*roll,0,D(-16)*(1-ss(0,.14,q))+D(38)*roll
     q=(p-ST)/(1-ST);k=ss(0,1,q);return STEP/2-.10*(1-q)-STEP*k,.17*math.sin(math.pi*q)**1.2,D(38)*(1-ss(0,.45,q))-D(16)*ss(.55,1,q)
 def c_walk(t):
-    a=2*math.pi*t;y1,z1,p1=foot(t);y2,z2,p2=foot(t+.5);dip=.045*math.cos(2*a-.9)
-    return dict(h=(.05*math.sin(a+.4),0,-.10+dip),r=(D(6),D(10)*math.cos(a),D(3)*math.sin(a)),c=(D(6)+D(2.5)*math.cos(2*a-.6),-D(17)*math.cos(a),-D(4)*math.sin(a)),hd=(D(-9)-D(2)*math.cos(2*a-.6),D(7)*math.cos(a),0),fl=(.02,y1,z1,p1),fr=(-.02,y2,z2,p2),
-      sw=((LOW[0][0],LOW[0][1]+.10*math.cos(a),LOW[0][2]-.02+dip*.5),(LOW[1][0],LOW[1][1]+.05*math.cos(a),LOW[1][2]),LOW[2]),lh=(.47,-.05-.24*math.cos(a),1.08+.05*abs(math.cos(a))))
+    """a slow, heavy, certain stride: chest up, shoulders square, chin down, straight arms swinging from the shoulder, the weight dropping onto each foot"""
+    a=2*math.pi*t;y1,z1,p1=foot(t);y2,z2,p2=foot(t+.5);land=sum(math.exp(-((t*2-k-.10)/.13)**2) for k in(-1,0,1,2));dip=.030*math.cos(2*a-.9)-.035*land;sw=math.cos(a)
+    return dict(h=(.065*math.sin(a+.4),0,-.12+dip),r=(D(2),D(9)*sw,D(2.5)*math.sin(a)),c=(D(-5)+D(3)*land,-D(18)*sw,-D(4)*math.sin(a)),hd=(D(7)-D(2.5)*land,D(9)*sw,0),fl=(.05,y1,z1,p1),fr=(-.05,y2,z2,p2),
+      sw=((LOW[0][0],LOW[0][1]+.22*sw,LOW[0][2]),(LOW[1][0],LOW[1][1],LOW[1][2]+.02*sw),LOW[2]),lh=(LHs[0],LHs[1]-.42*sw,LHs[2]))
 def c_draw(t):return mixk(t,[(0,dict(hd=(D(26),0,0),c=(D(9),0,0),h=(0,0,-.03),sw=PL)),(.10,dict(hd=(D(26),0,0),c=(D(9),0,0),h=(0,0,-.03),sw=PL)),(.36,dict(hd=(D(-7),0,0),c=(D(1),0,0),h=(0,0,0),sw=PL)),(.46,dict(hd=(D(-5),0,0),c=(D(8),0,0),h=(0,-.03,-.07),r=(D(5),0,0),sw=PL)),
   (.60,dict(hd=(D(-10),0,0),c=(D(-8),0,0),h=(0,.03,.01),sw=((0,-.40,1.52),(0,-.10,-1),(1,0,0)),fr=(-.05,.10,0))),(.70,dict(hd=(D(-8),D(6),0),c=(D(-6),D(-8),0),h=(0,.03,0),sw=((-.10,-.44,1.50),(-.35,-.30,-.85),(.9,-.2,0)),fr=(-.06,.14,0),lh=None)),
   (.86,dict(h=(0,0,-.05),r=(D(3),D(-8),0),c=(D(6),D(-10),0),hd=(D(-4),D(10),0),fl=(.05,-.10,0),fr=(-.06,.14,0),sw=((-.52,-.10,1.12),(-.26,.35,-.95),(.45,.75,.45)),lh=(.44,-.18,1.14))),(1,c_carry(0))])
@@ -261,11 +263,18 @@ def lift(M):
         z=solez(sd,M['foot.'+sd])
         if abs(z)>.003 and z<.03:F=M['foot.'+sd];F.translation.z-=z;e=two(M,'thigh.'+sd,'shin.'+sd,M['thigh.'+sd].translation.copy(),F.translation.copy(),Vector((0,-1,0)),*LEG);F.translation=e
     return M
+def tuck(M):
+    """old clips: same hands, elbows back against the ribs instead of out to the sides"""
+    C=(M['chest']@S0['chest'].inverted()).to_3x3()
+    for sd,s in(('L',1),('R',-1)):
+        h=M['hand.'+sd].copy();e=two(M,'upper_arm.'+sd,'forearm.'+sd,M['upper_arm.'+sd].translation.copy(),h.translation.copy(),C@Vector((s*.22,.85,-.40)),*ARM);h.translation=e;M['hand.'+sd]=h
+    return M
 ONLY=set(sys.argv[sys.argv.index('--')+1:]) if '--' in sys.argv else None
 acts=[];N={}
 for n in('idle','rise','slam','sweep','stagger','death'):
     f=[int(x) for x in bpy.data.actions[n].frame_range];Ms=[sample(n,i) for i in range(f[0],f[1]+1)]
     if n!='death':Ms=[lift(M) for M in Ms]
+    if n in('idle','rise'):Ms=[tuck(M) for M in Ms]
     N[n]=(Ms,n=='idle',0,.5)
 WS=STEP/ST/(56/24);print('WALK_SPEED',round(WS,3))
 for n,fn,nf,lp,vy in(('walk',c_walk,56,1,WS),('draw',c_draw,132,0,0),('carry',c_carry,72,1,0),('cleave',c_cleave,64,0,0),('bound',c_bound,150,0,0),('feel',c_feel,190,0,0)):
