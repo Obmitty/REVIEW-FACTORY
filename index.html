@@ -3218,7 +3218,6 @@ P076:{f:'worry',z:'cu',b:700},P077:{f:'resolve',z:'cu',b:1100},
 'M1-008':{f:'smile',z:'ms',b:400,c:[[0,['wL+tall'],1.4],[.4,['wL+lean'],1.2],[1.1,'wL']],l:{Corin:['neutral',[[0,'wR']]]}},'M1-009':{f:'warm',z:'mcu',b:350,c:[[0,'wR'],[.2,'wR+heart',1.3],[.9,'wR']],l:{elin:['sly',[[.3,'wR+tiltL']]]}},
 'M1-010':{f:'sly',z:'mcu',b:500,c:[[0,['wL+lean'],1],[.8,['lean',{iL:[.06,.18,.46],h:[.12]}]],[2.2,'wL+tall']],l:{Corin:['puzzled',[[1,['recoil'],.7],[1.8,['wL',{iL:[.05,.22,.22],h:[.25]}]]]]}},
 'M1-011':{f:'wistful',z:'cu',b:600,c:[[0,['wL',{iL:[.05,.22,.22],h:[.25]}]],[1.0,['wL',{iL:[.05,.22,.22]}]]],l:{elin:['tender',[[.4,'wL+tiltR']]]}},'M1-012':{f:'tender',z:'mcu',b:900,c:[[0,'wL+tiltR'],[.8,['wR+back'],1.2]],l:{Corin:['smile',[[1.1,'wR+nodD'],[1.6,'wR+tall']]]}},
-'M1-013':{f:'dry',z:'mcu',b:600,c:[[0,'wL+tall'],[.8,['shrug',{L:[-.6,.35,-.9,-.2]}]],[1.8,'slump']],l:{Corin:['puzzled',[[.5,'wL+tiltL']]]}},
 'M1-014':{f:'puzzled',z:'mcu',b:500,c:[[0,'wL'],[.2,'tall+tiltL',1.6],[.9,['guard'],1.2]],l:{Corin:['worry',[[.2,'brace',1.6]]]}},
 'M1-015':{f:'yell',z:'cu',b:100,c:[[0,'shield',2.4]],l:{elin:['grit',[[.1,'guard',1.6]]]}},'M1-016':{f:'dry',z:'mcu',b:120,l:{Corin:['grit',[]]}},'M1-017':{f:'cross',z:'cu',b:260,c:[[0,['shield',{h:[-.25]}],1.4],[.6,'brace',2]]},
 'M1-018':{f:'awe',z:'mcu',b:350,c:[[0,'wL+tiltL'],[1.0,'openL'],[2.0,'wR']],l:{Corin:['grin',[[.6,'neck+slump'],[1.8,'wL']]]}},'M1-019':{f:'cheeky',z:'mcu',b:600,c:[[0,'wL+back'],[.6,'openR+tiltL'],[1.4,'wL+lookD']],l:{elin:['smile',[[.6,'wR+lookD'],[1.2,'wR']]]}},
@@ -3617,7 +3616,7 @@ Object.assign(L,{
 'M1-001':['Elin',"Nice bag."],'M1-002':['Corin',"Thanks."],'M1-003':['Elin',"Strap's been on fire."],'M1-004':['Corin',"It was my dad's."],'M1-005':['Elin',"Oh. Sorry. ...It's still a nice bag."],'M1-006':['Elin',"Where are you off to?"],
 'M1-007a':['Elin',"The old shrine? Nobody goes there."],'M1-007b':['Elin',"Because I'm bored, and you're the first person on this road in a week."],'M1-007c':['Elin',"Rude. I'm coming anyway."],
 'M1-008':['Elin',"I'm Elin."],'M1-009':['Corin',"Corin."],'M1-010':['Elin',"Vale, it says. Stitched inside the strap."],'M1-011':['Corin',"That's my dad's name."],'M1-012':['Elin',"Then it's yours too, isn't it?"],
-'M1-013':['Elin',"Animals never like me."],'M1-014':['Elin',"That's new."],'M1-015':['Corin',"Get back!"],'M1-016':['Elin',"Is that a sword or a stick?"],'M1-017':['Corin',"Why does everyone—"],
+'M1-014':['Elin',"That's new."],'M1-015':['Corin',"Get back!"],'M1-016':['Elin',"Is that a sword or a stick?"],'M1-017':['Corin',"Why does everyone—"],
 'M1-018':['Elin',"You're actually quite good at that."],'M1-019':['Corin',"Don't sound so surprised."],
 'M1-020':['Corin',"Want some? Nell always gives me too much."],'M1-021':['Elin',"Not hungry."],'M1-022':['Corin',"You haven't eaten all day."],'M1-023':['Elin',"Haven't I? ...I'm fine."],
 'M1-024':['Maud',"If you're selling something, I don't want it. If you're here to pray, the roof's gone, so they'll hear you fine."],'M1-025':['Corin',"Letter from Hollis. Mirrorholm."],'M1-026':['Maud',"Hollis. Still alive, then."],
@@ -3931,13 +3930,11 @@ function m1Tick(dt,t){if(!M1.on)return;puffTick(dt);bjTick(dt);hpDraw();if(P.inv
  shrinePush(PL.pos,0.25);elinTick(dt);if(HD.r&&HD.r.g.parent)hdTick(dt,t);
  for(const k in P.npcs){const r=P.npcs[k];if(r!==EL.r&&r.goal)stepGoal(r,dt);}
  if(BELT){const u=BELT.userData;let k=0.75;if(EL.r&&EL.on&&Math.hypot(EL.r.g.position.x-PL.pos.x,EL.r.g.position.z-PL.pos.z)<4)k*=0.78+0.22*Math.abs(Math.sin(t*0.013)*Math.sin(t*0.0071));u.halo.material.opacity+=(k-u.halo.material.opacity)*Math.min(1,dt*10);BELT.rotation.z=Math.sin(t*0.004)*0.08*(PL.vis?1:0);}
- if(M1.horse)horseTick(dt);if(M1.gTick)M1.gTick(dt,t);}
-function horseTick(dt){const h=M1.horse;if(h.q){const mv=h.shy!=null&&h.shy<1.6;const act=mv?h.q.A.walk:h.q.A.eat;if(act&&h.q.cur!==act){act.reset().play();h.q.cur.crossFadeTo(act,0.3,false);h.q.cur=act;}if(act&&mv)act.timeScale=1.3;h.q.mixer.update(dt);}if(!EL.r)return;const e=EL.r.g.position,p=h.g.position;const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<7&&!h.shy){h.shy=0.0;}
- if(h.shy!=null&&h.shy<1.6){h.shy+=dt;const ax=p.x-e.x,az=p.z-e.z,l=Math.hypot(ax,az)||1;p.x+=ax/l*2.4*dt;p.z+=az/l*2.4*dt;p.y=groundY(p.x,p.z);h.g.rotation.y=Math.atan2(-ax,-az);h.g.rotation.x=-0.12*Math.sin(Math.min(1,h.shy)*Math.PI);if(!M1.shyLine){M1.shyLine=true;setTimeout(async()=>{if(M1.on&&!D.on)await say(['M1-013']);},700);}}}
+ if(M1.gTick)M1.gTick(dt,t);}
 /* the interaction list for mission 1 */
 function m1Setup(){P.npcs={};const f=buildRoad();
  const el=person2('elin',f.fence[0],f.fence[2],f.fence[3]-Math.PI/2,f.fence[1]-0.85*WSC.cs);el.n=el.n||null;limbs(el);sitPose(el,true);el.sit=1;EL.r=el;EL.on=false;EL.mode='stay';
- const hp=ROAD.at(0.3);WFANIM.load();const hq=WFANIM.ready?WFANIM.make('horse',Math.random):null;const al=hq?{fn:()=>({g:hq.g})}:WFLIB.LIB.animal.find(e=>/horse/.test(e.id));if(al){const r=al.fn();const sd=[ROAD.tan[1]*4,-ROAD.tan[0]*4];r.g.position.set(hp[0]+sd[0],groundY(hp[0]+sd[0],hp[1]+sd[1]),hp[1]+sd[1]);r.g.scale.setScalar(WSC.cs);r.g.rotation.order='YXZ';r.g.rotation.y=Math.random()*6;mapScene.add(r.g);M1.horse={g:r.g,shy:null,q:hq};if(hq){hq.A.eat&&hq.A.eat.play();hq.cur=hq.A.eat;}}
+ WFANIM.load();
  const ma=person2('maud',...SHW(1.8,-2.2),Math.PI+SHR.ry+0.4,SHR.y+SHR.F);if(ma)ma.g.rotation.y=SHR.ry+Math.PI*0.85;
  shrineState('reset');SHR.lantern.visible=true;SHR.lantern.position.copy(SHR.lanternHome);SHR.lantern.rotation.set(0,0,0);SHR.lantern.scale.setScalar(1);lanternLit(SHR.lantern,0);if(SHR.lantern.parent!==SHR.g)SHR.g.add(SHR.lantern);
  P.canDash=false;dashBtn();P.g1=m1Goal;}
@@ -4221,7 +4218,7 @@ async function startM1(job){if(P.on&&M1.on)return;M1.job=!!job;const fresh=!P.on
  setPlay(true);fly=null;camBehind(0.2);const f0=P.fr||0;await waitFor(()=>(P.fr||0)>f0+3);U.black.style.pointerEvents='none';
  try{await m1Run();}catch(e){console.error('mission1',e);}}
 function m1Stop(){if(!M1.on)return;m2Stop();M1.on=false;P.m1=false;P.g1=null;EL.r=null;EL.on=false;gearOff();grade(false);threadsOff();if(VS.mor){mapScene.remove(VS.mor.g);VS.mor=null;}stageOff();skyOff();bridgeBroken(false);
- if(HD.r){mapScene.remove(HD.r.g);}bossBar(null);hpShow(false);if(LETTER&&LETTER.parent)LETTER.parent.remove(LETTER);if(M1.horse){mapScene.remove(M1.horse.g);M1.horse=null;}M1.shyLine=false;M1.gTick=null;if(BJ.on)bjClear();if(EL.r)calm(EL.r);if(M1.rocks){mapScene.remove(M1.rocks.m);const i=VSEG.indexOf(M1.rocks.s);if(i>=0)VSEG.splice(i,1);M1.rocks=null;}
+ if(HD.r){mapScene.remove(HD.r.g);}bossBar(null);hpShow(false);if(LETTER&&LETTER.parent)LETTER.parent.remove(LETTER);M1.gTick=null;if(BJ.on)bjClear();if(EL.r)calm(EL.r);if(M1.rocks){mapScene.remove(M1.rocks.m);const i=VSEG.indexOf(M1.rocks.s);if(i>=0)VSEG.splice(i,1);M1.rocks=null;}
  if(SHR.ok){shrineState('reset');SHR.whole.visible=false;SHR.soot.visible=true;const Lt=SHR.lantern;if(Lt.parent!==SHR.g){if(Lt.parent)Lt.parent.remove(Lt);SHR.g.add(Lt);}Lt.position.copy(SHR.lanternHome);lanternLit(Lt,0);}
  P.canDash=false;P.roam=false;if(stepBtn)stepBtn.style.display='none';MM.rifts=null;}
 /* ===================== THE VILLAGERS: one jointed mesh each =====================
@@ -5706,7 +5703,7 @@ O.clear=(x,z,here)=>{const a=PL.yaw;let f=here==null?floor(x,z,PL.y):here;for(co
 O.can=(x,z,h)=>PL.air&&!PL.glide&&!PL.climb&&!PL.water&&O.no<=0&&PL.vy<5&&!(PL.stunT>0)&&!(PRO.on&&(PRO.freeze||PRO.dv))&&O.has()&&O.clear(x,z,h)>=O.MIN;
 /* THE LANTERN LEAP: Space jumps, Space again in the air and the lantern hauls him straight up (about 15 m), then he hangs from it and glides. Nothing to hold down. Let go with Space, or it carries him to the ground. O.CD seconds before the next one. Not indoors, in caves or in the tower's rooms. */
 O.canLeap=(x,z)=>O.cd<=0&&PL.air&&!PL.glide&&!PL.climb&&!PL.water&&!(PL.stunT>0)&&!curIn&&!CAMIN&&PL.y<200&&!(PRO.on&&(PRO.freeze||PRO.dv||PRO.rmB||PRO.altR))&&O.has()&&!inCave(x,z);
-O.take=()=>{O.want=0;PL.glide=true;O.t=0;O.tl=0;O.go=0;O.g=0;const q=Math.min(7,Math.hypot(PL.pos.x-O.px,PL.pos.z-O.pz)/Math.max(O.pd||.016,.004));O.v=[Math.sin(PL.yaw)*q,Math.cos(PL.yaw)*q];O.sw=[0,0];O.ro=[0,0];};
+O.take=()=>{O.want=0;PL.glide=true;O.t=0;O.tl=0;O.go=0;O.g=0;/* faster than his sprint, also where the road lends him its pace */O.V=Math.max(12.5,SPRINT*1.2*(PRO.on&&PRO.spdK||1));const q=Math.min(O.V*WSC.cs,Math.hypot(PL.pos.x-O.px,PL.pos.z-O.pz)/Math.max(O.pd||.016,.004));O.v=[Math.sin(PL.yaw)*q,Math.cos(PL.yaw)*q];O.sw=[0,0];O.ro=[0,0];};
 O.leap=()=>{O.take();O.lp=1;O.mine=1;PL.vy=O.LEAP*WSC.cs;sfxN(.7,300,2600,.8,.22);sfx(196,784,.55,'sine',.12);sfx(294,1176,.8,'sine',.06);if(PRO.on)PRO.shake=Math.max(PRO.shake,.18);for(let i=0;i<16;i++){const a=i/16*6.283;dust(PL.pos.x+Math.cos(a)*.5,PL.y-.1,PL.pos.z+Math.sin(a)*.5,1.2);if(i%2)fxPuff(PL.pos.x+Math.cos(a)*.8,PL.y+.2,PL.pos.z+Math.sin(a)*.8,1,0xffd070,.8);}};
 /* the ring beside the hearts: full = ready */
 O.ring=()=>{let e=O.el;if(!e){if(!O.has()||!play)return;e=O.el=document.createElement('div');e.title='Lantern leap';e.style.cssText='position:absolute;left:50%;bottom:26px;margin-left:-21px;width:42px;height:42px;border-radius:50%;z-index:4;pointer-events:none;transition:opacity .4s;display:grid;place-items:center';e.innerHTML='<div style="width:32px;height:32px;border-radius:50%;background:rgba(14,18,26,.92);display:grid;place-items:center"><div style="width:11px;height:14px;border-radius:4px 4px 5px 5px;border:2px solid #d9b26a"></div></div>';hud.parentNode.appendChild(e);}
@@ -5714,7 +5711,7 @@ O.ring=()=>{let e=O.el;if(!e){if(!O.has()||!play)return;e=O.el=document.createEl
 O.air=(dt,x,z,h)=>{O.pd=dt;if(!PL.glide)O.cd=Math.max(0,O.cd-dt);O.ring();O.no=Math.max(0,O.no-dt);O.want=Math.max(0,O.want-dt);if(!PL.air)O.want=0;if(PL.glide&&PL.stunT>0)O.drop();if(O.want>0&&O.can(x,z,h)){O.take();O.mine=0;sfxN(.35,500,1500,.7,.14);}O.px=x;O.pz=z;
  const b=document.getElementById('pJump');if(!(PRO.on&&PRO.dv)){const l=PL.glide?'Let go':O.has()&&PL.air&&(O.can(x,z,h)||O.canLeap(x,z))?'Lantern':'Jump';if(b.textContent!==l)b.textContent=l;b.style.borderColor=l==='Jump'?'rgba(255,255,255,.4)':'rgba(255,208,110,.95)';}};
 O.spend=()=>{if(O.mine)O.cd=O.CD;O.mine=O.lp=0;};O.drop=()=>{O.spend();PL.glide=false;O.no=.45;O.go=0;PL.vy=Math.min(PL.vy,0);};
-O.steer=(dt,dx,dz,m)=>{const k=Math.min(1,O.t/.5),V=9.2*WSC.cs,f=[Math.sin(PL.yaw),Math.cos(PL.yaw)],to=m>.05?[dx*V,dz*V]:[f[0]*2.6*WSC.cs,f[1]*2.6*WSC.cs],a=1-Math.exp(-dt*(m>.05?1.5:.8)*k),o=O.v.slice();O.v[0]+=(to[0]-O.v[0])*a;O.v[1]+=(to[1]-O.v[1])*a;
+O.steer=(dt,dx,dz,m)=>{const k=Math.min(1,O.t/.5),V=(O.V||12.5)*WSC.cs,f=[Math.sin(PL.yaw),Math.cos(PL.yaw)],to=m>.05?[dx*V,dz*V]:[f[0]*2.6*WSC.cs,f[1]*2.6*WSC.cs],a=1-Math.exp(-dt*(m>.05?2.4:.8)*k),o=O.v.slice();O.v[0]+=(to[0]-O.v[0])*a;O.v[1]+=(to[1]-O.v[1])*a;
  const sp=Math.hypot(O.v[0],O.v[1]);let w=0;if(sp>.6){const d=wrapA(Math.atan2(O.v[0],O.v[1])-PL.yaw);w=d*Math.min(1,dt*4.5);PL.yaw+=w;}
  /* his body is a weight on a string: it lags behind when he speeds up, swings out when he turns */
  const ax=(O.v[0]-o[0])/dt,az=(O.v[1]-o[1])/dt,s=[Math.sin(PL.yaw),Math.cos(PL.yaw)],fw=ax*s[0]+az*s[1],sd=ax*s[1]-az*s[0];const spr=(q,t,W,z)=>{q[1]+=((t-q[0])*W*W-2*z*W*q[1])*dt;q[0]+=q[1]*dt;};spr(O.sw,Math.max(-.5,Math.min(.55,fw*.050+sp*.022)),3.1,.32);spr(O.ro,Math.max(-.55,Math.min(.55,sd*.075)),3.4,.38);return O.v;};
@@ -5738,12 +5735,13 @@ O.tick=dt=>{if(O.tl>0)O.tl=Math.max(0,O.tl-dt);const on=PL.glide||(O.tl>0&&cur==
 /* play stopped in mid-air: the lantern goes away at once */O.put=()=>{O.lp=O.mine=0;PL.glide=false;O.tl=O.ra=0;O.up=1;if(O.own){O.own.visible=false;lantern.visible=true;}const l=PRO.on&&PRO.belt&&PRO.belt();if(l){l.position.set(.25,.82,.06);l.rotation.set(0,0,0);l.scale.setScalar(.42);}O.up=0;O.at=null;};
 return O;})();
 window.__LGL=LGL;
+const SPRINT=8.3;/* the glide must always beat it: see LGL.take */
 function playUpdate(dt){let ix=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),iy=joy.y+((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0);plTick(dt);if((PRO.on&&PRO.freeze)||PL.stunT>0||(PRO.on&&PL.chT>0)){ix=0;iy=0;jumpQ=false;}let m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;m=1;}
 const cy=Math.atan2(mapCam.position.x-mapCtl.target.x,mapCam.position.z-mapCtl.target.z);const fx=-Math.sin(cy),fz=-Math.cos(cy);const dx=fx*iy+(-fz)*ix,dz=fz*iy+fx*ix;
 const running=sprint||keys.shift||(joy.on&&m>0.9);const gH=SH(PL.pos.x,PL.pos.z);
 if(PL.climb){climbUpdate(dt,dx,dz,m);playTail(dt,PL.climb?'climb':'idle',m);return;}
 if(PRO.on&&PRO.dv){PRO.dive(dt,dx,dz,m,running);return;}
-let spd=PL.water?(running?7:4.6):running?9.4:2.8;spd*=m>0.05?Math.max(m,0.35):0;spd*=WSC.cs*(PRO.on&&PRO.spdK?PRO.spdK:1);
+let spd=PL.water?(running?7:4.6):running?SPRINT:2.8;spd*=m>0.05?Math.max(m,0.35):0;spd*=WSC.cs*(PRO.on&&PRO.spdK?PRO.spdK:1);
 let nx=PL.pos.x+dx*spd*dt,nz=PL.pos.z+dz*spd*dt;if(PRO.on&&PRO.auto){const A=PRO.auto;nx=PL.pos.x+A.dx*A.v*dt;nz=PL.pos.z+A.dz*A.v*dt;PL.yaw=Math.atan2(A.dx,A.dz);m=0.6;}if(PRO.on&&PRO.dashT>0){nx=PL.pos.x+Math.sin(PL.yaw)*PRO.dashV*dt;nz=PL.pos.z+Math.cos(PL.yaw)*PRO.dashV*dt;}if(PL.glide){const v=LGL.steer(dt,dx,dz,m);nx=PL.pos.x+v[0]*dt;nz=PL.pos.z+v[1]*dt;}
 if(PL.kT>0){const k=PL.kT/(PL.kT0||1);nx+=PL.kx*k*dt*1.6;nz+=PL.kz*k*dt*1.6;}
 nx=Math.max(-LIM,Math.min(LIM,nx));nz=Math.max(-LIM,Math.min(LIM,nz));
