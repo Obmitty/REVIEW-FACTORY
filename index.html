@@ -560,7 +560,7 @@ const mapScene=new THREE.Scene();mapScene.fog=new THREE.Fog(0xd3dde3,800,9000);
 const mapCam=new THREE.PerspectiveCamera(45,W()/H(),0.3,52000);const mapCtl=new THREE.OrbitControls(mapCam,renderer.domElement);mapCtl.enabled=false;mapCtl.enableDamping=true;mapCtl.dampingFactor=0.08;mapCtl.maxPolarAngle=Math.PI/2-0.04;mapCtl.minDistance=2;mapCtl.maxDistance=26000;
 /* ================= ENVIRONMENT: day/night, weather, post ================= */
 const MSUN=new THREE.Vector3(0.5,0.8,0.3).normalize(),MMOON=new THREE.Vector3(),MLIT=new THREE.Vector3();/* SETTINGS (Tim, 27 Dec 2026): everything the player can change, saved in localStorage wfSettings. The panel is OPT (below MLK). busOf = one volume per kind of sound: voice, fx, amb (weather, wind, water); music goes through musBus */
-const SETD={sens:1,inv:0,zoom:4,fov:45,shake:1,calm:0,voice:1,music:1,fx:1,amb:1,text:1,q:-1,look:/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent)?1:0},SET=Object.assign({},SETD);try{const t=JSON.parse(localStorage.getItem('wfSettings')||'{}');for(const k in SETD)if(typeof t[k]==='number'&&isFinite(t[k]))SET[k]=t[k];}catch(e){}
+const SETD={sens:1,inv:0,zoom:4,fov:45,shake:1,calm:0,voice:1,music:1,fx:1,amb:1,text:1,q:-1,look:0,lv:2/* 2 = the mouse is captured everywhere, Safari too (Tim, 27 Dec 2026, evening) */},SET=Object.assign({},SETD);try{const t=JSON.parse(localStorage.getItem('wfSettings')||'{}');if(!(t.lv>=2))delete t.look;/* saved while Free was the standard: not his own choice */for(const k in SETD)if(typeof t[k]==='number'&&isFinite(t[k]))SET[k]=t[k];}catch(e){}
 const BUSES=[];function busOf(a,k){const m=a.__wfb||(a.__wfb={});if(!m[k]){const g=m[k]=a.createGain();g.gain.value=SET[k];g.connect(a.destination);BUSES.push([k,g]);}return m[k];}
 const WSC={s:1.25,cs:0.8};try{const t=parseFloat(localStorage.getItem('wayfarer_wscale'));if(t>=0.7&&t<=2)WSC.s=t;}catch(e){}WSC.cs=1/WSC.s;
 function wscSet(v){WSC.s=v;WSC.cs=1/v;try{localStorage.setItem('wayfarer_wscale',String(v));}catch(e){}try{for(const u in ED.objs){const o=ED.objs[u];if(o&&(o.cat==='npc'||o.cat==='animal'||o.cat==='cast')&&o.parts[0])o.parts[0].scale.setScalar(o.A.s*WSC.cs);}}catch(e){}}
@@ -2792,7 +2792,7 @@ function camRecentre(){CAMR.rec=1;CAMR.idle=0;}
  window.addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!e.repeat&&own()&&!ZOOM.on)camRecentre();});})();
 /* THE MOUSE (26 Dec 2026, reworked 27 Dec). Setting "Mouse look" (SET.look):
    0 Captured = one click on the game takes the mouse, then moving it looks round and a left click is a sword blow. The browser draws its own "your pointer is hidden" banner each time it is taken, and no page can restyle or time that, so it is taken as rarely as possible: cutscenes keep it, only what needs a cursor (a panel, the big map, answers to choose, the end card) gives it back.
-   1 Free (standard in Safari) = never taken, so no banner: drag looks round, a click without a drag attacks, the cursor hides after 2 s without movement.
+   1 Free (a choice in the settings, no longer the standard in Safari) = never taken, so no banner: drag looks round, a click without a drag attacks, the cursor hides after 2 s without movement.
    Esc only frees the mouse and closes an open panel. Only the pause button pauses. */
 const MLK={had:0,by:0,try:0,el:null,C:CAMR};window.__MLK=MLK;(()=>{const el=renderer.domElement,lk=()=>document.pointerLockElement===el;let mv=0,dn=null,on0=false,t0=0,told=0;
  /* may the mouse steer? keep=1: may it stay taken (a cutscene does not need a cursor) */
