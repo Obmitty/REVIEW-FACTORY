@@ -556,3 +556,44 @@ M1-122 ELIN: It says Vale on your strap.
 M1-123 CORIN: That's my dad's name. It's his bag.
 M1-124 ELIN: Then it knows the road better than you do. Come on.
 (The words of the story cottages and of Noon stand in `index.html`, in `HM` and `NL`; text only.)
+
+
+## Added 27 Dec 2026, evening (text only): visions and the Burning Road
+M1-130 CORIN: What you showed us. The field. The two of them. Was that real?
+LA-211 THE LANTERN: All of it. That was Seren, the Wayfarer. The one in black had been his pupil.
+LA-212 THE LANTERN: The sky came open, and Seren shut it with the only thing he had left. Five promises he hadn't kept yet.
+LA-213 THE LANTERN: They've been holding it shut ever since. Not very well, lately.
+M1-131 CORIN: There's more, though. There has to be. I want to know what happened to him.
+M1-132 ELIN: So do I. ...I don't know why. I just do.
+LA-214 THE LANTERN: Then carry me where he's been. Places remember. I only hold up the light.
+LA-220 THE LANTERN: Here. He stood just here. Hold me up.
+M2-050 CORIN: Elin. Look at your hands.
+M2-051 ELIN: I can see the floor through them. Corin, can they see us?
+LA-221 THE LANTERN: No. They were here. You weren't.
+M2-052 CORIN: I don't think so. I think we're the ghosts.
+LA-222 THE LANTERN: The night the bell fell. Stand close. It's loud.
+LA-223 THE LANTERN: One more. This one found a way in. Go and look, you can't get wet.
+LA-226 THE LANTERN: This ground remembers him too. Shall I?
+M3-050 CORIN: Show us.
+LA-227 THE LANTERN: He meant it. That was always the trouble with him.
+M3-052 CORIN: Every time we see him, he's giving somebody his word.
+LA-228 THE LANTERN: Hold me up. I'd rather not. But you should see it.
+LA-229 THE LANTERN: You kept one for him. So here's something he never told anybody. Hold me up.
+LA-230 THE LANTERN: This one's harder. Stay near each other.
+M3-060 CORIN: That boy. That was him. That was the man in black.
+M3-061 ELIN: He was cold and he was hungry, and somebody stopped for him. How do you get from that to the other thing?
+LA-231 THE LANTERN: Slowly. Then all at once. There's more of him yet.
+M3-062 CORIN: Three new graves. That's who he promised to bring back.
+M3-063 ELIN: And Seren just let him walk off.
+LA-232 THE LANTERN: He thought there'd be time.
+M3-040 ELIN: It's throwing rocks. Is it throwing them at us?
+M3-041 CORIN: It's aiming where we're going. Keep turning!
+M3-042 ELIN: Jump it! Don't go round!
+M3-043 CORIN: There's fire in that crack. Wait for it. Then go.
+M3-044 ELIN: You're on fire. Corin. You're on FIRE.
+M3-045 CORIN: Rolling rocks! Up the road!
+M3-046 ELIN: Corin... that's behind us.
+M3-047 CORIN: Run. Don't look at it. Run!
+LA-310 THE LANTERN: Faster would be good.
+M3-049 ELIN: We're alive. ...Your sleeve's still smoking.
+M3-053 CORIN: Leave it. It's keeping me warm.
