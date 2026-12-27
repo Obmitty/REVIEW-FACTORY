@@ -29,7 +29,7 @@ P002 CORIN: We haven't got a goat.
 P003 PIP: She says she'll get one.
 P004 PIP: You were doing the noise again.
 P005 CORIN: What noise?
-P006 PIP: Like you're falling. Like this— (she flops onto the bed)
+P006 PIP: Like you're falling. Like this— (she turns away from the bed, arms out, and falls flat on the floor; Tim, 27 Dec 2026)
 P007 CORIN: Go away, Pip.
 
 [KITCHEN]
@@ -535,3 +535,24 @@ TK-116 CORIN: What?
 TK-117 ELIN: Nothing. There was a bird.
 TK-118 CORIN: I didn't see a bird.
 TK-119 ELIN: It was very quick.
+
+=== ADDED 27 DEC 2026 (evening): HOW CORIN AND ELIN MEET, SECOND VERSION ===
+Replaces M1-001 to M1-012 (the recordings are kept). Tim is trying it out: he may want another version. Text only so far.
+M1-111 ELIN: Forty-two.
+M1-112 CORIN: Forty-two what?
+M1-113 ELIN: Planks. You said forty-one. You were counting out loud.
+M1-114 CORIN: I built it. I know how many there are.
+M1-115 ELIN: You stepped over one. The one that creaks.
+M1-116 CORIN: ...It doesn't creak. (far off, it creaks)
+M1-117 ELIN: It does a bit.
+M1-118 ELIN: Nobody's come over that water since the sky broke. Where are you off to?
+[CHOICE] a) "The shrine. I've got a letter."  b) "Were you waiting for somebody?"  c) "Do you always count people's planks?"
+M1-119a ELIN: The shrine's that way. I know you know. I just like pointing.
+M1-119b ELIN: Not you. But you'll do.
+M1-119c ELIN: There's not much else on, out here.
+M1-120 ELIN: Elin.
+M1-121 CORIN: Corin.
+M1-122 ELIN: It says Vale on your strap.
+M1-123 CORIN: That's my dad's name. It's his bag.
+M1-124 ELIN: Then it knows the road better than you do. Come on.
+(The words of the story cottages and of Noon stand in `index.html`, in `HM` and `NL`; text only.)
