@@ -597,3 +597,17 @@ M3-047 CORIN: Run. Don't look at it. Run!
 LA-310 THE LANTERN: Faster would be good.
 M3-049 ELIN: We're alive. ...Your sleeve's still smoking.
 M3-053 CORIN: Leave it. It's keeping me warm.
+
+## Meeting Hilde (27 Dec 2026, text only; M3-004 comes after M3-078, M3-081 replaces M3-005)
+M3-070 CORIN: How the hell did you get up here?
+M3-071 HILDE: Walked.
+M3-072 CORIN: Walked? Up THAT? With the boulders? And the fire? And the lava that runs AFTER you?
+M3-073 HILDE: ...You came up the road?
+M3-074 CORIN: There's something that isn't the road?
+M3-075 HILDE: There's steps. Round the back. There's a handrail.
+M3-076 CORIN: And you! You were right behind me. There's not a mark on you!
+M3-077 ELIN: I went round them.
+M3-078 CORIN: You went ROUND them.
+M3-079 CORIN: No. Sorry. Go back. A HANDRAIL?
+M3-080 HILDE: Are you finished?
+M3-081 CORIN: ...Yes. Sorry. What happened?
