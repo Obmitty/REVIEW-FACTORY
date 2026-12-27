@@ -57,7 +57,7 @@ with sync_playwright() as p:
             if u.endswith(k): return r.fulfill(path=R+'/'+k,content_type='text/javascript')
         return r.abort()
     pg.route('**/*',rt)
-    pg.on('pageerror',lambda e:print('PAGEERROR',str(e)[:400],flush=True))
+    pg.on('pageerror',lambda e:print('PAGEERROR',str(e)[:400],(e.stack or '')[:600],flush=True))
     pg.add_init_script('window.__DUR='+open(R+'/dur.json').read()+';'+open(R+'/init.js').read())
     T0=time.time();pg.goto('http://127.0.0.1:%d/index.html'%port,wait_until='domcontentloaded');pg.evaluate(DRV)
     pg.evaluate('''async(l)=>{const V=document.getElementById('mPro');for(let i=0;i<20;i++)await __step(33);window.__LV=l;}''',a.lvl)

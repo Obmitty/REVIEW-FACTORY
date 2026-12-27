@@ -211,5 +211,58 @@ def boss_morvane():                                  # he does not hurry
     for m in(24,36,48,55):E(strs(m,4.6,a=.8,r=3.4,fc=600),5.3,.18)
     E(bell(48,4.5,.3),6.3,.16);E.room(4.2,.7,1800)
     bossfile('boss_morvane',I,part(0),part(1),E,br/2,-16.5,(1.15,1,1.12,1.2))
+def bossfile3(name,I,A,B,C,E,bar,db,g=(1,1,1,1,1)):   # as bossfile, with a third loop between B and the ending
+    P=int(2.4*SR);z=np.zeros((2,int(.3*SR)));rm=lambda x:np.sqrt((x**2).mean());r=rm(A.b);pk=lambda x:max(rm(x[:,k:k+SR]) for k in range(0,x.shape[1]-SR,SR//4))
+    a=A.b*g[1];b=B.b*g[2]*r/rm(B.b);c=C.b*g[3]*r/rm(C.b);i=I.b*g[0]*1.35*r/pk(I.b);e=E.b*g[4]*1.35*r/pk(E.b);n=I.n-int(2*SR)
+    x=np.zeros((2,n+A.n+P));x[:,:I.n]+=i;x[:,n:]+=np.concatenate([a,a[:,:P]],1);q=[x];pos=x.shape[1];pts=[]
+    for l in (b,c):q+=[z,l,l[:,:SR]];pos+=z.shape[1];pts.append((pos/SR,pos/SR+.5,pos/SR+.5+l.shape[1]/SR));pos+=l.shape[1]+SR
+    q+=[z,e];eb=(pos+z.shape[1])/SR;save(np.concatenate(q,1),name,db);f=lambda t:'['+','.join(f'{v:.4f}' for v in t)+']'
+    print(f"{name}: at:{n/SR:.4f},bar:{bar:.4f},A:[{n/SR+2.2:.4f},{n/SR+2.2+A.n/SR:.4f}],B:{f(pts[0])},C:{f(pts[1])},E:[{eb:.4f},{E.n/SR:.2f}]")
+def boss_foreman():                                  # iron on iron; the floor goes; then only a pulse and one note; then everything
+    def one():
+        b=60/92;br=4*b;M=Mix(16*br,1);RT=(0,0,1,0,0,0,-2,1)*2
+        for i,rt in enumerate(RT):
+            t0=i*br
+            for q,v in((0,1.15),(1.5,.55),(2,.95),(3.5,.6),(3.75,.45)):M(drum(60,34,1.5,3.6,.4),t0+q*b,v)
+            for q in range(4):M(anvil(1.3,.62 if q%2==0 else .78),t0+q*b,(.26,.17,.23,.17)[q],.38+.24*(q%2))
+            for k in range(8):
+                if k in(0,1,3,4,6,7):M(stac(25+rt+(0,0,0,0,1,0,6,1)[k],.3,900),t0+k*b/2,.46 if k%4==0 else .30,.5);M(stac(37+rt+(0,0,0,0,1,0,6,1)[k],.22,1500),t0+k*b/2,.16,.4)
+            if i%4==3:[M(drum(92,60,.4,9,.7),t0+(3+k/4)*b,.25+.08*k,.3+.1*k) for k in range(4)]
+            if i>3:
+                for m in(25,37,44):M(ens(m+rt,br*.98,fc=420,fc2=1000,v=5,a=.2,r=.4),t0,.20,.5)
+        for o in(4,12):
+            for q,d,m in((0,3,37),(3,1,43),(4,3.5,42),(8,2,38),(10,2,37),(12,4,34)):M(brass(m,d*b,fc2=1500),o*br+q*b,.42,.55);M(brass(m+12,d*b,fc2=1700),o*br+q*b,.16,.6)
+        M.room(2.6,.42,2400);return M
+    def two():
+        b=60/144;br=4*b;M=Mix(24*br,1);RT=(0,0,1,1,3,3,1,0)*3
+        for i,rt in enumerate(RT):
+            t0=i*br;h=i//8
+            for k in range(8):
+                M(drum(78,46,.5,8,.55),t0+k*b/2,(.95,.25,.45,.5,.8,.25,.55,.4)[k],.5);M(stac(25+rt+(0,0,12,0,0,1,12,6)[k],.17,1100),t0+k*b/2,.40 if k%2==0 else .27,.5);M(stac(37+rt+(0,0,12,0,0,1,12,6)[k],.15,2200),t0+k*b/2,.22,.38)
+            for q in range(4):M(anvil(.8,.78 if q%2 else .62),t0+q*b,.17,.4+.2*(q%2))
+            for k in range(16):M(stac(61+rt+(0,3,7,6)[k%4],.10,4600),t0+k*b/4,.05+.03*h,.74)
+            if i%2:                                                                # the floor cracking
+                q=t0+(2.5 if i%4==1 else 1.5)*b;M(low(rng.normal(0,1,int(.5*SR)),3800,300)*np.exp(-T(.5)*16),q,.55,.25+.5*((i*7%5)/5));M(drum(120,38,1.1,4,1.0),q,.8,.4)
+        for h in range(3):                                                         # a line that only goes up
+            for j,m in enumerate((49,50,52,53,55,56,58,61)):
+                t0=(h*8+j)*br
+                for o,v in((0,.30),(12,.17)):M(brass(m+o+(3 if h==2 else 0),br*.96,a=.05,fc2=2700),t0,v,.6)
+                M(strs(m+24+(3 if h==2 else 0),br*1.02,a=.1,r=.2,fc=3800,gl=-1.5),t0,.15,.28)
+        M.room(1.8,.3,3000);return M
+    def three():
+        b=60/168;br=4*b;M=Mix(16*br,1)
+        for i in range(16):
+            for k in range(8):M(drum(66,44,.32,13,.25),i*br+k*b/2,.62 if k%2==0 else .34,.5);M(stac(25,.12,520),i*br+k*b/2,.30 if k%4==0 else .16,.5)
+        t=np.arange(M.n)/SR
+        for f,g in((hz(85),.105),(hz(85)*2,.03),(hz(85)*1.0035,.07)):f=round(f*M.n/SR)*SR/M.n;M(np.sin(TAU*f*t+.6*np.sin(TAU*t*round(5*M.n/SR)*SR/M.n))*(.8+.2*np.sin(TAU*t*2*SR/M.n)),0,g,.5)
+        M(strs(85,M.n/SR*.98,a=2,r=2,fc=5200,v=6,cents=5),0,.05,.35);M.room(2.2,.35,4200);return M
+    I=Mix(8.5,0);I(drum(56,28,3,1.8,.5),.05,1.2);I(anvil(2.6,.42),.05,.3);[I(drum(60,34,1.8,3,.4),q,v) for q,v in((2.4,.6),(3.7,.75),(5.0,.95),(5.65,.6))];[I(anvil(1.8,.62),q,.18) for q in(3.7,5.0,5.98)]
+    for m in(25,32,37,38):I(ens(m,5.6,fc=300,fc2=1300,v=5,a=5,r=.2),.9,.24,.5)
+    I(hiss(3,900,500,2.8,.15),3.4,.12);I.room(2.8,.45,2200)
+    E=Mix(9,0)
+    for q in(.03,.45,.87):E(drum(62,32,1.6,3.4,.5),q,1.);E(anvil(1.6,.62),q,.3);[E(brass(m,.36,a=.01,fc2=2900),q,.2) for m in(37,44,49,53,56)]
+    E(drum(56,28,3.2,1.7,.5),1.3,1.4);E(anvil(3,.42),1.3,.34);[E(brass(m,3.2,a=.02,r=1.4,fc2=2900),1.3,.21,.3+.05*i) for i,m in enumerate((25,37,44,49,53,56,61))];[E(choir(m,4.4,'ah',a=.1,r=2.4),1.3,.16) for m in(61,65,68)];[E(strs(m,5,a=.1,r=3.4,fc=2600),1.4,.10) for m in(49,56,73,77)]
+    for i,m in enumerate((85,80,77,73)):E(bell(m,4,.6),3.4+i*.5,.12)
+    E.room(3.4,.55);bossfile3('boss_foreman',I,one(),two(),three(),E,60/92*2,-16.5,(1.1,1,1.1,.62,1.3))
 if __name__=='__main__':
-    for n in sys.argv[1:] or ['omen_sky','omen_town','omen_square','omen_rift','boss_bell','boss_hound','boss_morvane']:globals()[n]()
+    for n in sys.argv[1:] or ['omen_sky','omen_town','omen_square','omen_rift','boss_bell','boss_hound','boss_morvane','boss_foreman']:globals()[n]()
