@@ -185,7 +185,7 @@ Enter the map: click `#mMap` → `#mapChoose >> text=The main island` → `#mapC
 Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,vision --every 2 --pr 1` films only those scenes on a stepped clock; `python3 tools/film/sheet.py out out.jpg 8 240` makes the contact sheet. `--nodraw` = whole story in about 2 minutes, `--skip` skips every scene, `--mute` = no voices, `--cu spk` = close-up of the speaker, `--w 390 --h 844` = phone, `--dom` = real screenshots with captions and panels, `--stop done` = stop when Mission 1 is over, `tools/film/bot.js` plays the dive, the three floors and the Bellwether with real key events (the story run uses it by itself; in a test `BOT.run('f1')`, single steps in `BOT.S`), `--js @file.js` = run a test there (return `{imgs:[[name,dataURL]]}` to save pictures). `dur.json` holds the voice lengths: refresh it after re-recording.
 
 ## Publishing
-1. Commit + push to `wayfarer`; never merge into `main` without asking Tim (use `git -c push.negotiate=true push`). 2. Give the githack link above.
+1. Commit + push to `wayfarer`; never merge into `main` without asking Tim (use `git -c push.negotiate=true push`). 2. Give the githack link above. Raise the number in `mVer` (corner of the main menu) to match `?v=`: it shows which copy he is playing.
 3. Optional: republish the Claude artifact "The Wayfarer Prototype" (slug `456f53f8-c55e-42b9-b897-b908d60a58b9`, link claude.ai/artifact/9aJKcBjCXZFXmW7cNEENmN) with `publish_files` (index.html; music files; GLBs served as base64 `glb/*.txt` because .glb isn't a served type — loader falls back to .txt).
 
 ## Open items (priority order)
