@@ -13,6 +13,7 @@ class H(SimpleHTTPRequestHandler):
     def log_message(s,*k):pass
 srv=ThreadingHTTPServer(('127.0.0.1',0),H);port=srv.server_address[1];threading.Thread(target=srv.serve_forever,daemon=True).start()
 html=open(a.repo+'/index.html',encoding='utf8').read()
+html=html.replace('window.__LGL=LGL;','window.__LGL=LGL;window.__SHT=SH;window.__MM=MM;',1)
 html=html.replace("STR.t0=performance.now()","STR.t0=(window.__PN||(()=>performance.now()))()").replace("performance.now()-STR.t0","(window.__PN||(()=>performance.now()))()-STR.t0").replace("performance.now()-t0<1.6)","(window.__PN||(()=>performance.now()))()-GR.r0<1.6)").replace("const t0=performance.now();do{if(GR.job","GR.r0=(window.__PN||(()=>performance.now()))();do{if(GR.job")
 html=html.replace("P.start=start;P.stop=stop;","P.start=start;P.stop=stop;P.goal=goal;P.interact=interact;P.hm=()=>({hero,head,torso,L:HARML,R,legL,legR});P.curA=()=>cur;P.PLX=PL;P.SCN={tearing,firstFight,brokenBridge,startM1,bridgeJob,theLetter,homeCome,goodbye,m1Run,houndFight,theTest,vision,waking};P.env=()=>({headOf,headPos,EL,HD,M1,SR,PL,mapCam,mapCtl,BR,BW,hw,HF});",1)
 html=html.replace("function impBake(){","function impBake(){const d0=window.__DRAW;window.__DRAW=1;try{return impBake0();}finally{window.__DRAW=d0;}}function impBake0(){").replace("function bakeHouse(","window.__VMAT=vMat;window.__BAKE=bakeGroup;setTimeout(()=>{Object.defineProperty(window,`__VIX`,{get:()=>VI,configurable:true});window.__VARX=VAR;},0);window.__U=()=>U_;window.__VHL=()=>VH;window.__VG=()=>VGRID;window.__VB=(x,z,y)=>propBlock(x,z,y);window.__VIN=()=>VIN;window.__PR=()=>PROPS;window.__PV=()=>PV;window.__VC=()=>VCOL;window.__TR=()=>CT.flat();window.__TL=treeLod;window.__IB=()=>{IMP.ok=0;return [impBake(),LEAFT.ok,window.WFLIB.TX.ready,window.WFLIB.TX.ready2];};window.__TRI=()=>VI.map((v,i)=>[VAR[i].id.slice(5),v.a.geometry.attributes.position.count/3|0,v.b.geometry.attributes.position.count/3|0,(()=>{const t=v.b.geometry.attributes.tl;let n=0;for(let k=0;k<t.count;k+=3)if(t.getX(k)>32.5)n++;return n;})()]);window.__setPlay=setPlay;window.__H={hAt,ENV,get LGL(){return LGL;},GM,LMX,DECKS,treeBlock,lavaW,LVR,MS,vilFloorAt,TYPES,domAt,VIL,THREE,LK,regAt,cityBlock,mapScene};function bakeHouse(",1)
@@ -62,14 +63,14 @@ with sync_playwright() as p:
     pg.add_init_script('window.__DUR='+open(R+'/dur.json').read()+';'+open(R+'/init.js').read())
     T0=time.time();pg.goto('http://127.0.0.1:%d/index.html'%port,wait_until='domcontentloaded');pg.evaluate(DRV)
     pg.evaluate('''async(l)=>{const V=document.getElementById('mPro');for(let i=0;i<20;i++)await __step(33);window.__LV=l;}''',a.lvl)
-    pg.evaluate(open(R+'/bot.js').read());st={'pro':"PR.start()",'m1':"PR.startM1()",'br':"PR.startM1(true)",'m2':"PR.startM2()",'m5':"PR.m5From(window.PART||null);PR.startM5()"}[a.start]
+    pg.evaluate(open(R+'/bot.js').read());st={'pro':"PR.start()",'m1':"PR.startM1()",'br':"PR.startM1(true)",'m2':"PR.startM2()",'m5':"PR.m5From(window.PART||null);PR.startM5()",'m4':"PR.m4From(window.PART||null);PR.startM4()",'m3':"PR.m3From(window.PART||null);PR.startM3()",'roam':"PR.m1From('done');PR.startM1(true)"}[a.start]
     pg.evaluate('()=>{const PR=window.__PRO;PR.fsOn();%s;%s}'%(a.pre,st))
     pg.evaluate('w=>{window.__WANT=w}',a.from_.split(',') if a.from_ else [])
     RUN='''async([n,dt,jump])=>{const t0=__VT();for(let i=0;i<n;i++){__drv();await __step(dt);if(jump&&!(window.__WANT&&__WANT.includes(window.__SCN))&&__PRO.freeze&&__PRO.ui&&__PRO.ui.cs.style.display!=='none'){__PRO.ui.cs.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}else if(jump&&!(window.__WANT&&__WANT.includes(window.__SCN))&&__PRO.D.on&&__PRO.ui){__PRO.ui.skip.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}if(jump&&window.__WANT&&__WANT.includes(window.__SCN))break;if(i%30===29)await new Promise(r=>__RT(r,0));}return __st();}'''
     # map build
     for i in range(400):
         s=pg.evaluate(RUN,[10,33,False]);time.sleep(0.05)
-        if s['fr'] or s['shot'] or a.start=='m5' and s['m1']=='m2done':break
+        if s['fr'] or s['shot'] or a.start=='m5' and s['m1']=='m2done' or a.start=='roam' and s['m1']=='done' and i>25:break
     print('ready',round(time.time()-T0),s,flush=True)
     EK=set();frames=[];last=-1;n0=0;vt0=s['t'];filming=(not a.from_);seen=set();k=0
     dt=33;per=max(1,round(a.every*1000/dt))
