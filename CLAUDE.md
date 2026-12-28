@@ -306,3 +306,6 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
 - **Rumours**: `RUMR` (regions), `RUM.known/aim/goal/folk/tobin/letter`, `rumPage` (pause menu). Boards and travellers at all villages and waystations (`rumHas` = which regions a place knows). `OBJ.next` is a getter: "Choose the next region." or `OBJ.ask`. The first region decided stays the objective until it is done. `RS-05`, `RQ-05`, `RH-05`, `RT-05` (letters), `OBJ.ask`, `HINT.ask`, `RUM_T` are not Tim's words. All text only (`P.nv5`).
 - The Stormspire can be decided and marked, but has no mission yet: once he has been there it is no longer an objective.
 - Test: `film.py --start roam` (after Mission 1), `m3`, `m4` with `--pre "window.PART='canopy'"`. `__SHT` = ground height, `__MM` = map.
+
+## 122815 (28 Dec 2026): the paved squares
+- Mirrorholm, Sandwell, Cinderhold (`v.plazaR`): the setts were drawn .5 m above the walked ground, and the height map (`MH`, coarse) never held the levelling from `vilFlat`, so at Sandwell the ground ran from -3.9 to +.5 m under a flat slab. Now `hAt` = `plzAt(hAt0)`: flat at `v.h+PLZH` to a metre past the kerb, a 12 m ramp round it that spares the houses' pads, no tufts or bumps inside (`plzK` in `G`), setts at .065, lanes stop at the kerb. Anything placed in a square stands on `v.h`.
