@@ -6,7 +6,9 @@ A=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/audio/';os.maked
 def of(i):
     if i.startswith('corin_'):return 'fx'
     if re.match(r'P\d',i):return 'P'
-    g=i.split('-')[0];return g if g in('M1','M2','M3','LA','TK') else 'XT'
+    g=i.split('-')[0]
+    if g=='MT':g='M4'
+    return g if g in('M1','M2','M3','M4','LA','TK') else 'XT'
 for f in sorted(os.listdir(A)):
     if f.endswith('.mp3'):G.setdefault(of(f[:-4]),{})[f[:-4]]=A+f
     elif f.endswith('.json'):G.setdefault(of(f[:-5]),{})[f]=A+f

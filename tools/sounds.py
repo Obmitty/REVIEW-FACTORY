@@ -113,10 +113,18 @@ K={
  'paper':(['bookFlip1','bookFlip2','bookFlip3'],.10),
  'bite':(['eat_01','eat_04','eat_03'],.14),
  'coin':(['handleCoins','handleCoins2'],.13),
- # water
- 'splS':([S('splash_%02d'%i) for i in (6,8,12,14,15)],.13),
- 'splM':([S('splash_%02d'%i) for i in (2,3,5,13)],.2),
- 'splB':([[S('splash_01',r=.7),S('splash_04',r=.9,g=.9),S('splash_11',at=.12,g=.5)],[S('splash_05',r=.72),S('splash_04',r=.75,g=.9),S('splash_07',at=.10,g=.6,r=.85)]],.26),
+ # water (28 Dec 2026: Tim: swimming "sounds like crunching crisps". The old splashes were all hiss at 3,500-5,500 Hz in sharp ticks. These are hands and bodies in real water, most of it below 1,500 Hz; tops kept soft on purpose)
+ 'splS':([[('drowning_0',dict(a=1.12,b=1.75,lp=3200,fi=.02,fo=.22)),('swim',dict(a=.98,b=1.55,g=.45,lp=2600,fi=.02,fo=.2))],
+          [('drowning_0',dict(a=4.32,b=4.92,lp=3200,fi=.03,fo=.22)),('splash1_0',dict(a=1.28,b=1.75,g=.35,lp=2600,fo=.2))],
+          [('drowning_0',dict(a=3.18,b=3.72,lp=3200,fi=.03,fo=.22)),('water',dict(g=.5,r=.8,lp=2600,fo=.1))],
+          [('swim',dict(a=.98,b=1.75,lp=3000,fi=.02,fo=.25)),('drowning_0',dict(a=.75,b=1.3,g=.4,lp=2600,fi=.05,fo=.2))],
+          [('splash1_0',dict(a=1.28,b=1.95,r=.85,lp=2800,fi=.01,fo=.25)),('drowning_0',dict(a=3.55,b=4.0,g=.6,at=.08,lp=2600,fi=.03,fo=.2))]],.13),
+ 'splM':([[('splash1_0',dict(a=1.2,b=2.4,lp=4200,fo=.4)),('drowning_0',dict(a=1.12,b=1.9,g=.6,r=.85,at=.03,lp=3000,fi=.02,fo=.3))],
+          [('splash2_0',dict(a=1.35,b=2.2,r=.8,lp=3600,fo=.35)),('drowning_0',dict(a=4.32,b=5.0,g=.8,r=.8,lp=3000,fi=.02,fo=.3))],
+          [('milk_carton_spill_0',dict(r=.9,lp=3600,fo=.3)),('drowning_0',dict(a=3.18,b=3.9,g=.7,at=.05,lp=3000,fi=.03,fo=.3))],
+          [('splash1_0',dict(a=1.2,b=2.4,r=.78,lp=3800,fo=.4)),('swim',dict(a=.98,b=1.8,g=.7,at=.06,lp=2800,fi=.03,fo=.3))]],.2),
+ 'splB':([[('splash1_0',dict(a=1.2,b=2.6,r=.62,lp=4200,fo=.6)),('milk_carton_spill_0',dict(r=.7,g=.9,lp=3600,fo=.4)),('drowning_0',dict(a=4.2,b=5.2,r=.75,g=.7,at=.18,lp=3000,fi=.05,fo=.5))],
+          [('splash2_0',dict(a=1.35,b=2.4,r=.58,lp=3800,fo=.5)),('milk_carton_spill_0',dict(r=.62,g=.9,lp=3400,fo=.4)),('swim',dict(a=.9,b=1.9,r=.75,g=.7,at=.16,lp=3000,fi=.05,fo=.5))]],.26),
  'bubble':(['bubble_01','bubble_02','bubble_03'],.12),
  'wave':([[S('wave_01_cc0-18363__jasinski__alkaibeach'),S('splash_11',at=1.0,g=.4,r=.8)],[S('wave_04_cc0-18363__jasinski__alkaibeach'),S('splash_07',at=.5,g=.4,r=.8)]],.24),
  # fire, air, sky
