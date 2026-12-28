@@ -263,3 +263,9 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
   - **Hollowwood sounds:** `holl` in `ambTick` switches whole layers off (low wind, second bird chorus, cave air, gulls). What is left is as loud as before.
   - **The sun** is a disc with an edge in `mapSkyMat`. **Flashback snow** has its own texture (it was drawn with rock).
   - **Corin:** 67 lines recorded again with real acting; `tools/voice_align.py` matches heard words to lines before `voice_batch.py`.
+- **Version 122809, the Moth Mother rebuilt (Tim, 28 Dec 2026: "when trying to attack her it doesn't work", "pretty boring"):**
+  - Before, a blow only counted while she hung in a web, on one open eye, or on a cocoon; anywhere else it did nothing, and he did not turn to her. Now her whole body counts (`moHit`, `moDmg`, `h.hp` 1..0 per stage), `P.aim` turns him to her, gold light = open (`MOWIN`), hits stop time for a blink (`P.sloT`, `P.sloK`, works anywhere).
+  - `go()` in `moTick` returned 1 when she stood exactly on the spot: the last fall never ended and the battle could not be won. Now 0.
+  - Shared attacks `moAtk` + `moPick`: dive3, swipe, slam with rings (`moRing`), spit (`moBall`, can be struck back, three = she falls), gust, burst (throws him off after 7 hits while not open). Under 40 % (`moRage`) faster and more. `moPerfect` = Step through an attack: slow motion and she is open. Elin shoots (`moElin`).
+  - Boss camera: `P.camMin` = least distance, and the lens turns until she is in front of him unless he moves the mouse.
+  - Test player: about 45 s, 100 s and 60 s a stage. Difficulty not judged by a person.
