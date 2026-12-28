@@ -5,7 +5,7 @@ Prints the length and speed of every line and how well the heard words match the
 import json,sys,re,os,wave,difflib,subprocess
 import numpy as np
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));src=open(ROOT+'/index.html',encoding='utf8').read();L={}
-for m in re.finditer(r"'?((?:P\d{3}|(?:M1|M2|M3|M4|MT|LA|TK|E)-\d{3}|FB\d-\d{2}|M1-B\d{2}|M4-N\d)[abc]?)'?:\[[\"'][^\"']+[\"'],\"((?:[^\"\\]|\\.)*)\"\]",src):L[m.group(1)]=m.group(2)
+for m in re.finditer(r"'?((?:P\d{3}|(?:M1|M2|M3|M4|M5|MT|LA|TK|EL?)-\d{3}|M5-T\d{2}|VS-\d{2}|FB\d-\d{2}|M1-B\d{2}|M4-N\d)[abc]?)'?:\[(?:\"[^\"]+\"|'[^']+'),\"((?:[^\"\\]|\\.)*)\"\]",src):L[m.group(1)]=m.group(2)
 for m in re.finditer(r'''\[(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"),'((?:P|M\d-)\d{3}[a-c])'\]''',src):L[m.group(3)+'r']=(m.group(1) or m.group(2)).replace("\\'","'")   # his reply buttons
 nm=lambda t:re.sub(r'[^a-z]','',t.lower())
 FX={'lantern':',aecho=0.92:0.5:38|83:0.16|0.09,treble=g=1.5:f=5200','echo':',aecho=0.9:0.6:60|130|210:0.2|0.13|0.07'}

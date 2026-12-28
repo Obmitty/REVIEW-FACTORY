@@ -8,7 +8,8 @@ def of(i):
     if re.match(r'P\d',i):return 'P'
     g=i.split('-')[0]
     if g=='MT':g='M4'
-    return g if g in('M1','M2','M3','M4','LA','TK') else 'XT'
+    if g in('VS','EL'):g='M5'
+    return g if g in('M1','M2','M3','M4','M5','LA','TK') else 'XT'
 for f in sorted(os.listdir(A)):
     if f.endswith('.mp3'):G.setdefault(of(f[:-4]),{})[f[:-4]]=A+f
     elif f.endswith('.json'):G.setdefault(of(f[:-5]),{})[f]=A+f

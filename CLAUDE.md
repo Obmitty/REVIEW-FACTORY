@@ -309,3 +309,7 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
 
 ## 122815 (28 Dec 2026): the paved squares
 - Mirrorholm, Sandwell, Cinderhold (`v.plazaR`): the setts were drawn .5 m above the walked ground, and the height map (`MH`, coarse) never held the levelling from `vilFlat`, so at Sandwell the ground ran from -3.9 to +.5 m under a flat slab. Now `hAt` = `plzAt(hAt0)`: flat at `v.h+PLZH` to a metre past the kerb, a 12 m ramp round it that spares the houses' pads, no tufts or bumps inside (`plzK` in `G`), setts at .065, lanes stop at the kerb. Anything placed in a square stands on `v.h`.
+
+## 122816 (28 Dec 2026): Mission 5 has voices; the gates say what they want
+- **Voices** for every `M5-`, `VS-`, `EL-50x`, `LA-50x` line (pack `M5`; `LA-` in `LA`): Odessa Pulcherrima, Bastian Leda, Bastian's Mum Aoede, Vesh Autonoe (`fx` echo), trader Sadachbia, caravan guard Fenrir, the rest as always. Corin: shouted lines recorded apart from the spoken ones, or all of it rises to 165 Hz. The rumours (`RD-`, `RS-` and so on) and `LA-300` are still text only.
+- **Mirror Courts**: the gate needs sunlight AND the captives freed; he could walk through it with nothing happening. Now: objective names both, after the gate burns the arrow leads to the captives, Elin says so (`EL-502`, `EL-503`, not Tim's words), and `gateSay` explains any shut gate he stands at.

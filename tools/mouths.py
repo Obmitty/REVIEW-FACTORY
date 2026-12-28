@@ -12,9 +12,9 @@ from pocketsphinx import Decoder,get_model_path
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));FPS=30
 src=open(ROOT+'/index.html',encoding='utf8').read()
 T={}
-for m in re.finditer(r"""(?:'|\b)(P\d{3}[a-c]?|(?:M1|M2|M3|M4|MT|LA|TK|E)-\d{3}[a-c]?|M4-N\d|FB\d-\d{2}[a-c]?|M1-B\d{2})'?:\[["'](?:[^"']+)["'],"((?:[^"\\]|\\.)*)"\]""",src):T[m.group(1)]=m.group(2)
+for m in re.finditer(r"""(?:'|\b)(P\d{3}[a-c]?|(?:M1|M2|M3|M4|M5|MT|LA|TK|EL?)-\d{3}[a-c]?|M5-T\d{2}|VS-\d{2}|M4-N\d|FB\d-\d{2}[a-c]?|M1-B\d{2})'?:\[(?:"[^"]+"|'[^']+'),"((?:[^"\\]|\\.)*)"\]""",src):T[m.group(1)]=m.group(2)
 for m in re.finditer(r"""\['"((?:[^"\\]|\\.)*)"','((?:P|M1-)\d{3}[a-c])'\]""",src):T[m.group(2)+'r']=m.group(1).replace("\\'","'")
-for m in re.finditer(r'''\[(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"),'(M4-\d{3}[a-c])'\]''',src):T[m.group(3)+'r']=(m.group(1) or m.group(2)).replace("\\'","'")
+for m in re.finditer(r'''\[(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"),'(M[45]-\d{3}[a-c])'\]''',src):T[m.group(3)+'r']=(m.group(1) or m.group(2)).replace("\\'","'")
 T.update(json.load(open(ROOT+'/tools/extra_lines.json',encoding='utf8')))   # thank-yous, the courier, side quests
 EXTRA={'yarrow':'Y AE R OW','linnet':'L IH N AH T','bracken':'B R AE K AH N','morvane':'M AO R V EY N','saltmarsh':'S AO L T M AA R SH','wayfarer':'W EY F EH R ER','mirrorholm':'M IH R ER HH OW M',"seren's":'S EH R AH N Z',"tide's":'T AY D Z',"town's":'T AW N Z','elin':'EH L IH N','wilf':'W IH L F','hollis':'HH AA L IH S','seren':'S EH R AH N','maud':'M AO D','vale':'V EY L','corin':'K AO R IH N','pip':'P IH P','nell':'N EH L',"dad'd":'D AE D AH D',"d'you":'D Y UW',"kingsfall":'K IH NG Z F AO L',"strap's":'S T R AE P S',"roof's":'R UW F S',"keeper's":'K IY P ER Z',"they'll":'DH EY L','scorched':'S K AO R CH T',"didn't":'D IH D AH N T','undervault':'AH N D ER V AO L T','unkept':'AH N K EH P T','oathwright':'OW TH R AY T'}
 V=dict(AA=(1,0),AE=(.92,.45),AH=(.62,.05),AO=(.78,-.7),AW=(.95,-.15),AY=(.95,.3),EH=(.66,.45),ER=(.42,-.3),EY=(.55,.75),IH=(.42,.5),IY=(.34,1),OW=(.62,-.85),OY=(.68,-.6),UH=(.38,-.65),UW=(.3,-1),
