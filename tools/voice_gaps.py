@@ -3,7 +3,7 @@
 plan.json = [{wav, ids:[ids, or "=text" for something to throw away], fx:"echo"|null}]; words from tools/extra_lines.json.   python3 tools/voice_gaps.py plan.json"""
 import sys,json,wave,subprocess,os,re,numpy as np
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));src=open(ROOT+'/tools/mouths.py').read();exec(src[:src.index('def make(i)')].replace("os.path.abspath(__file__)","'"+ROOT+"/tools/x.py'"))
-FX={'echo':',aecho=0.9:0.6:60|130|210:0.2|0.13|0.07'}
+FX={'lantern':',aecho=0.92:0.5:38|83:0.16|0.09,treble=g=1.5:f=5200','echo':',aecho=0.9:0.6:60|130|210:0.2|0.13|0.07'}
 def align(x,W):
     for w in W:
         if dec.lookup_word(w) is None:dec.add_word(w,EXTRA.get(w) or guess(w),True)

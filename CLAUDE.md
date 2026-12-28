@@ -313,3 +313,13 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
 ## 122816 (28 Dec 2026): Mission 5 has voices; the gates say what they want
 - **Voices** for every `M5-`, `VS-`, `EL-50x`, `LA-50x` line (pack `M5`; `LA-` in `LA`): Odessa Pulcherrima, Bastian Leda, Bastian's Mum Aoede, Vesh Autonoe (`fx` echo), trader Sadachbia, caravan guard Fenrir, the rest as always. Corin: shouted lines recorded apart from the spoken ones, or all of it rises to 165 Hz. The rumours (`RD-`, `RS-` and so on) and `LA-300` are still text only.
 - **Mirror Courts**: the gate needs sunlight AND the captives freed; he could walk through it with nothing happening. Now: objective names both, after the gate burns the arrow leads to the captives, Elin says so (`EL-502`, `EL-503`, not Tim's words), and `gateSay` explains any shut gate he stands at.
+
+## 122817 (28 Dec 2026): Mission 5 made clear: the storm, the way down, Vesh's fight, her past
+- **Storm from outside** (`DWL`, `dustWall`, `dustTick`): two shader shells round the crossing, 185 m high, seen from Sandwell and up to 3.4 km off once the desert is open; hidden when he is inside (`S.k`), gone when `SV5.done`. `m5See` = the scene at the well.
+- **Underground**: `m5Down` (door scene), `stairs5` + `stairDown` (they come down a stair into the first court, card "Under the desert"). `m5Enter(...,{dark:1})` leaves the screen black for the scene that follows.
+- **Vesh's fight has no mirrors or light any more** (Tim). 1 the hunt: red line, charge, she hits the glass = `stun`, then steel counts (`hnHurt`, `burn` 0..3). 2 the spiral as before. 3 three soul-posts (`R.dm`, `postHit`) instead of dome mirrors. The Mirror Courts and the forge keep their mirrors.
+- **She pulls them down** between the parts: `veshTake` (she says it, opens the floor) and `veshDrop` (they fall out of the next roof).
+- **Her Hands** (`fbVesh`, `FBK[3]`, `m5:1` = never given by a promise): the lantern knows Vesh (`LA-506`), shows her giving Morvane his power, played in `m5End` before the reunion; in the echoes page afterwards.
+- **Reunion**: `r.gy=e.y` fed each person's own lowered height back in, so they sank every frame. `gy` must come from the ground. They embrace now.
+- **Music**: `boss_vesh` rewritten (`tools/music_m5.py`): war drums from the first bar, walking strings, horns, choir; same loop points.
+- Lines not from Tim's script: `M5-016/017`, `M5-020` to `026`, `VS-08/09`, `LA-506` to `510`, `EL-502/503`. All voiced.

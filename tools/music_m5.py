@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mission 5's music, original, synthesised with the instruments of music_m3.py. D with a flat second and a sharp third (D Eb F# G A Bb C).
   glass the labyrinth, almost nothing: a drone, wind, one plucked string | storm the crossing
-  boss_vesh: A the hunt (drone, wind, a single string), B the spiral (drums come up, glass grinds), C the sun (wordless voice, low strings, frame drums), E the ending
+  boss_vesh: A the hunt (walking strings, war drums, horns), B the spiral (at a run, choir), C the heart (everything, the tune in choir and horns), E the ending
 python3 tools/music_m5.py [name ...]   prints the loop points for bossMusic('boss_vesh',…)"""
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from music_m3 import *
@@ -31,32 +31,52 @@ def storm():
         M(wind(4*b*1.6,900),t,.13,.2+.6*((i*5)%8)/8)
         if i%2:M(pluck((62,63,66,69)[i//2%4],2.5),t+b,.20,.6)
     M.room(2.6,.4,3000);save(M.b,'storm',-19)
-def boss_vesh():
-    A=Mix(32,1);A(ens(26,31,fc=280,v=5,a=3,r=3),0,.24);[A(wind(9,480),i*8,.13,.25+.17*i) for i in range(4)]
-    for s,m in((1,62),(2.6,63),(8,62),(9,66),(10.5,63),(17,69),(18.6,70),(19.4,69),(25,62),(26,58),(27.6,57)):A(pluck(m,4),s,.30,.6)
-    for s in(5.5,13.5,22,30):A(frame(0,.9),s,.25)
-    A.room(4.2,.7,3000)
-    b=.5;B=Mix(32,1)
+def boss_vesh():                                     # 28 Dec 2026, second version (Tim: more epic). One tune, TU, from a whisper to everything. 120 to the minute
+    b=.5;big=lambda d=1.1:drum(74,36,d,3.6,.55);hit=lambda:drum(210,150,.35,13,1.1)
+    def beat(M,t,v,full):                            # one bar of war drums
+        for q,g in((0,1.15),(1.5,.7),(2,.85),(3.5,.75)) if full else((0,1.),(2.5,.6)):M(big(),t+q*b,g*v,.5)
+        for k in range(8):
+            if full or k%2:M(frame(k%3==0),t+k*b/2,(.55 if k%4==2 else .32)*v,.28+.44*(k%2))
+        if full:[M(hit(),t+q*b,.34*v,.6) for q in(1,3)]
+    # A the hunt: low strings that never stop walking, drums from the first bar, the horns call twice
+    A=Mix(32,1)
     for i in range(16):
-        t=i*4*b;up=.55+.45*i/15;lo=BS[i%8]
-        for q,h,v in((0,0,1),(.75,1,.4),(1.5,0,.6),(2,1,.5),(2.5,1,.35),(3,0,.7),(3.5,1,.45)):B(frame(h),t+q*b,v*up,.4+.2*h)
-        for k in range(8):B(stac(lo-12+(0,0,1,0,0,4,1,0)[k],.2,1000+60*i),t+k*b/2,(.34 if k%4==0 else .2)*up,.5)
-        B(grind(1.5,600+120*(i%4)),t+b*(1+i%3),.10*up,.15+.7*(i%2))
-        if i%2:B(strs(lo+36+(i%4==3),2*b*2,fc=2600,a=.4,r=.6,gl=-1),t,.07*up,.3)
-        if i%4==3:[B(drum(120,80,.3,10,.7),t+(2+k/4)*b,.2+.06*k,.3+.05*k) for k in range(8)]
-    B.room(2.2,.36,3000)
+        t=i*4*b;lo=BS[i%8];beat(A,t,.62+.2*(i>7),i%8>3)
+        for k in range(8):A(stac(lo-12+(0,0,12,0,1,0,12,7)[k],.21,1100),t+k*b/2,.36 if k%4==0 else .23,.45)
+        A(ens(lo-12,4*b,fc=340,v=5,a=.1,r=.4),t,.22)
+    for r,oc in((0,0),(16,12)):
+        for q,m,d in TU[:9]:A(brass(m-24+oc,d*b*1.05,fc2=1700),(r*2+q)*b+.0,.26,.42)
+    for s in(6,14,22,30):A(grind(1.8,800),s,.09,.8)
+    A.room(2.8,.42,3400)
+    # B the spiral: the same walk at a run, choir on the off side, a drum roll into every fourth bar
+    B=Mix(32,1)
+    for i in range(16):
+        t=i*4*b;lo=BS[i%8];up=.72+.28*i/15;beat(B,t,up,True)
+        for k in range(16):B(stac(lo-(0 if k%4 else 12)+(0,7,12,7,1,7,12,7,4,7,12,7,1,7,12,13)[k],.13,1700),t+k*b/4,(.30 if k%4==0 else .17)*up,.36+.3*(k%2))
+        for m in(lo-12,lo-5):B(brass(m,(1.4 if i%2 else 3.2)*b,fc2=2000),t,.24*up,.38+.24*(m>lo-10))
+        B(choir(lo+(24 if i%4<2 else 25),3.6*b,'ah',a=.12,r=.4),t,.15*up,.6)
+        if i%4==3:[B(drum(130,86,.28,11,.8),t+(2+k/4)*b,.22+.07*k,.3+.05*k) for k in range(8)]
+        if i%4==3:B(strs(lo+31,2*b*2,fc=3000,a=.7,r=.3,gl=-5),t,.12,.5)
+    for q,m,d in TU:B(brass(m-12,d*b*1.05,fc2=2400),(32+q)*b,.24,.55)
+    B.room(2.4,.36,3600)
+    # C the heart: choir and horns have the tune, strings run underneath, a bell on the bar, a third higher the second time
     C=Mix(32,1)
     for r in(0,1):
         for i,lo in enumerate(BS):
-            t=(r*8+i)*4*b
-            C(strs(lo-12,4*b*1.05,fc=700,a=.05,r=.3),t,.44);C(strs(lo,4*b*1.05,fc=1200,a=.05,r=.3),t,.24,.4);C(ens(lo+7,4*b,fc=900,a=.1,r=.3),t,.12,.6)
-            for q,h,v in((0,0,1.1),(.5,1,.4),(1,1,.55),(1.5,0,.7),(2.5,0,.7),(3,1,.6),(3.5,1,.45),(3.75,1,.4)):C(frame(h),t+q*b,v,.38+.24*h)
-            for k in range(8):C(pluck(lo+24+(0,1,4,5,7,5,4,1)[k],.7),t+k*b/2,.10,.75)
+            t=(r*8+i)*4*b;beat(C,t,1.05,True);C(bell(lo+12,5,.7),t,.16,.5) if i%2==0 else None
+            for k in range(16):C(stac(lo+(0,4,7,12,7,4,7,12,0,4,7,12,13,12,7,4)[k]+(12 if r else 0),.12,2300),t+k*b/4,(.24 if k%4==0 else .14),.3+.4*(k%2))
+            for m,g in((lo-12,.34),(lo-5,.24),(lo,.22),(lo+4 if lo in(38,) else lo+7,.18)):C(brass(m,3.7*b,fc2=2300,a=.05,r=.2),t,g,.3+.1*(m%5))
+            C(choir(lo+12,3.9*b,'ah',a=.08,r=.3),t,.16,.35);C(choir(lo+19,3.9*b,'ah',a=.08,r=.3),t,.13,.68)
+            if i%4==3:[C(drum(130,86,.28,11,.8),t+(2+k/4)*b,.22+.07*k,.3+.05*k) for k in range(8)]
         for q,m,d in TU:
-            C(choir(m,d*b*1.12,'ah',a=.06,r=.25),(r*32+q)*b,.34,.5);C(strs(m-12,d*b*1.05,fc=1900,a=.05,r=.2),(r*32+q)*b,.15,.36);r and C(choir(m+7 if m<76 else m-5,d*b*1.1,'ah',a=.09,r=.25),(r*32+q)*b,.10,.7)
-    C.room(2.6,.42,3800)
-    I=Mix(8,0);[I(wind(7,700),0,.4),I(grind(3,500),.6,.22),I(drum(50,26,3,1.8,.4),.05,.8),I(pluck(62,5),2.4,.5),I(pluck(63,5),4.2,.5),I(ens(26,7,fc=300,a=4,r=.6),.4,.4)];I.room(3.6,.6,2800)
-    E=Mix(10,0);E(drum(58,30,2.8,1.8,.5),.03,1.);[E(strs(m,3.6,fc=2200,a=.03,r=2.6),.03,.17) for m in(38,50,57,62,66)];[E(choir(m,4,'ah',a=.05,r=2.6),.03,.14) for m in(74,78)];[E(grind(1.2,1400-200*k),.5+.7*k,.12,.2+.2*k) for k in range(4)];[E(pluck(m,5),4+i*.9,.34) for i,m in enumerate((74,72,69,63,62))];E.room(4.,.7,3000)
-    bossfile3('boss_vesh',I,A,B,C,E,2.0,-17.5,(1.,.5,1.,1.15,1.05))
+            C(choir(m,d*b*1.12,'ah',a=.05,r=.22),(r*32+q)*b,.44,.5);C(brass(m-12,d*b*1.05,fc2=3000,a=.03,r=.15),(r*32+q)*b,.34,.42);C(strs(m,d*b*1.05,fc=2600,a=.05,r=.2),(r*32+q)*b,.20,.6)
+            if r:C(choir(m+(4 if m in(74,69,81) else 3),d*b*1.1,'ah',a=.06,r=.22),(32+q)*b,.24,.72);C(brass(m-24,d*b*1.05,fc2=1500,a=.04,r=.15),(32+q)*b,.22,.5)
+    C.room(2.8,.40,4200)
+    I=Mix(8,0);[I(wind(7,700),0,.4),I(big(2.4),.05,1.3),I(grind(3,500),.5,.2)]
+    for k,m in enumerate((38,39,42,43)):I(brass(m-12,2.2,fc2=1600,a=.3,r=.9),1.2+k*1.0,.34);I(choir(m+24,1.7,'ah',a=.3,r=.6),1.2+k*1.0,.18)
+    for k in range(12):I(drum(130,80,.3,10,.7),4.5+k*.125,.16+.05*k,.3+.03*k)
+    I(big(2.),6.0,1.5);I.room(3.2,.5,3200)
+    E=Mix(10,0);E(big(2.8),.03,1.5);[E(brass(m,3.4,fc2=2600,a=.02,r=2.2),.03,.26) for m in(26,38,45,50,54)];[E(choir(m,4.4,'ah',a=.04,r=2.8),.03,.22) for m in(62,66,69,74,78)];E(bell(50,7),.05,.3);E(big(1.8),1.5,.7);[E(grind(1.2,1400-200*k),1.2+.7*k,.10,.2+.2*k) for k in range(4)];[E(pluck(m,5),4.6+i*.9,.30) for i,m in enumerate((74,72,69,63,62))];E.room(4.2,.7,3400)
+    bossfile3('boss_vesh',I,A,B,C,E,2.0,-17.0,(1.,.72,.92,1.18,1.05))
 if __name__=='__main__':
     for n in sys.argv[1:] or ['glass','storm','boss_vesh']:globals()[n]()
