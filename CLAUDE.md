@@ -263,6 +263,12 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
   - **Hollowwood sounds:** `holl` in `ambTick` switches whole layers off (low wind, second bird chorus, cave air, gulls). What is left is as loud as before.
   - **The sun** is a disc with an edge in `mapSkyMat`. **Flashback snow** has its own texture (it was drawn with rock).
   - **Corin:** 67 lines recorded again with real acting; `tools/voice_align.py` matches heard words to lines before `voice_batch.py`.
+- **Version 122810, water and the tower (Tim, 28 Dec 2026: water "sounds like someone is being digested", "very broken with all these invisible walls"):**
+  - Water sounds: `python3 tools/water_sound.py SND` makes `splS/splM/splB/bubble/swish/L_shore/L_under` from real splashes plus a bed of real river. Never "drowning"/gurgle recordings, never water slowed down (= stomach), never bright ticking (= crisps). Do not run `tools/sounds.py` for those kinds again. Then `tools/pack.py` and a new pack version.
+  - Under water nothing splashes: `stepSnd('splash'|'soft')` and `splashSnd` return while `P.dv&&!P.sf` (except as he breaks the surface: last argument 1). Strokes = `swish`, bubbles at most every 5.5 s.
+  - `DV.wet` is only the flag "lens under water"; the stone's material is `DV.wetM`. They shared one name, so floor 1 got `true` as its material when he came from the sea: solid walls that were not drawn.
+  - Floor 1: way in = five metres of tunnel through the wall (`R.thru`, only when coming from the sea, `M2.thru`); torn hole `torn` in the boards over the ring, whole in the echo (`PST.on`). No breath-pods in the tower (only in Moll's errand); air comes from the pockets.
+  - In every room: solids fit what is seen, one-sided walls face the room, beams are out of the lens's way. Shader normals from dFdx go through `wtS()` (a length of 0 gave black specks).
 - **Version 122809, the Moth Mother rebuilt (Tim, 28 Dec 2026: "when trying to attack her it doesn't work", "pretty boring"):**
   - Before, a blow only counted while she hung in a web, on one open eye, or on a cocoon; anywhere else it did nothing, and he did not turn to her. Now her whole body counts (`moHit`, `moDmg`, `h.hp` 1..0 per stage), `P.aim` turns him to her, gold light = open (`MOWIN`), hits stop time for a blink (`P.sloT`, `P.sloK`, works anywhere).
   - `go()` in `moTick` returned 1 when she stood exactly on the spot: the last fall never ended and the battle could not be won. Now 0.
