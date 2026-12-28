@@ -282,3 +282,6 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
 - **Corin's wounds** `GRM`: clean above 5 hearts; 5 to 1 = more and more dirt, scratches, bruises (shader on copies of his own materials, `U.g`); at 1 heart red flash (`U.r`), limp, hand on ribs, speed x .66 (`GRM.slow`). People are cut from his body: `WFHERO.make` goes through `GRM.clean`. Materials are put back when he is well.
 - **Miners** `menIn`: two sit side by side against the wall, one alone with his head in his hands, one paces (`slump`, `slumpBy`, `slumpHold`); `menUp(K)` gets them up. Coal on skin: `mineDirt` / `GRM.soot`, also on the talking face (`faceOn`).
 - `M3-070` scene: "?!" in the captions and `BANG`/`bangUp` marks beside Corin's head (text only, no recorded voice).
+
+## 122812 (28 Dec 2026): the sign is golden
+- Tim asked for the lantern's wheel in gold (0xffb02e, dark edge behind it) instead of blue and white: every power, hoops, ground sign, vision door rim. The world inside the door stays blue. This replaces "no yellow" in 122811; still no dots.
