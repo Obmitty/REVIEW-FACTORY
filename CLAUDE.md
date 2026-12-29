@@ -346,3 +346,13 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
 - **`pullRope4` / `cutRopes4`** (with `lostStep`, `lostPlay`, `scene4`): Bracken pulls a rope and the ladder unrolls; Linnet cuts two ropes, two logs fall and pull the bridge up. Both come to rest and are then left alone (`R.ld.s`, `R.hb.done`). The bridge's hinge axis was wrong before (it stood up instead of hanging).
 - Lines not from Tim's script, all voiced: `M4-024`, `M4-025`, `LA-406`. Recorded already for 122820: `VS-10/11`, `M5-027/028`, `EL-504/505`, `M2-110` to `112`.
 - Test helpers: `P.dbgS`.
+
+## 122820 (29 Dec 2026): Vesh's death, Corin's own bow
+- **`veshEnd`, rebuilt:** VS-05 to 07, then VS-10, M5-027/028, no answer, VS-11 cut off by Elin's arrow, silence, EL-504, LA-506. Elin is only ever seen out of focus behind Corin while Vesh speaks; the string is heard (6.7 s into VS-11), the bow is never seen drawn. **What Vesh notices is a secret of Tim's. Nobody in the game explains it: no caption, hint, menu text or lantern line, and Elin must not look different.** It is not written out here either, because this file is public. The whole scene is one `cine`, so a skip ends it cleanly. `VS-11.mp3` ends in the middle of the word on purpose. In Watch the cutscenes: `vesh`, block `g` = `startM5`.
+- **Corin's bow (`CB_` = `P.bowC`, `CBK`, `nedBow`; `tools/bow_corin.py`):** it was Ned's (Jory's father), given on the rocks after the bell (`M2-110` to `112`). Not the bow Elin will drop later: that plan is untouched. Stories already past the bell get it by themselves; Missions 3 to 5 from the menu and free exploring always have it (`has()`).
+  - Hold right click / the Bow button = draw, let go = shoot, left click / the cross = cancel. **In the mine right click no longer throws the lantern's light: G does.**
+  - Arrows are limited but never run dry: 40 at most, 20 at the start, ten for 5 shards at any waystation, stuck ones can be picked up, under five one comes back every 12 s. Saved in `wfArrow`.
+  - Speed 17 to 44 m/s, drop 8.5 m/s². Damage `blow(3..9.5)`, head 1.8 x. Bosses: `blowAt` = `P.onHit` as if he stood where the arrow is, so every boss keeps its own rules; less than half drawn glances off. A new boss needs one line in `bossAt`.
+  - `X.cp` = where the lens stood in the last picture. Never aim from `mapCam.position` in `tick`: `camRig` has already moved it.
+- `BOW.show=1` keeps Elin's bow in her hand in a scene; without it `BOW.tick` hangs it back.
+- `tools/film/dur.json` now has every voice. A line that is missing there never ends in the film harness.
