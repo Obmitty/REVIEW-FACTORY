@@ -15,3 +15,4 @@
 - `music/dreamwood.mp3`, `dream.mp3`, `dreamrun.mp3`, `lostfolk.mp3`, `boss_moth.mp3`: original, synthesised by `tools/music_m4.py`.
 - Swimming and splashes (28 Dec 2026), all CC0, from OpenGameArt.org: "Water Splash and Sand Footsteps" by peludo; "Skippy Fish Water Sound Collection" by jcpmcdonald; "Milk carton spill" by traceletz.
 - River surface (`tex/water.webp`) and moths (`glb/moth.bin`): made for this game in Blender.
+- `music/sandwell.mp3`: original composition for The Wayfarer (`tools/music_towns.py`), same FluidR3_GM samples and credit as `battle.mp3`. `music/hollow.mp3`: original, synthesised by the same tool (no samples).
