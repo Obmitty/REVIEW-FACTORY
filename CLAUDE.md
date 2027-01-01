@@ -428,3 +428,8 @@ All of it hangs on `GFX` (above `POST`), on from level High, switch in the setti
 - **Who asks for the lake: Pip**, because she is the one beside him when the sky breaks; he has not met Elin yet.
 - **Iron sword (`ironGive`, in `goodbye` after Pip's stick):** from Garrick, not Dad's: the satchel is Dad's, and Dad was a courier. **Ivo** gives him an empty map ("You walk it, I'll draw it"). Later Ivo stands by the chapel (`HOMEQ`).
 - `spcTo(r)` = a talk starts 1.45 m apart. Use it for every new talk.
+
+## 122829 (1 Jan 2027): grass and ground further off
+- **`FGR` (block "GRASS FURTHER OFF", above MINIMAP):** from 11 m to 90/135/175 m (level 1/2/3) broad tufts stand where real blades have stopped: two bent crossed cards, one drawn picture of 430 blades (`fgTex`), coloured with `colFor` x (.66,.80,.56) so they match the finished ground, normals straight up so they are lit like it. One draw call. Squares of 24 m worked out once (`fgSquare`, 1.3 ms a frame, `fgWork`), up to about 24,000 tufts. Cut kept sharp with `fwidth`: no glitter. Real blades now end at 20/28/36 m instead of 24/38/50.
+- Learned: cards 3.5 m wide showed as pale level lines on slopes; 1.9 m with a rounded top (`fgE`) and a top hardly brighter than the ground does not.
+- Blades lose their shine and dark foot between 7 and 24 m (`gd` in `windify`), which was the yellow glitter.
