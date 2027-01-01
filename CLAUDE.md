@@ -413,3 +413,12 @@ All of it hangs on `GFX` (above `POST`), on from level High, switch in the setti
 - **After the fight** Elin sees that he is shaking (`M4-051` to `048`). Lines `M4-040` to `055` and `LA-420` to `424` are not Tim's words; all voiced.
 - **Vesh's magic (`VMG`, above `hnTick`):** `shadow` (his own shadow walks his steps a second behind and does what he does), `late` (slow inside the clock, sand falls upwards), `hands`, `door` (the Undervault under his feet, then fire), `sun`. New ones come as her posts break. Damage in `HRT` (`vesh.*`). Still no mirrors and no light in this fight. Lines `VS-12` to `16`, `LA-513`.
 - Learned: a dark copy of somebody = a flat list of meshes with the same shapes, each given `inverse(holder) * matrixWorld` every frame (`VMG.shadow`); cloning the holder fails on `userData` that points in circles.
+
+## 122827 (1 Jan 2027): hands that do not spin, rifts upright again, bigger monsters
+- **`BODX` puts everything back (`BODX.pre()`, top of `frame1`).** It corrected joints that nobody poses every frame, so its own answer came back as the next frame's start and a folded arm turned about 8 times a second (measured 49 rad/s, now 0). Anything that corrects a pose after the fact must undo itself first. A wrist is bent .45 rad at most, an elbow swung .8. Off for Corin during blows, hits and dashes, and .35 s after.
+- **Never a CSS filter on the canvas** for brightness: it took the colour out of people. The sand alone has `SNDU.gl` (`gw` = the arrival in the desert).
+- **Rifts stand upright again**, all of them (Tim did not like them lying). `userData.half(y)` = half the width of the hole at a height.
+- **Monsters are half as big again, in rooms a quarter (`monBig`)**, with reach and small rifts to match. Hearts and damage unchanged. Bosses as they were.
+- **Out of the crack, not beside it:** in the town scenes monsters move in the crack's own frame, inside `half(y)`, and a clipping plane hides what has not come through. Those in the street fall from the crack itself (`FALL`: `fr`, `to`).
+- **Look:** -1.54 to 1.30. Above -.55 the lens stops sinking and only turns.
+- Town music ends 12 to 30 m past the last house; a tune a mission asks for (`MUSV`) too. No rain in the In-Between. Motion blur .20, from 6 m/s.
