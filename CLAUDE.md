@@ -433,3 +433,19 @@ All of it hangs on `GFX` (above `POST`), on from level High, switch in the setti
 - **`FGR` (block "GRASS FURTHER OFF", above MINIMAP):** from 11 m to 90/135/175 m (level 1/2/3) broad tufts stand where real blades have stopped: two bent crossed cards, one drawn picture of 430 blades (`fgTex`), coloured with `colFor` x (.66,.80,.56) so they match the finished ground, normals straight up so they are lit like it. One draw call. Squares of 24 m worked out once (`fgSquare`, 1.3 ms a frame, `fgWork`), up to about 24,000 tufts. Cut kept sharp with `fwidth`: no glitter. Real blades now end at 20/28/36 m instead of 24/38/50.
 - Learned: cards 3.5 m wide showed as pale level lines on slopes; 1.9 m with a rounded top (`fgE`) and a top hardly brighter than the ground does not.
 - Blades lose their shine and dark foot between 7 and 24 m (`gd` in `windify`), which was the yellow glitter.
+
+## 122830 (1 Jan 2027): bodies, hands, arrows, voices, Elin's letter, bond scenes
+- **`r.wt` was two things**: the lean in a turn (`walkAnim0`) and the life of a path (`moveTo`). With 5 in it people walked about lying on their side, or upside down (Tim: a man lying down at the bridge). The path's is `r.wayT` now. Before adding a field to `r`, grep it.
+- **Welded people have two hands in the skin** (`rel`/`grp` bones, `bkFit`): an open one and a fist. Before, everybody whose tool was left out (`noprop`) still had the bent fist of a man holding it. Wrists go straight again when a scene lets go (`pfStep`). `seatSk` = the skirt of somebody who sits.
+- **Joints:** a ball in every shoulder, elbow, wrist, hip and knee in `arm()` / `mkLeg()`; everybody is cut from him, so all have them.
+- **Hands that meet:** `palms(a,ia,b,ib,y,how)`, how = `shake`, `hold` (one over the other), `push` (palm to palm, fingers up). `.q` turns the hand.
+- **Nobody jumps (`XF`):** in scenes, whenever somebody in the picture is suddenly more than a metre away, the last picture melts into the new one. By itself, everywhere.
+- **Sword away in talks (`swordAway`)**; a scene that wants it takes it out itself.
+- **Arrows (`arrowIn`)** hang on the nearest part of the body and go down with it.
+- **Bow:** `bowLine` was local to `BOW`, so Corin's whole bow pose threw an error every frame since 122824. Right click: hold, or tap once and shoot with left click. The mouse always steers while it is drawn.
+- **Maud's talk does not wait for the Step any more**: he does it himself.
+- **Elin and Corin meet, third version (`M1-160` to `170`)**: the wind takes the letter, she catches it. The planks are gone.
+- **Bond scenes (`BONDS`, `bondPlay`)**: every upgrade for Elin plays one; which depends on night, rain, wound, sea, cold. Saved in `wfBond`. The lantern says why (`LA-520` to `522`, `SV.eb`).
+- **Dad:** Corin was twelve. He went out on a trip and died, nobody knows how, Mum will not say why the strap is burnt. Corin is seventeen ("Ten years later"). Replaces "nine".
+- **Voices:** measured again with resemblyzer, 130 drifted lines recorded again. `LA-001` to `010` and `050` are one take, Maud's shrine talk is one take, all of Corin in Hollowwood too. Record what belongs to one scene in one call, always.
+- **Test:** `/tools/film/mon.js` watches a whole run for people who lean, jump, or have bent wrists.
