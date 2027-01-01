@@ -555,6 +555,22 @@ M1-121 CORIN: Corin.
 M1-122 ELIN: It says Vale on your strap.
 M1-123 CORIN: That's my dad's name. It's his bag.
 M1-124 ELIN: Then it knows the road better than you do. Come on.
+=== 1 JAN 2027: HOW CORIN AND ELIN MEET, FOURTH VERSION (Tim's words) ===
+Replaces M1-111 to M1-119c and the letter in the wind (M1-160 to M1-170). She sits on the fence, he walks up. No reply buttons. M1-120 to M1-124 follow as before.
+M1-171 ELIN: You came over the bridge.
+M1-172 CORIN: It's open. We've only just finished it.
+M1-173 ELIN: I heard you. You were talking to somebody.
+M1-174 CORIN: Myself. I was practising.
+M1-175 ELIN: Go on, then. Let's hear it.
+M1-176 CORIN: "Good morning. I've got a letter for the shrine." ...It sounded better on the bridge.
+M1-177 ELIN: It was good. You forgot to say who it's from.
+M1-178 CORIN: ...That's a good point.
+M1-179 ELIN: First one?
+M1-180 CORIN: First proper one. My hands are sweating.
+M1-181 ELIN: It's a long way to go on your own. I've been meaning to get there for ages. I'll come with you.
+M1-182 CORIN: You don't even know me.
+M1-183 ELIN: You practise being polite to people on bridges. I think I'll be all right.
+
 (The words of the story cottages and of Noon stand in `index.html`, in `HM` and `NL`; text only.)
 
 

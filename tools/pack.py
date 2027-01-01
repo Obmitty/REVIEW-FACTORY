@@ -9,7 +9,8 @@ def of(i):
     g=i.split('-')[0]
     if g=='MT':g='M4'
     if g in('VS','EL'):g='M5'
-    return g if g in('M1','M2','M3','M4','M5','LA','TK') else 'XT'
+    if g in('HR','EF','SW'):g='M6'
+    return g if g in('M1','M2','M3','M4','M5','M6','LA','TK') else 'XT'
 for f in sorted(os.listdir(A)):
     if f.endswith('.mp3'):G.setdefault(of(f[:-4]),{})[f[:-4]]=A+f
     elif f.endswith('.json'):G.setdefault(of(f[:-5]),{})[f]=A+f
