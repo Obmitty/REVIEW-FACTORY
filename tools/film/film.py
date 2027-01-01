@@ -94,7 +94,7 @@ with sync_playwright() as p:
             s=d[1];fn='%s/%04d.jpg'%(a.out,k);pg.screenshot(path=fn,type='jpeg',quality=80,timeout=60000) if a.dom else open(fn,'wb').write(base64.b64decode(d[0].split(',')[1]));log.write(json.dumps(dict(s,f=fn,rel=rel))+'\n');log.flush();k+=1
         done=s['err']>60 or any('raf' in x for x in EK) or (a.until and a.until in seen and cur!=a.until) or (want and seen&set(want) and cur not in want and not(set(want)-seen)) or (want and rel>a.t1 and cur==want[-1])
         if a.stop and s['m1']==a.stop and not s['fr']:break
-        if done or (s['m1']=='m2done' and not s['fr']) or (s['t']-vt0)/1000>a.max or not s['on']:break
+        if done or (s['m1']=='m2done' and not s['fr'] and a.start in('pro','m1','br','m2')) or (s['t']-vt0)/1000>a.max or not s['on']:break
     print(pg.evaluate('''()=>({w2:!!window.__w2t,lib:!!window.WFLIB,menu:document.getElementById('menu').style.display,busy:document.getElementById('busy').style.display,fr:__PRO.fr,ui:!!__PRO.ui,dream:__PRO.ui&&__PRO.ui.dream.style.display,wf:!!window.__wf,vil:window.__wf&&__wf.VIL.find(v=>v.id==='lake')&&Object.keys(__wf.VIL.find(v=>v.id==='lake'))+''})'''));JR_=pg.evaluate(open(a.js[1:]).read() if a.js[0]=='@' else a.js) if a.js else None
     if isinstance(JR_,dict):
         for n_,d_ in JR_.pop('imgs',[]):open('%s/%s.jpg'%(a.out,n_),'wb').write(base64.b64decode(d_.split(',')[1]))
