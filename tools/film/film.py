@@ -63,14 +63,14 @@ with sync_playwright() as p:
     pg.add_init_script('window.__DUR='+open(R+'/dur.json').read()+';'+open(R+'/init.js').read())
     T0=time.time();pg.goto('http://127.0.0.1:%d/index.html'%port,wait_until='domcontentloaded');pg.evaluate(DRV)
     pg.evaluate('''async(l)=>{const V=document.getElementById('mPro');for(let i=0;i<20;i++)await __step(33);window.__LV=l;}''',a.lvl)
-    pg.evaluate(open(R+'/bot.js').read());st={'pro':"PR.start()",'m1':"PR.startM1()",'br':"PR.startM1(true)",'m2':"PR.startM2()",'m5':"PR.m5From(window.PART||null);PR.startM5()",'m4':"PR.m4From(window.PART||null);PR.startM4()",'m3':"PR.m3From(window.PART||null);PR.startM3()",'roam':"PR.m1From('done');PR.startM1(true)"}[a.start]
+    pg.evaluate(open(R+'/bot.js').read());st={'pro':"PR.start()",'m1':"PR.startM1()",'br':"PR.startM1(true)",'m2':"PR.startM2()",'m6':"PR.m6From(window.PART||null);PR.startM6()",'m5':"PR.m5From(window.PART||null);PR.startM5()",'m4':"PR.m4From(window.PART||null);PR.startM4()",'m3':"PR.m3From(window.PART||null);PR.startM3()",'roam':"PR.m1From('done');PR.startM1(true)"}[a.start]
     pg.evaluate('()=>{const PR=window.__PRO;PR.fsOn();%s;%s}'%(a.pre,st))
     pg.evaluate('w=>{window.__WANT=w}',a.from_.split(',') if a.from_ else [])
     RUN='''async([n,dt,jump])=>{const t0=__VT();for(let i=0;i<n;i++){__drv();await __step(dt);if(jump&&!(window.__WANT&&__WANT.includes(window.__SCN))&&__PRO.freeze&&__PRO.ui&&__PRO.ui.cs.style.display!=='none'){__PRO.ui.cs.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}else if(jump&&!(window.__WANT&&__WANT.includes(window.__SCN))&&__PRO.D.on&&__PRO.ui){__PRO.ui.skip.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));}if(jump&&window.__WANT&&__WANT.includes(window.__SCN))break;if(i%30===29)await new Promise(r=>__RT(r,0));}return __st();}'''
     # map build
     for i in range(400):
         s=pg.evaluate(RUN,[10,33,False]);time.sleep(0.05)
-        if s['fr'] or s['shot'] or a.start=='m5' and s['m1']=='m2done' or a.start=='roam' and s['m1']=='done' and i>25:break
+        if s['fr'] or s['shot'] or a.start in('m5','m6') and s['m1']=='m2done' or a.start=='roam' and s['m1']=='done' and i>25:break
     print('ready',round(time.time()-T0),s,flush=True)
     EK=set();frames=[];last=-1;n0=0;vt0=s['t'];filming=(not a.from_);seen=set();k=0
     dt=33;per=max(1,round(a.every*1000/dt))
