@@ -478,3 +478,15 @@ All of it hangs on `GFX` (above `POST`), on from level High, switch in the setti
 - **Snow lying (`snowLie`):** banks at the foot of every ground wall in Frosthollow, with a dusting up the stone and an edge that fades into the ground, caps on the terrace walls. One mesh.
 - **Meeting Elin, fourth version (`M1-171` to `183`), Tim's words.** `M1-160` to `170` are no longer played.
 - **Voices:** every script line but `M1-B04`. New pack `M6` (M6-, HR-, EF-, SW-). Gwen Zephyr, Ebb Schedar, the Herald Iapetus, sky-shepherd Enceladus (`echo`), cultist Fenrir, traveller Umbriel, notice board Rasalgethi, villager Callirrhoe; letters read by Corin. Words of the new lines stand in `tools/extra_lines.json`.
+
+## 122834 (1 Jan 2027): the real mountain, his father, the Wyrm free
+- **The Stormspire is land now (`SPI`, `spAt`, `spiMesh`, `spiCol`, just before `WKS`)**: cut into `hAt`, with needles, a crown of shards, and a path `SPI.P` of 987 m (`SPI.at(s)`, `SPI.q(x,z)` = distance, metres along it, height). Terraces in `SPI.pads`: f1 99, f2 246, camp 414, f4 627, eye 819. `SPI.Y` = summit, `SPI.nest` = the flat needle. `hB` is the land without it.
+- **Mission 6 is climbed on it (`CL6`, `clTick`, `clRun`)**; no more cliffs, chain road or ridge rooms (`sr1`-`sr3` are built no longer, the code is still there). Fires are checkpoints (`SV6.cp` 0-5). Shelf with gusts (howl 2.3 s, then the blast: behind a rock or be thrown back) | camp, three waves | avalanche 446-608 | the white | the eye | last ridge with lightning. Menu parts: climb, howl, camp, aval, white, eye, last, wyrm...
+- **`BLZ.own={k,d}`** lets a mission run the blizzard (k = how thick, d = how fast he freezes); `BLZ.boost`, `BLZ.fire`. `blzDome` = shell at the fog's end, or sea and sky shine through from high up.
+- **Rooms on the mountain:** `spPlace(key)` moves `DV.g` and `DVY` (now a `let`) for `sr4`, `sw1`, `sw2`; `spBack` puts them back when the room closes. Never write 300 for a room's height.
+- **The Wyrm after the mission (`DRG`, `drgTick`)**: a 12.7 km loop that always passes the east rim of the summit. E takes hold. First ride goes to the nest: **Stormscale** (`SV6.scale`): two hearts, no cold, no blizzard.
+- **The man in the coat (`DAD`, `dadNight`, before stage 3 of the Moth Mother, `SV4.dw`)**: three stages, copies, a shout to jump. Afterwards she starts at three quarters. `M4-060`-`077`, `LA-425`.
+- **Vesh:** new power `cross` (four blades, they turn back once; hands join in), shorter pauses. **Grip** on the Wyrm's back drains far slower.
+- **Bow:** no `preventDefault` on `pointerdown`: it silences `mousemove`, and the camera stood still while he aimed.
+- **Music:** `boss_wyrm` and `stormclimb` written anew (`tools/music_wyrm.py SAMPLEDIR`, VSCO 2 CE orchestra, CC0). Epidemic Sound refuses downloads on this account.
+- **Learnt:** the lens's near plane grows with height over `hB`: on the mountain that cut Corin out of his own close-ups.

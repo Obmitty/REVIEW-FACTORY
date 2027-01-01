@@ -18,3 +18,4 @@
 - `music/sandwell.mp3`: original composition for The Wayfarer (`tools/music_towns.py`), same FluidR3_GM samples and credit as `battle.mp3`. `music/hollow.mp3`: original, synthesised by the same tool (no samples).
 
 - Wood and bark pictures (`tools/wood.py`): photographs "weathered_brown_planks", "brown_planks_03", "rough_wood", "bark_willow_02", "pine_bark", "sakura_bark" from Poly Haven (polyhaven.com), CC0.
+- `music/boss_wyrm.mp3`, `music/stormclimb.mp3`: original compositions for The Wayfarer (`tools/music_wyrm.py`), played with samples of Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), CC0.
