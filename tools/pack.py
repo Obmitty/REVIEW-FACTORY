@@ -5,7 +5,7 @@ import os,re,json,struct
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/audio/';os.makedirs(A+'pack',exist_ok=True);G={}
 def of(i):
     if i.startswith('corin_'):return 'fx'
-    if re.match(r'P\d',i):return 'P'
+    if re.match(r'P\d|OP-|PD-|GS-',i):return 'P'
     g=i.split('-')[0]
     if g=='MT':g='M4'
     if g in('VS','EL'):g='M5'

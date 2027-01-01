@@ -611,3 +611,9 @@ M3-078 CORIN: You went ROUND them.
 M3-079 CORIN: No. Sorry. Go back. A HANDRAIL?
 M3-080 HILDE: Are you finished?
 M3-081 CORIN: ...Yes. Sorry. What happened?
+
+
+=== ADDED 1 JAN 2027 (122828): HIS DAD'S STORY, THE ORDINARY DAY, THE IRON SWORD ===
+Built now: P020-P036 (boatyard, kite, traveller, sparring). New lines, not from Tim's script; words in tools/extra_lines.json.
+OP-001-022: Corin at seven and his dad. PD-001-012: Ivo on the roof of the moot hall. PD-020-022: Garrick during the lesson. PD-030-041: home, and Pip asks for the lake. GS-001-007: Garrick's iron sword. GS-010-014: Ivo's empty map.
+TK-013 changed: "He did voices. I was nine. He went out on a delivery and he didn't come back." (was: a baby)
