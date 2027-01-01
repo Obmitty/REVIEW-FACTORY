@@ -392,3 +392,17 @@ Ready-made: `python3 tools/film/film.py . out --start pro|m1|br --from_ theTest,
 - **Rifts lie across** (my choice, Tim asked): `HZR` turns the town rifts, `tearMesh` is called wider than high. `userData.at(y)` = a point of the centre line after the turn.
 - **Out of the water (`ledgeUp`, `LEDGE` .30 to 1.45 m above the water, `elClimb` for Elin), wet (`WETN`, `wetTick`, in `addRim`):** two places and two wetnesses go to every toon material by reference; whatever is within .85 m of the middle is wet. Dry after about 90 s, drips mostly in the first 20.
 - **Desert:** no tree inside it but cactus and the palms of the oases; where the next land begins a few stragglers. `m5Glare` = the burnt-out picture at `M5-001`.
+
+## 122825 (1 Jan 2027): the realistic picture (everything but the people)
+All of it hangs on `GFX` (above `POST`), on from level High, switch in the settings (`SET.real`, `SET.mblur`), and goes off by itself if a computer stays under about 37 frames a second for ten seconds (`GFX.slow`).
+- **Mirroring water (`SSRG`, `ssr`)**: a ray is followed through last frame's picture (`POST.h`, depth in metres in its alpha) in 22 growing steps and 4 halvings. Used by the sea, the rivers and all pools. Plus an anisotropic sun streak (rough across the wind, smooth along it).
+- **Shafts of light with volume (`POST.shaft`)**: 16 places along each line of sight ask the sun's own shadow picture; quarter size, blurred once. `pow(a,2.1)`: below that it is a grey veil, not beams. Learned: three keeps its shadow depth packed in RGBA, and it only reaches 38 m round him.
+- **Motion blur by object (`velMat`, `velRun`, `POST.m`)**: only people and monsters near by, only when a part moves faster than 4.6 m/s. The camera's own turning is never blurred. Learned: a scene can borrow other scenes' objects by setting `children` directly, with `autoUpdate` off.
+- **Ground displacement**: parallax occlusion in `terrMat`, nine steps, fades out by 30 m; what stands up shades what is behind it. It is the picture that is moved, not the mesh, so feet stay right.
+- **Relief on every surface of the atlas (`BUMPG`)**: brightness = height, three looks, no extra drawing. Learned: where a picture was pulled into stripes between two faces the relief made it ugly, so `txPatch` measures the stretching and lays the picture on from the world there.
+- **Cliffs**: rock is chosen by the slope of the face (`nf`), not by the corners, which made rows of green teeth on every terrace; and it is lit by its own relief.
+- **Grass**: shine across the blade (Kajiya and Kay), dark at the foot. **Leaves**: light through them, leaves only (`vTl>32`), never bark. **Crowns**: a fringe of loose twigs past the ball.
+- **Bloom over white**: magic writes more than 1 into the half-float picture and glows by how much. To make something glow, make it brighter than 1; do not touch the threshold.
+- **Night**: glow of the air low down, Milky Way and moon over white. Kept calm on purpose.
+- **Clouds**: six layers of folded noise, lit by what lies between them and the sun. **Colour (`kReal`)**: greens duller and warmer, in the grading, so people keep theirs.
+- No dark lines round what lies under water (`uWY`, `uIV`). Test helpers: `__PERF.lvl=2` (the harness starts at 1, where none of this shows), `__POST`, `__GFX`, `__ENV`.
