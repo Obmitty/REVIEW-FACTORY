@@ -1,3 +1,4 @@
+window.__GLC=1;
 window.__PN=performance.now.bind(performance);
 (()=>{const RT=setTimeout.bind(window);let V=1000,id=1;const T=new Map();let RAF=[];
 let EPS=0;performance.now=()=>V+(EPS+=1e-4);const D0=1766600000000;Date.now=()=>D0+V;

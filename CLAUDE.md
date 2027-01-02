@@ -529,3 +529,9 @@ All of it hangs on `GFX` (above `POST`), on from level High, switch in the setti
 - **Pausing keeps full screen**; leaving it is left to the browser and to Main menu. `resume` asks again as the button comes up.
 - **Snow goes on inside the eye and on the summit**, lighter (`m6r` in `snwTick`), without banks on the floor.
 - `boss_wyrm`, second loop: D minor, half-time drums, low brass, choir (`tools/music_wyrm.py`). Same loop points.
+
+## 122839 (2 Jan 2027): loading a mission no longer freezes
+- **Measure in real time, with drawing on** (`tools/film/rt.py`, `window.__DRAW=1`): the stepped harness draws nothing and never showed any of this.
+- **`PSO` (above `scene`) = shaders in the background.** The first picture of the world needs about 110 programs; three.js waited for each (64 in one frame). Now a program is only started; what needs one that is not done is left out for a few frames (`gl.getProgramParameter` throws, `renderBufferDirect` catches). Uses `KHR_parallel_shader_compile`, or one at a time within a time limit where that is missing. Only scenes with `userData.pso=1`, drawn again and again; **a picture taken once must never have it.** `PSO.boot` = bar "Getting the picture ready" until the first whole picture; `fade(0)` waits for `PSO.ready()`. Shader errors are not reported any more unless `?gl=1` or `window.__GLC`.
+- **The build has about 2,000 steps** instead of 220 (`each`, generators down to single houses, `PRO.ow.build`, `treesDown`, `bakeProps`): longest 4.7 s -> .9 s in the container. A bare `yield` = a breath, a number = progress. World checked: same heights, same 243,397 trees.
+- **Drawn for nothing until now:** the asset library behind the game (every frame, second renderer; `__inGame`), the menu figure behind the loading bar, `XF.copy` while the screen is black.
