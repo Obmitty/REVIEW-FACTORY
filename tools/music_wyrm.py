@@ -88,35 +88,38 @@ def boss_wyrm():
         line(A,hn,N,h*8*br,b,.66*g,.36);line(A,hn,N,h*8*br,b,.42*g,.30,-12);line(A,tb,N,h*8*br,b,.34*g,.66,-12)
     line(A,vl,ME_A2,2*8*br,b,.52,.26,0,.2);line(A,vl,ME_A2,2*8*br,b,.34,.34,-12,.2);line(A,hn,[(m and m-12,d) for m,d in ME_A2],2*8*br,b,.36,.4);line(A,tp,ME_A2,3*8*br,b,.34,.58,0);line(A,vl,ME_A2,3*8*br,b,.46,.25,0,.2)
     A.room(2.7,.34,4600)
-    B=Mix(32*br,1);PB=['F','C','Dm','Bb','F','C','Gm','C']
+    # the ride. Tim, 2 Jan 2027: the old one (F major, a flute running over it) was far too cheerful. D minor now, the same 32 bars, so every loop point stays: half-time drums under a run of low strings, low brass, a choir, one long tune that leans on B flat and C sharp
+    B=Mix(32*br,1);P1=['Dm','Dm','Bb','Bb','Gm','Gm','A','A'];P2=['Dm','F','C','Bb','Gm','Dm','A','A']
+    T1=[(62,3),(69,1),(67,2),(65,2),(70,6),(69,1),(65,1),(67,3),(65,1),(64,2),(62,2),(61,2),(64,2),(69,4)]
+    T2=[(74,3),(77,1),(76,2),(72,2),(72,3),(74,1),(70,4),(70,2),(69,1),(67,1),(69,2),(65,2),(64,2),(65,1),(67,1),(73,4)]
     for i in range(32):
-        up=2 if i>=16 else 0;t=i*br;c=PB[i%8];lo,tr=CH[c];lo+=up;tr=[m+up for m in tr];h=i//8;L=lo+12 if lo<36 else lo;S=[tr[0],tr[1],tr[2],tr[0]+12,tr[1]+12,tr[0]+12,tr[2],tr[1]]
-        for k in range(16):
-            ac=1. if k%4==0 else .58;B(vs(S[k%8]+12,.085),t+k*b/4+hu(.003),.46*ac,.26);B(as_(S[(k+2)%8],.085),t+k*b/4+hu(.003),.48*ac,.45)
-            if k%2==0:B(cs(L+(0,12,7,12,0,12,7,12)[k//2],.15),t+k*b/4+hu(.004),.80*(1 if k%8==0 else .6),.63);B(bs(lo,.16),t+k*b/4,.50*(1 if k%8==0 else .5),.7)
-        for q,g in((0,1.),(.75,.42),(1.5,.62),(2,.8),(2.75,.42),(3.5,.6)):B(pick(GI),t+q*b,.60*g,.5)
-        for q in(1,3):B(pick(SN),t+q*b,.34,.55)
-        for k in range(16):
-            if k%4 and k%4!=2 or k%8==6:B(pick(SP),t+k*b/4,.10,.57)
-        B(pick(BD),t,.75,.5);B(timp((lo%12)+36),t,.55,.42);B(timp(((lo+7)%12)+36),t+2*b,.34,.42)
-        for m in tr:B(hq(m-12 if m>64 else m,br*.98,.02,.2),t,.20,.38);B(tb(m-12,br*.96,.02,.15),t,.14,.66)
-        B(tu(lo if lo>=34 else lo+12,br*.95,0,.15),t,.34,.6);B(bl(lo,br*.95,.02,.2),t,.24,.7)
+        t=i*br;h=i//8;c=(P2 if h==3 else P1)[i%8];lo,tr=CH[c];L=lo+12 if lo<36 else lo;thin=h==2 and i%8<4
+        for k in range(16):                                                              # three, three, four, three, three: it lurches forward
+            a=1. if k in(0,10) else .78 if k in(3,6,13) else .34;n=(0,0,12,0,0,7,0,0,12,0,0,0,7,0,0,1 if c=='A' else 3 if c in('Dm','Gm') else 2)[k]
+            B(cs(L+n,.12),t+k*b/4+hu(.003),.95*a*(.7 if thin else 1),.62);B(bs(lo,.13),t+k*b/4+hu(.003),.62*a,.7)
+            if not thin:B(as_(L+12+(0,0,0,7,7,7,3 if c!='A' else 4,3 if c!='A' else 4,3 if c!='A' else 4,3 if c!='A' else 4,0,0,0,7,7,7)[k],.10),t+k*b/4+hu(.003),.46*a,.45)
+        for q,g in((0,1.35),(2,.5),(2.5,1.0),(3.25,.55)):
+            if not(thin and q):B(pick(GI),t+q*b,.72*g,.5);B(pick(BD),t+q*b,.62*g,.5)
+        B(timp(lo%12+36),t,.66,.42)
+        if not thin:B(pick(SN),t+2*b,.55,.55);B(pick(GI),t+2*b,.5,.6)
+        if i%2:[B(timp(lo%12+36+(0 if k<2 else 7)),t+(3+k/3)*b,.34+.09*k,.42) for k in range(3)]
+        for m,g in((lo if lo>=34 else lo+12,.50),):B(tu(m,br*.97,.02,.25),t,g,.6)
+        for m in(L,L+7 if c!='A' else L+7,L+12):B(tb(max(40,m),br*.96,.02,.2),t,.24 if h else .20,.66)
+        for j,m in enumerate(tr):B(choir(m-(12 if h in(0,2) else 0),br*1.0,'oo' if thin else 'ah',a=.12 if h in(0,2) else .05,r=.35),t,(.20,.24,.22,.30)[h],.3+.2*j)
         if h in(1,3):
-            for q in(0,1.5,3):
-                for m in tr:B(ts(m+(12 if m<62 else 0),.18),t+q*b,.17,.6)
-            for j,m in enumerate(tr):B(choir(m+(12 if h==3 and m<66 else 0),br*.97,'ah',a=.06,r=.25),t,.17+.04*(h==3),.3+.2*j)
-        if i%8 in(3,7):                                                                  # a run on the flute, like something flying past
-            sc=[0,2,4,5,7,9,11,12,14,16,17,19,21,23,24,26];r0=77+up
-            for k in range(12):B(fs(min(96,r0+sc[k]-(12 if k<0 else 0)),.10),t+(1+k/4)*b,.16+.012*k,.2+.05*k)
+            S=[tr[0],tr[1],tr[2],tr[0]+12,tr[2],tr[1]]
+            for k in range(16):B(vs(S[k%6]+12,.08),t+k*b/4+hu(.003),.32*(1. if k in(0,3,6,10,13) else .55),.26)
+            for q in(0,.75,1.5,2.5,3.25):
+                for m in tr:B(ts(m,.16),t+q*b,.13,.6);B(tbs(max(40,m-12),.2),t+q*b,.22,.66)
         if i%8==7:
-            B(CR[0],t+br-min(len(CR[0])/SR,br*1.5),.22,.5)
-            for k in range(8):B(pick(SN),t+2*b+k*b/4,.12+.05*k,.55);B(timp(36+up+(0 if k%2 else 7)),t+2*b+k*b/4,.20+.05*k,.42)
-        if i%4==0:B(pick(CY),t,.34 if i%8 else .46,.4)
-    for o,N,u in((0,ME_B,0),(8,ME_B2,0),(16,ME_B,2),(24,ME_B2,2)):
-        t=o*br;hi=o in(8,24);line(B,vl,N,t,b,.56,.25,u,.18);line(B,vl,N,t,b,.40,.36,u-12,.18);line(B,hn,N,t,b,.62,.38,u-12 if not hi else u-24+12 if 0 else u-12)
-        if o:line(B,tp,N,t,b,.40,.6,u-(12 if hi else 0))
-        line(B,fl,N,t,b,.16,.18,u+(0 if hi else 12),.15);line(B,cl,N,t,b,.26,.64,u-24 if hi else u-12)
-    B.room(2.4,.30,5200)
+            B(CR[0],t+br-min(len(CR[0])/SR,br*1.5),.30,.5)
+            for k in range(8):B(pick(GI),t+2*b+k*b/4,.22+.07*k,.5);B(timp(33+12 if k%2 else 38),t+2*b+k*b/4,.22+.06*k,.42)
+        if i%8==0:B(pick(CY),t,.50,.4)
+    for o,N,up in((0,T1,0),(8,T1,1),(20,T1[7:],0),(24,T2,1)):
+        t=o*br;line(B,hn,N,t,b,.74,.38,0 if up else 0,.25);line(B,hn,N,t,b,.50,.30,-12,.25);line(B,tb,N,t,b,.44,.66,-12,.22)
+        for q,(m,d) in zip([sum(x[1] for x in N[:k]) for k in range(len(N))],N):B(choir(m,d*b*1.02,'ah',a=.05,r=.3),t+q*b,.24 if up else .16,.5)
+        if up:line(B,tp,N,t,b,.40,.60,0,.2);line(B,vl,N,t,b,.50,.25,12 if o==8 else 0,.2);line(B,vl,N,t,b,.36,.34,0,.2)
+    B.room(3.0,.40,4800)
     C=Mix(32,1)
     for m,g in((38,.16),(45,.12),(50,.07)):C((bl if m<40 else cl)(m,30,3.,2.5),0,g,.6)
     for i in range(2):C(wind(20,380),i*13,.05,.3+.4*i)

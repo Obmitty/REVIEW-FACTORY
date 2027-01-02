@@ -519,3 +519,13 @@ All of it hangs on `GFX` (above `POST`), on from level High, switch in the setti
 - **Monsters:** `MTOUGH` 1.35 before, 2.25 after Mission 1 (cultists 1.2 / 1.9). Bosses unchanged.
 - **Climbing from 41 degrees (`CLT`), on quest trails too**; sliding still from 46 (`CLS`). Only the Stormspire's path keeps 64.
 - `M6-060` to `069` are mine, not Tim's words, and text only. Not tested by a person: difficulty, the feel of the board, frame rate on the MacBook near the volcano and in a blizzard.
+
+## 122838 (2 Jan 2027): the mountain breaks, the Wyrm fights, Stormbreak, no arm behind the back
+- **No arm behind the back (`lim` in `BODX`):** last word on every shoulder, Corin's and everybody's: an upper arm hangs back less the higher it is raised, slides round the side, and turns no faster than a person's (11.5 rad/s in scenes, 24 in play; not in blows, not swimming). Runs before and after the anti-body pass. `BODX.pre` now undoes **last in, first out**: a joint may be kept twice. Clips no longer blend a shoulder "the shorter way" round behind (`SHX`; only swimming, `SHspin`). `tools/film/arms.js` counts what is left (BACK, WHIRL) in any film run.
+- **Avalanche (`SLB`, `slab`, `slabTick`, `SHP`, `jagG`, `jagM`):** slabs are cut out of the mountain's own surface (same shader, `rstM`), crack, break off into splinters. Nothing that falls is solid: **never push falling rock into `C.rk`** (invisible walls). `SHP.burst` = splinters anywhere, 320 in one mesh.
+- **The Wyrm.** Ground: a shuffled bag of five (breath, tail, bite, storm, wing gust), a fly-round after every chain. Ride: `RW6` = roll, buck, spine, scrape, dive, each announced; rivets have three blows; grip drains while moving, returns only while he holds on, fastest on a broken ring; last the iron in its crown (`wyNail`: S to pull, hold when it bucks). `wyLens` (`P.lensR`) = the ride's own camera, always outside the body. In a room `R.wl` is the water level: never use that name for anything else.
+- **Stormbreak (`SBK`, Y on the ground):** replaces the gust that only lifted him: up, hang, down: 44/30/20 within 9.5 m, ice blades (`iceM`), survivors frozen 4 s, 24 s wait (ring bottom right). Space at the top = glide. Y in the air = the dash as before.
+- **`foley('shock')` only in `shockTick`** (he is really struck). Warnings use `spark`.
+- **Pausing keeps full screen**; leaving it is left to the browser and to Main menu. `resume` asks again as the button comes up.
+- **Snow goes on inside the eye and on the summit**, lighter (`m6r` in `snwTick`), without banks on the floor.
+- `boss_wyrm`, second loop: D minor, half-time drums, low brass, choir (`tools/music_wyrm.py`). Same loop points.
