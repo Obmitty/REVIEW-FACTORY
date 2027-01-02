@@ -490,3 +490,14 @@ All of it hangs on `GFX` (above `POST`), on from level High, switch in the setti
 - **Bow:** no `preventDefault` on `pointerdown`: it silences `mousemove`, and the camera stood still while he aimed.
 - **Music:** `boss_wyrm` and `stormclimb` written anew (`tools/music_wyrm.py SAMPLEDIR`, VSCO 2 CE orchestra, CC0). Epidemic Sound refuses downloads on this account.
 - **Learnt:** the lens's near plane grows with height over `hB`: on the mountain that cut Corin out of his own close-ups.
+
+## 122835 (2 Jan 2027): people move like people, one clock for scenes
+- **Tim's brief was cut off after Part 1, point 1** and he then said: on a Mac, the unnatural movement of people bothers him most. Done from that; the rest of his brief was never seen.
+- **A change of pose is a planned move (`mvGo`, `mvAt`, `mvTime`, in front of `pfStep`)**: fifth-degree curve from the joint's place, speed and acceleration, so speed is a bell and a new cue bends the move. Big moves take longer; every joint of one cue shares one time (`GTM` = small differences). The old spring (`DYN` x 1.75) only follows it. Never feed a pose straight into the spring again: it ran at its speed limit, like a motor.
+- **No sines in anybody's standing.** Breath `brth` (with a rest), weight on one leg for 3-9 s then a shift (`wsTick`), drift from noise (`vnz`). Head first, chest after (`sft`, `a.gz`). Hands travel in a small arc (`a.arc`), a reaching arm takes its shoulder along (`rch`).
+- **`PSM` (above `COAT`) = nobody snaps.** Last pass before `BODX`, scenes only: a joint that does not follow from its last two pictures (walk to acting, sitting to jumping) lets the difference out over .3-.6 s. Not across cuts. `PSM.pre()` takes it off again. Fast is not a jump: a sprint must not trigger it. `__PSM.n` counts, `__PSM.log=[]` lists.
+- **Acting takes over with the feet where they are** and they step into place. Walks in scenes speed up, slow down and turn softly (`sc5` in `moveTo`).
+- **`BODX`**: an almost straight arm has no elbow side; the last clear one is kept (`st.pl`). This was the twitch in handshakes.
+- **One clock:** `cineTick`, camera blends, sway, shake (`P.ct`) and `anim()` (`animTick`, no loop of its own) use the frame's dt. `DTS` evens the dt in scenes. Shadows are drawn every picture in scenes. `sleep` and voices still run on real time.
+- **Frame times: `?ft=1` in the address** (top left, every scene: average, worst, frames over 1.5 x average); `?ft=old` = old shadow rhythm and raw dt, to compare. Real figures on the MacBook not taken yet.
+- Measured headless at 30 steps a second, meeting Elin: jump frames 88 -> 18, jerk about a quarter to a fifth of before.
