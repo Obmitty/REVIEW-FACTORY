@@ -19,3 +19,4 @@
 
 - Wood and bark pictures (`tools/wood.py`): photographs "weathered_brown_planks", "brown_planks_03", "rough_wood", "bark_willow_02", "pine_bark", "sakura_bark" from Poly Haven (polyhaven.com), CC0.
 - `music/boss_wyrm.mp3`, `music/stormclimb.mp3`: original compositions for The Wayfarer (`tools/music_wyrm.py`), played with samples of Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), CC0.
+- music/tale_maj, tale_dark, tale_pro, snowride, snowride_f, stormclimb_f: original, tools/music_tale.py, played on VSCO 2 Community Edition samples (CC0).
